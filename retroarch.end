@@ -90,6 +90,7 @@ gameflix_fetch_firmware() {
   # without bios_CD_E.bin, and that entry is marked optional.
   local -a wanted=()
   while IFS= read -r line; do
+    line="${line%$'\r'}"   # a .info with CRLF line ends (flashem's)
     path="${line#*= \"}"; path="${path%\"}"
     [[ -z "$path" || "$path" == "$line" ]] && continue
     [[ -e "$sysdir/$path" ]] && continue
@@ -925,29 +926,45 @@ if [[ "$core" == *libretro* ]]; then
   coredirs=()
   [[ -d "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores" ]] && coredirs+=("$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores")
   coredirs+=("$HOME/.config/retroarch/cores")
+  case "$(uname -m)" in
+    x86_64) barch="x86_64";;
+    aarch64|arm64) barch="aarch64";;
+    armv7l|armv6l) barch="armhf";;
+    *) barch="";;
+  esac
+  # Cores the buildbot does not build come from the releases of their forks
+  corerel=""
+  case "$corebin" in
+    flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
+  esac
   corepath=""
   for d in "${coredirs[@]}"; do
     [[ -e "$d/$corebin.so" ]] || continue
     if gameflix_core_arch_ok "$d/$corebin.so"; then corepath="$d/$corebin.so"; break; fi
     echo "Core $d/$corebin.so is not a build for $(uname -m); ignoring it" >&2
   done
+  # A fork's core is not in RetroArch's Online Updater either, so nothing else
+  # would ever replace the copy fetched the first time: look for a newer release
+  # at most once a day (curl -z: GitHub answers 304 while the file is current).
+  if [[ -n "$corepath" && -n "$corerel" && -n "$barch" ]]; then
+    stamp="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/corecheck-$corebin"
+    if [[ ! -e "$stamp" || -n "$(find "$stamp" -mmin +1440 2>/dev/null)" ]]; then
+      mkdir -p "${stamp%/*}" && touch "$stamp"
+      tmpz=$(mktemp)
+      if [[ $(curl -sL --max-time 600 -z "$corepath" -o "$tmpz" -w '%{http_code}' "$corerel/${corebin}_linux-${barch}.so") == 200 ]] &&
+         [[ -s "$tmpz" ]] && gameflix_core_arch_ok "$tmpz" && cp "$tmpz" "$corepath" && chmod 755 "$corepath"; then
+        echo "Updated core $corebin from $corerel" >&2
+        curl -sfL --max-time 60 "$corerel/$corebin.info" -o "$tmpz" && cp "$tmpz" "${corepath%.so}.info" && chmod 644 "${corepath%.so}.info"
+      fi
+      rm -f "$tmpz"
+    fi
+  fi
   if [[ -z "$corepath" ]]; then
-    case "$(uname -m)" in
-      x86_64) barch="x86_64";;
-      aarch64|arm64) barch="aarch64";;
-      armv7l|armv6l) barch="armhf";;
-      *) barch="";;
-    esac
     if [[ -n "$barch" ]]; then
       echo "Fetching core $corebin ($barch) from the libretro buildbot ..." >&2
       dl="${coredirs[0]}"
       mkdir -p "$dl"
       tmpz=$(mktemp)
-      # Cores the buildbot does not build come from the releases of their forks
-      corerel=""
-      case "$corebin" in
-        flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
-      esac
       if [[ -n "$corerel" ]]; then
         echo "Fetching core $corebin ($barch) from $corerel ..." >&2
         if curl -sfL --max-time 600 "$corerel/${corebin}_linux-${barch}.so" -o "$tmpz" &&

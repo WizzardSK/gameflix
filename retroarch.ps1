@@ -437,12 +437,33 @@ $CoresDir = if ($env:GAMEFLIX_CORES) { $env:GAMEFLIX_CORES }
 function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
-  if (Test-Path $dll) { return $dll }
+  # Cores the buildbot does not build come from the releases of their forks
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } default { $null } }
+  if (Test-Path $dll) {
+    # A fork's core is not in RetroArch's Online Updater, so nothing else would
+    # replace it: look for a newer release at most once a day (GitHub answers
+    # 304 Not Modified, an exception here, while the installed file is current).
+    if ($rel) {
+      $stamp = Join-Path $env:TEMP "gameflix-corecheck-$name"
+      if (-not (Test-Path $stamp) -or (Get-Item $stamp).LastWriteTime -lt (Get-Date).AddDays(-1)) {
+        Set-Content -LiteralPath $stamp -Value '' -ErrorAction SilentlyContinue
+        $tmp = "$dll.new"
+        try {
+          $since = (Get-Item $dll).LastWriteTimeUtc.ToString('r')
+          Invoke-WebRequest -UseBasicParsing -Uri "$rel/${name}_windows-x86_64.dll" -OutFile $tmp -TimeoutSec 600 -Headers @{ 'If-Modified-Since' = $since }
+          if ((Test-Path $tmp) -and (Get-Item $tmp).Length -gt 0) {
+            Move-Item -LiteralPath $tmp -Destination $dll -Force
+            Invoke-WebRequest -UseBasicParsing -Uri "$rel/$name.info" -OutFile (Join-Path $CoresDir "$name.info") -TimeoutSec 60 -ErrorAction SilentlyContinue
+            Write-Host "Updated core $name from $rel"
+          }
+        } catch { } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+      }
+    }
+    return $dll
+  }
   # The buildbot only ships x86 and x86_64 Windows cores; on ARM64 RetroArch
   # itself runs x86_64 under emulation, so the x86_64 core is the right one.
   $barch = if ($env:PROCESSOR_ARCHITECTURE -eq 'x86') { 'x86' } else { 'x86_64' }
-  # Cores the buildbot does not build come from the releases of their forks
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } default { $null } }
   if ($rel) {
     Write-Host "Fetching core $name from $rel ..."
     try {
