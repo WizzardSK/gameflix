@@ -347,6 +347,7 @@ vsmile,archive:tosec-main/VTech/V.Smile Motion/Games/[BIN]/VTech V.Smile Motion 
 vsmile,archive:mame-sl/mame-sl/vsmile_cart.zip,MAME,mame_libretro vsmile -cart,
 vsmile,archive:mame-sl/mame-sl/vsmilem_cart.zip,Cart MAME,mame_libretro vsmilem -cart,
 vsmileb,archive:mame-sl/mame-sl/vsmileb_cart.zip,MAME,mame_libretro vsmileb -cart,
+vflash,archive:v-flash-v-smile-pro-redump,Redump,flashem_libretro,cue
 laser310,archive:tosec-main/VTech/Laser 200/Games/[VZ]/VTech Laser 200 - Games - [VZ] (TOSEC-v2025-01-15).zip,200 VZ,mame_libretro laser310 -mem laser_64k -autoboot_command 'RUN\n' -autoboot_delay 3 -dump,
 laser310,archive:tosec-main/VTech/Laser 200/Applications/VTech Laser 200 - Applications (TOSEC-v2014-07-30).zip,200 App,mame_libretro laser310 -mem laser_64k -autoboot_command 'RUN\n' -autoboot_delay 3 -dump,
 laser310,archive:tosec-main/VTech/Laser 310/Applications/VTech Laser 310 - Applications (TOSEC-v2014-01-21).zip,310 App,mame_libretro laser310 -mem laser_64k -autoboot_command 'RUN\n' -autoboot_delay 3 -dump,

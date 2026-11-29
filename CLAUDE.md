@@ -187,6 +187,21 @@
 - Entry names have no extension and use `_ ` for a colon. `generate.sh` writes
   them out with an explicit display name.
 
+## VTech V.Flash - `vflash`
+
+- Core `flashem_libretro` (WizzardSK/flashem-libretro), not on the buildbot:
+  both launchers fetch it from the fork's latest release
+  (`flashem_libretro_linux-<arch>.so`, `_windows-x86_64.dll`, and the
+  `.info`), under the plain core name.
+- Boot ROM: `system/flashem/70004.bin` (German) or `vflash_us.bin` (US). No
+  BIOS pack has them; the launchers fetch the US NOR dump
+  (`vtech-vflash-nor-dump`, `A29L160ATV@TSOP48.BIN`, md5 60b1ef08...) as
+  `vflash_us.bin` when neither is there.
+- Source: `v-flash-v-smile-pro-redump` (Redump, 51 discs, cue/bin; the core
+  wants the cue: an .iso lacks the raw sector bytes the console checks).
+- Console image: Wikimedia Commons "V.Flash Console FreeBG.png" (Jzh2074,
+  CC BY 4.0), scaled to 424x283. Logo: text, as Hi-kara's.
+
 ## Sega Lindbergh - `lindbergh`
 
 - Core `linuxloader_libretro` (buildbot: Linux x86_64 and aarch64, Windows).

@@ -441,6 +441,18 @@ function Resolve-LibretroCore([string]$name) {
   # The buildbot only ships x86 and x86_64 Windows cores; on ARM64 RetroArch
   # itself runs x86_64 under emulation, so the x86_64 core is the right one.
   $barch = if ($env:PROCESSOR_ARCHITECTURE -eq 'x86') { 'x86' } else { 'x86_64' }
+  # Cores the buildbot does not build come from the releases of their forks
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } default { $null } }
+  if ($rel) {
+    Write-Host "Fetching core $name from $rel ..."
+    try {
+      New-Item -ItemType Directory -Force -Path $CoresDir | Out-Null
+      Invoke-WebRequest -UseBasicParsing -Uri "$rel/${name}_windows-x86_64.dll" -OutFile $dll -TimeoutSec 600
+      Invoke-WebRequest -UseBasicParsing -Uri "$rel/$name.info" -OutFile (Join-Path $CoresDir "$name.info") -TimeoutSec 60 -ErrorAction SilentlyContinue
+    } catch { Write-Host "Download failed: $_"; Remove-Item -LiteralPath $dll -Force -ErrorAction SilentlyContinue }
+    if (Test-Path $dll) { return $dll }
+    throw "Core '$name' could not be fetched from $rel."
+  }
   Write-Host "Fetching core $name ($barch) from the libretro buildbot ..."
   $zip = Join-Path $env:TEMP "$name.dll.zip"
   try {
@@ -478,6 +490,18 @@ function Get-RetroArchSystemDir {
     if ($d -and (Test-Path -LiteralPath $d)) { return $d }
   }
   return (J $raDir 'system')
+}
+
+# VTech V.Flash (flashem_libretro): a boot ROM in system\flashem, 70004.bin
+# (German) or vflash_us.bin (US); the US NOR dump on archive.org is the latter.
+function Install-VFlashBios {
+  $dir = Join-Path (Get-RetroArchSystemDir) 'flashem'
+  if ((Test-Path (Join-Path $dir '70004.bin')) -or (Test-Path (Join-Path $dir 'vflash_us.bin'))) { return }
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  Write-Host "Fetching the V.Flash boot ROM (US) ..."
+  try {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://archive.org/download/vtech-vflash-nor-dump/A29L160ATV%40TSOP48.BIN' -OutFile (Join-Path $dir 'vflash_us.bin') -TimeoutSec 300
+  } catch { Write-Host "Could not fetch the boot ROM - put 70004.bin or vflash_us.bin in $dir yourself" }
 }
 
 # Download $url to $out, with the Internet Archive session when rclone has one.
@@ -862,6 +886,7 @@ try {
   elseif ($core -like '*libretro*') {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
+    if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
     & $RetroArch -L $dll $rom
   }
   elseif ($core) {

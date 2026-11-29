@@ -176,6 +176,25 @@ gameflix_x16_rom() {
   return 1
 }
 
+# VTech V.Flash (flashem_libretro): the core wants a boot ROM in
+# system/flashem, 70004.bin (German) or vflash_us.bin (US). No BIOS pack has
+# either; the US NOR dump on archive.org is vflash_us.bin (md5 60b1ef08...).
+gameflix_vflash_bios() {
+  local dir="$sysdir/flashem"
+  [[ -s "$dir/70004.bin" || -s "$dir/vflash_us.bin" ]] && return 0
+  mkdir -p "$dir"
+  echo "Fetching the V.Flash boot ROM (US) ..." >&2
+  if curl -sfL --max-time 300 -o "$dir/vflash_us.bin.part" \
+       "https://archive.org/download/vtech-vflash-nor-dump/A29L160ATV%40TSOP48.BIN" &&
+     [[ $(stat -c %s "$dir/vflash_us.bin.part" 2>/dev/null) == 2097152 ]]; then
+    mv "$dir/vflash_us.bin.part" "$dir/vflash_us.bin"
+    return 0
+  fi
+  rm -f "$dir/vflash_us.bin.part"
+  echo "Could not fetch the boot ROM - put 70004.bin or vflash_us.bin in $dir yourself" >&2
+  return 1
+}
+
 # Sega Chihiro (xemu_libretro): the BIOS, the media board flash and the
 # EEPROMs in system/xemu/Chihiro, under the MAME names the core looks for. Its
 # .info lists them as optional, and the BIOS pack has none of them; the
@@ -924,7 +943,19 @@ if [[ "$core" == *libretro* ]]; then
       dl="${coredirs[0]}"
       mkdir -p "$dl"
       tmpz=$(mktemp)
-      if curl -sfL "https://buildbot.libretro.com/nightly/linux/${barch}/latest/${corebin}.so.zip" -o "$tmpz" && unzip -oq "$tmpz" -d "$dl"; then
+      # Cores the buildbot does not build come from the releases of their forks
+      corerel=""
+      case "$corebin" in
+        flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
+      esac
+      if [[ -n "$corerel" ]]; then
+        echo "Fetching core $corebin ($barch) from $corerel ..." >&2
+        if curl -sfL --max-time 600 "$corerel/${corebin}_linux-${barch}.so" -o "$tmpz" &&
+           cp "$tmpz" "$dl/$corebin.so"; then
+          curl -sfL --max-time 60 "$corerel/$corebin.info" -o "$dl/$corebin.info" || rm -f "$dl/$corebin.info"
+          if gameflix_core_arch_ok "$dl/$corebin.so"; then corepath="$dl/$corebin.so"; else rm -f "$dl/$corebin.so"; fi
+        fi
+      elif curl -sfL "https://buildbot.libretro.com/nightly/linux/${barch}/latest/${corebin}.so.zip" -o "$tmpz" && unzip -oq "$tmpz" -d "$dl"; then
         if gameflix_core_arch_ok "$dl/$corebin.so"; then
           corepath="$dl/$corebin.so"
         else
@@ -954,7 +985,7 @@ if [[ "$core" == *libretro* ]]; then
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the
   # near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi
