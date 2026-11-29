@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-11-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,424** of **341,562** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,424** of **341,605** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -202,7 +202,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (61)
+## Complete (62)
 
 | | | | | |
 |---|---|---|---|---|
@@ -218,6 +218,4 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Sport Vii | Super Acan | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing |
 | TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
 | Video Information System | VideoArt | VideoBrain FamilyComputer | VM Labs Nuon | VTech Socrates |
-| VTech V.Smile Baby |  |  |  |  |
-
-Not counted (their repo could not be read): VTech_-_V.Flash.
+| VTech V.Flash | VTech V.Smile Baby |  |  |  |
