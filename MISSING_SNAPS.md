@@ -6,7 +6,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
-| Microsoft MS-DOS | dos | 2,202 | 23,816 | 91 % | DOS |
+| Microsoft DOS | dos | 2,202 | 23,816 | 91 % | DOS |
 | Commodore Amiga | amiga500 | 1,619 | 29,213 | 94 % | Commodore_-_Amiga |
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
@@ -27,7 +27,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Acorn Archimedes | archimedes | 319 | 473 | 33 % | Acorn_-_Archimedes |
 | Apple II | apple2 | 312 | 8,440 | 96 % | Apple_-_II |
 | Atari ST | atarist | 312 | 5,952 | 95 % | Atari_-_ST |
-| Panasonic MSX1 | msx1 | 297 | 5,021 | 94 % | Microsoft_-_MSX |
+| Microsoft MSX1 | msx1 | 297 | 5,021 | 94 % | Microsoft_-_MSX |
 | MAME | mame | 296 | 20,130 | 99 % | MAME |
 | NEC PC-8800 | pc88 | 290 | 2,074 | 86 % | NEC_-_PC-8001_-_PC-8801 |
 | Dragon 32/64 | dragon64 | 251 | 1,094 | 77 % | Dragon_-_Dragon_64 |
@@ -53,7 +53,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
 | Nintendo Wii | wii | 101 | 346 | 71 % | Nintendo_-_Wii |
 | APF MP-1000 | apfm1000 | 99 | 142 | 30 % | APF_-_MP-1000 |
-| Panasonic MSX2 | msx2 | 97 | 1,467 | 93 % | Microsoft_-_MSX2 |
+| Microsoft MSX2 | msx2 | 97 | 1,467 | 93 % | Microsoft_-_MSX2 |
 | Fujitsu Micro 7 | fm7 | 95 | 752 | 87 % | Fujitsu_-_Micro_7 |
 | Palm OS | palm | 88 | 269 | 67 % | Mobile_-_Palm_OS_-Digital- |
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
@@ -104,7 +104,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Spectravideo SV-318/SV-328 | spectravideo | 26 | 214 | 88 % | Spectravideo_-_SVI-318_-_SVI-328 |
 | Commodore Plus-4 | cplus4 | 25 | 1,162 | 98 % | Commodore_-_Plus-4 |
 | Sega Game Gear | gamegear | 25 | 1,694 | 99 % | Sega_-_Game_Gear |
-| Panasonic MSX TurboR | msxturbor | 25 | 83 | 70 % | Microsoft_-_MSX2 |
+| Microsoft MSX TurboR | msxturbor | 25 | 83 | 70 % | Microsoft_-_MSX2 |
 | Sord M5 | m5 | 22 | 67 | 67 % | Sord_-_M5 |
 | Mikrosha | mikrosha | 21 | 55 | 62 % | Mikrosha |
 | Sinclair QL | ql | 21 | 27 | 22 % | Sinclair_-_QL |
@@ -128,7 +128,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Nintendo Super Game Boy | sgb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
-| Panasonic MSX2+ | msx2+ | 14 | 59 | 76 % | Microsoft_-_MSX2 |
+| Microsoft MSX2+ | msx2+ | 14 | 59 | 76 % | Microsoft_-_MSX2 |
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
@@ -211,11 +211,13 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Epoch Cassette Vision | Epoch Game Pocket Computer | Exel EXL 100 | Gaelco PowerVR | Gakken Compact Vision TV Boy |
 | Hanimex Pencil II | IBM PCjr | Interton VC 4000 | Juku | Lutro |
 | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision | NEC PC-6000 |
-| Nichibutsu My Vision | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Othello Multivision | Panasonic 3DO |
-| Sammy Atomiswave | ScummVM | Sega Chihiro | Sega Hikaru | Sega Lindbergh |
-| Sega Model 1 | Sega Model 2 | Sega Model 3 | Sega MSU-MD | Sega Naomi 1 |
+| Nichibutsu My Vision | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Panasonic 3DO | Sammy Atomiswave |
+| ScummVM | Sega Chihiro | Sega Hikaru | Sega Lindbergh | Sega Model 1 |
+| Sega Model 2 | Sega Model 3 | Sega MSU-MD | Sega Multivision | Sega Naomi 1 |
 | Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 | SNK Neo Geo Pocket | Sony PlayStation Vita |
 | Sport Vii | Super Acan | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing |
 | TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
 | Video Information System | VideoArt | VideoBrain FamilyComputer | VM Labs Nuon | VTech Socrates |
 | VTech V.Smile Baby |  |  |  |  |
+
+Not counted (their repo could not be read): VTech_-_V.Flash.
