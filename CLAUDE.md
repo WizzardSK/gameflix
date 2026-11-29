@@ -187,6 +187,26 @@
 - Entry names have no extension and use `_ ` for a colon. `generate.sh` writes
   them out with an explicit display name.
 
+## Nokia N-Gage - `ngage`
+
+- Core `eka2l1_libretro` (WizzardSK/eka2l1-libretro), not on the buildbot:
+  both launchers fetch it from the fork's latest release
+  (`eka2l1_libretro_linux-<arch>.so`, `_windows-x86_64.dll`, the `.info`)
+  and look for a newer release once a day, as for FlashEm.
+- Device: the N-Gage QD firmware laid out for EKA2L1 on archive.org
+  (`n-gage-rom-eka-2-l-1-windows-x-86-64`, 83 MB zip, `N-GageROM/Data/{drives,roms}`
+  and `N-GageROM/devices.yml`), copied into `system/eka2l1/` when there is no
+  `devices.yml` yet.
+- Source: No-Intro `NokiaN-Gage201808/ROMS.zip`, one zip per game card (the
+  MMC's `system/apps/...`). The core takes the zip as it is: it copies the
+  card onto drive E before the phone boots and launches the game. The
+  original dumps run (Puyo Pop tested; the firmware item's readme saying
+  only cracked ones do is out of date). Tested on the Chromebook: Snakes,
+  Bomberman, Puyo Pop.
+- Console image and background: Wikimedia Commons "Nokia-NGage-LL.png"
+  (Evan-Amos, CC0), the background on a dark gradient. Logo: Commons
+  "N-Gage console logo.svg" (public domain).
+
 ## VTech V.Flash - `vflash`
 
 - Core `flashem_libretro` (WizzardSK/flashem-libretro), not on the buildbot:

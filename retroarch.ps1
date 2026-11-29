@@ -438,7 +438,7 @@ function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
   # Cores the buildbot does not build come from the releases of their forks
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers
@@ -515,6 +515,25 @@ function Get-RetroArchSystemDir {
 
 # VTech V.Flash (flashem_libretro): a boot ROM in system\flashem, 70004.bin
 # (German) or vflash_us.bin (US); the US NOR dump on archive.org is the latter.
+# Nokia N-Gage (eka2l1_libretro): a device under system\eka2l1 - the N-Gage QD
+# firmware on archive.org is laid out as one (N-GageROM\Data + devices.yml).
+function Install-NGageFirmware {
+  $dir = Join-Path (Get-RetroArchSystemDir) 'eka2l1'
+  if (Test-Path (Join-Path $dir 'devices.yml')) { return }
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  Write-Host "Fetching the N-Gage QD firmware ..."
+  $tmp = Join-Path $env:TEMP ('gameflix-ngage-' + [guid]::NewGuid())
+  try {
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    $zip = Join-Path $tmp 'fw.zip'
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://archive.org/download/n-gage-rom-eka-2-l-1-windows-x-86-64/N-GageROM%20%2B%20EKA2L1-Windows-x86_64.zip' -OutFile $zip -TimeoutSec 900
+    Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+    Copy-Item -Recurse -Force (Join-Path $tmp 'N-GageROM\Data\drives'), (Join-Path $tmp 'N-GageROM\Data\roms') $dir
+    Copy-Item -Force (Join-Path $tmp 'N-GageROM\devices.yml') (Join-Path $dir 'devices.yml')
+  } catch { Write-Host "Could not fetch the N-Gage firmware - install a device into $dir yourself" }
+  finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
 function Install-VFlashBios {
   $dir = Join-Path (Get-RetroArchSystemDir) 'flashem'
   if ((Test-Path (Join-Path $dir '70004.bin')) -or (Test-Path (Join-Path $dir 'vflash_us.bin'))) { return }
@@ -908,6 +927,7 @@ try {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
+    if ($coreName -eq 'eka2l1_libretro') { Install-NGageFirmware }
     & $RetroArch -L $dll $rom
   }
   elseif ($core) {
