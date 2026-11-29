@@ -83,15 +83,6 @@ dreamcast,Sega Dreamcast,Sega - Dreamcast
 gamegear,Sega Game Gear,Sega - Game Gear
 pico,Sega PICO,Sega - PICO
 beena,Sega Advanced Pico Beena,Sega - Beena
-stv,Sega ST-V,Sega - ST-V
-model1,Sega Model 1,MAME
-model2,Sega Model 2,MAME
-model3,Sega Model 3,MAME
-naomi,Sega Naomi 1,MAME
-naomi2,Sega Naomi 2,MAME
-hikaru,Sega Hikaru,MAME
-chihiro,Sega Chihiro,MAME
-lindbergh,Sega Lindbergh,MAME
 ,Sony,
 smc777,Sony SMC-777,Sony - SMC-777
 psx,Sony PlayStation 1,Sony - PlayStation
@@ -253,6 +244,15 @@ neogeo,SNK Neo Geo AES,SNK - Neo Geo
 neogeocd,SNK Neo Geo CD,SNK - Neo Geo CD
 ngp,SNK Neo Geo Pocket,SNK - Neo Geo Pocket
 ngpc,SNK Neo Geo Pocket Color,SNK - Neo Geo Pocket Color
+stv,Sega ST-V,Sega - ST-V
+model1,Sega Model 1,MAME
+model2,Sega Model 2,MAME
+model3,Sega Model 3,MAME
+naomi,Sega Naomi 1,MAME
+naomi2,Sega Naomi 2,MAME
+hikaru,Sega Hikaru,MAME
+chihiro,Sega Chihiro,MAME
+lindbergh,Sega Lindbergh,MAME
 ,Portable & mobile consoles,
 gamepock,Epoch Game Pocket Computer,Epoch - Game Pocket Computer
 supervision,Watara Supervision,Watara - Supervision
