@@ -201,6 +201,8 @@
   wants the cue: an .iso lacks the raw sector bytes the console checks).
 - Console image: Wikimedia Commons "V.Flash Console FreeBG.png" (Jzh2074,
   CC BY 4.0), scaled to 424x283. Logo: text, as Hi-kara's.
+- Background: Wikimedia Commons "V.Flash Console.jpg" (Hotaru3, CC BY-SA 4.0;
+  console, pad and a disc), cropped to 16:9 and scaled to 1280x720.
 
 ## Sega Lindbergh - `lindbergh`
 
