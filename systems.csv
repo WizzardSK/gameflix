@@ -59,29 +59,30 @@ n64,Nintendo 64,Nintendo - Nintendo 64
 n64dd,Nintendo 64DD,Nintendo - Nintendo 64DD
 gamecube,Nintendo Gamecube,Nintendo - GameCube
 wii,Nintendo Wii,Nintendo - Wii
+wiiu,Nintendo Wii U,Nintendo - Wii U
 pokemini,Nintendo Pokémon Mini,Nintendo - Pokemon Mini
-virtualboy,Nintendo Virtual Boy,Nintendo - Virtual Boy
 gb,Nintendo Game Boy,Nintendo - Game Boy
 gbc,Nintendo Game Boy Color,Nintendo - Game Boy Color
 gba,Nintendo Game Boy Advance,Nintendo - Game Boy Advance
+virtualboy,Nintendo Virtual Boy,Nintendo - Virtual Boy
 nds,Nintendo DS,Nintendo - Nintendo DS
 dsi,Nintendo DSi,Nintendo - Nintendo DSi
 3ds,Nintendo 3DS,Nintendo - Nintendo 3DS
-wiiu,Nintendo Wii U,Nintendo - Wii U
 ,Sega,
 sg1000,Sega SG-1000,Sega - SG-1000
 sc3000,Sega SC-3000,Sega - SG-1000
+multivision,Sega Multivision,Othello - Multivision
 segaai,Sega AI Computer,Sega - AI Computer
 mastersystem,Sega Master System,Sega - Master System - Mark III
 megadrive,Sega Mega Drive,Sega - Mega Drive - Genesis
 megadrive-msu,Sega MSU-MD,Sega - Mega Drive - Genesis
-pico,Sega PICO,Sega - PICO
-beena,Sega Advanced Pico Beena,Sega - Beena
 sega32x,Sega 32x,Sega - 32X
 megacd,Sega CD,Sega - Mega-CD - Sega CD
 saturn,Sega Saturn,Sega - Saturn
 dreamcast,Sega Dreamcast,Sega - Dreamcast
 gamegear,Sega Game Gear,Sega - Game Gear
+pico,Sega PICO,Sega - PICO
+beena,Sega Advanced Pico Beena,Sega - Beena
 stv,Sega ST-V,Sega - ST-V
 model1,Sega Model 1,MAME
 model2,Sega Model 2,MAME
@@ -132,7 +133,6 @@ supracan,Super Acan,Funtech - Super Acan
 vii,Sport Vii,Sport Vii
 ekara,e-kara,Takara - e-kara
 hikara,Hi-kara,Takara - Hi-kara
-multivision,Othello Multivision,Othello - Multivision
 videoart,VideoArt,LJN - VideoArt
 ,Monochrome computers,
 pdp1,DEC PDP-1,PDP-1
