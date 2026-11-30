@@ -1,8 +1,18 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-11-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-11-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,460** of **341,663** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,413** of **341,663** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+
+## Capture queue
+
+Batches waiting on the capture machine, in the order they run, and how many of their games still have no snap.
+
+| Batch | Snap repo | Games | Still missing | State |
+|---|---|---:|---:|---|
+| ngage2 | Nokia_-_N-Gage | 10 | 10 | running |
+
+## Per platform
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -75,7 +85,6 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
 | VTech Laser | laser310 | 58 | 431 | 87 % | VTech_-_Laser_310 |
-| Nokia N-Gage | ngage | 58 | 58 | 0 % | Nokia_-_N-Gage |
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
 | Tatung Einstein | einstein | 52 | 113 | 54 % | Tatung_-_Einstein |
 | Acorn Atom | atom | 51 | 88 | 42 % | Acorn_-_Atom |
@@ -139,6 +148,7 @@ Games on the site without a snap, per platform page, as of 2026-11-29. Regenerat
 | Mattel Intellivision | intellivision | 11 | 608 | 98 % | Mattel_-_Intellivision |
 | Atari Jaguar CD | jaguarcd | 11 | 36 | 69 % | Atari_-_Jaguar |
 | Sharp MZ-800 | mz800 | 11 | 16 | 31 % | Sharp_-_MZ-800 |
+| Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
 | Bandai RX-78 | rx78 | 11 | 51 | 78 % | Bandai_-_Gundam_RX-78 |
 | Sega SG-1000 | sg1000 | 10 | 458 | 98 % | Sega_-_SG-1000 |
