@@ -540,54 +540,89 @@ function Install-NGageFirmware {
 # that load and start a tape in <content>.autotype, which the core types (a
 # line @N waits until frame N, !play presses the tape's Play). As retroarch.end.
 function Install-CspRoms([string]$machine) {
+  # "member>NAME" pairs split by '|'; "NAME@2048" keeps the second 2 KB
+  # (Pasopia 7's font is the upper half of its 4 KB chip); a member may end in *
+  $pairs = switch ($machine) {
+    'pasopia'  { 'tbasic.rom>TBASIC.ROM|5t_2716.ic79>FONT.ROM' }
+    'pasopia7' { 'basic.rom>BASIC.ROM|bios.rom>BIOS.ROM|2732.ic146>FONT.ROM@2048' }
+    'multi8'   { 'basic.rom>BASIC.ROM|font.rom>FONT.ROM|kanji.rom>KANJI.ROM' }
+    'pc8201'   { '3256a41-3b1*>IPL.ROM' }
+    'mz80b'    { 'ipl.rom>IPL.ROM|mzfont.rom>FONT.ROM' }
+    'fp1100'   { 'basic.rom>BASIC.ROM|sub1.rom>SUB1.ROM|sub2.rom>SUB2.ROM|sub3.rom>SUB3.ROM' }
+    'familybasic' { '' }
+    default { return }
+  }
   $dir = Join-Path (Get-RetroArchSystemDir) "csp\$machine"
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
   $tmp = Join-Path $env:TEMP ('gameflix-csp-' + [guid]::NewGuid())
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
   try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    switch ($machine) {
-      'pasopia' {
-        if ((Test-Path (Join-Path $dir 'TBASIC.ROM')) -and (Test-Path (Join-Path $dir 'FONT.ROM'))) { return }
-        Write-Host "Fetching the Pasopia ROMs ..."
-        $zipPath = Join-Path $tmp 'p.zip'
-        Invoke-WebRequest -UseBasicParsing -Uri "$MameSysUrl/pasopia.zip" -OutFile $zipPath -TimeoutSec 300
-        $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
-        try {
-          [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('tbasic.rom'), (Join-Path $dir 'TBASIC.ROM'), $true)
-          [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('5t_2716.ic79'), (Join-Path $dir 'FONT.ROM'), $true)
-        } finally { $zip.Dispose() }
-      }
-      'familybasic' {
-        if (Test-Path (Join-Path $dir 'BASIC_V3.NES')) { return }
-        Write-Host "Fetching Family BASIC V3 ..."
-        $zipPath = Join-Path $tmp 'f.zip'
-        if (-not (Get-IaFile 'https://archive.org/download/ni-roms/roms/Nintendo%20-%20Nintendo%20Entertainment%20System%20%28Headered%29.zip/Family%20BASIC%20V3%20%28Japan%29.zip' $zipPath)) { throw 'download' }
-        $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
-        try {
-          $ent = $zip.Entries | Where-Object { $_.Name -like '*.nes' } | Select-Object -First 1
-          [IO.Compression.ZipFileExtensions]::ExtractToFile($ent, (Join-Path $dir 'BASIC_V3.NES'), $true)
-          Copy-Item -Force (Join-Path $dir 'BASIC_V3.NES') (Join-Path $dir 'BASIC.NES')
-        } finally { $zip.Dispose() }
-      }
+    if ($machine -eq 'familybasic') {
+      if (Test-Path (Join-Path $dir 'BASIC_V3.NES')) { return }
+      Write-Host "Fetching Family BASIC V3 ..."
+      $zipPath = Join-Path $tmp 'f.zip'
+      if (-not (Get-IaFile 'https://archive.org/download/ni-roms/roms/Nintendo%20-%20Nintendo%20Entertainment%20System%20%28Headered%29.zip/Family%20BASIC%20V3%20%28Japan%29.zip' $zipPath)) { throw 'download' }
+      $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+      try {
+        $ent = $zip.Entries | Where-Object { $_.Name -like '*.nes' } | Select-Object -First 1
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($ent, (Join-Path $dir 'BASIC_V3.NES'), $true)
+        Copy-Item -Force (Join-Path $dir 'BASIC_V3.NES') (Join-Path $dir 'BASIC.NES')
+      } finally { $zip.Dispose() }
+      return
     }
+    $list = $pairs -split '\|'
+    $missing = $list | Where-Object { -not (Test-Path (Join-Path $dir (($_ -split '>')[1] -replace '@.*$', ''))) }
+    if (-not $missing) { return }
+    Write-Host "Fetching the $machine ROMs ..."
+    $zipPath = Join-Path $tmp 'r.zip'
+    Invoke-WebRequest -UseBasicParsing -Uri "$MameSysUrl/$machine.zip" -OutFile $zipPath -TimeoutSec 300
+    $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+      foreach ($pair in $list) {
+        $member, $name = $pair -split '>'
+        $skip = 0
+        if ($name -match '^(.*)@(\d+)$') { $name = $Matches[1]; $skip = [int]$Matches[2] }
+        $ent = $zip.Entries | Where-Object { $_.FullName -like $member } | Select-Object -First 1
+        $ms = New-Object IO.MemoryStream
+        $st = $ent.Open(); try { $st.CopyTo($ms) } finally { $st.Dispose() }
+        $bytes = $ms.ToArray()
+        if ($skip) { $bytes = $bytes[$skip..($skip + $skip - 1)] }
+        [IO.File]::WriteAllBytes((Join-Path $dir $name), [byte[]]$bytes)
+      }
+    } finally { $zip.Dispose() }
   } catch { Write-Host "Could not fetch the $machine ROMs - put them in $dir yourself" }
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
+# Returns the content to start: Family BASIC gets a copy of its tape.
 function Set-CspGame([string]$machine, [string]$rom) {
-  $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\Common Source Code Project'
-  New-Item -ItemType Directory -Force -Path $optDir | Out-Null
-  $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
-  $type = "$rom.autotype"
+  $extra = @(); $type = @()
   switch ($machine) {
-    'pasopia' {
-      Set-Content -LiteralPath $opt -Encoding ASCII -Value @('csp_maker = "TOSHIBA"', 'csp_machine_toshiba = "TOSHIBA PASOPIA"')
-      # T-BASIC asks how many files first; RUN typed while CLOAD reads the tape
-      # waits in the keyboard buffer
-      Set-Content -LiteralPath $type -Encoding ASCII -Value @('@700', '0', '@1000', 'CLOAD', '@1300', 'RUN')
-    }
+    'pasopia'  { $maker = 'TOSHIBA'; $label = 'TOSHIBA PASOPIA'
+                 # T-BASIC asks how many files first; RUN typed while CLOAD
+                 # reads the tape waits in the keyboard buffer
+                 $type = @('@700', '0', '@1000', 'CLOAD', '@1300', 'RUN') }
+    'pasopia7' { $maker = 'TOSHIBA'; $label = 'TOSHIBA PASOPIA 7'
+                 $type = @('@1000', '0', '@1300', '0', '@1600', 'CLOAD', '!wait', 'RUN') }
+    'multi8'   { $maker = 'MITSUBISHI'; $label = 'MITSUBISHI Electric MULTI 8'
+                 # CLOAD wants the name a .cas holds after its ten sync bytes;
+                 # typed in lower case, it arrives in upper case (the core
+                 # types for Caps Lock on, which is off)
+                 $fname = ''
+                 $b = if ($rom -match '\.cas$') { [IO.File]::ReadAllBytes($rom) } else { $null }
+                 if ($b -and $b[0] -eq 0xd3 -and $b[1] -eq 0xd3) {
+                   $fname = ((-join ($b[10..15] | ForEach-Object { [char]$_ })) -replace '[^A-Za-z0-9 ]', '').ToLower()
+                 }
+                 $type = @('@300', "CLOAD`"$fname`"", '!wait', 'RUN') }
+    'pc8201'   { $maker = 'NEC'; $label = 'NEC PC-8201'
+                 $type = @('@300', '', '@500', 'RUN"CAS:"') }   # the menu's first entry is BASIC
+    'mz80b'    { $maker = 'SHARP'; $label = 'SHARP MZ-80B' }   # the IPL loads the tape
+    'fp1100'   { $maker = 'CASIO'; $label = 'CASIO FP-1100'
+                 $type = @('@300', 'RUN"CAS0:"') }
     'familybasic' {
+      $maker = 'Nintendo'; $label = 'Nintendo Family BASIC'
+      $extra = @('csp_familybasic_boot_mode = "BASIC V3"')
       # The TOSEC tapes (8-bit WAVs) have the opposite polarity to the one the
       # Famicom keyboard reads: the core gets a copy with every sample turned
       # over (255 - b after the 44-byte header)
@@ -597,13 +632,19 @@ function Set-CspGame([string]$machine, [string]$rom) {
         if ([BitConverter]::ToUInt16($bytes, 34) -eq 8) { for ($i = 44; $i -lt $bytes.Length; $i++) { $bytes[$i] = 255 - $bytes[$i] } }
         [IO.File]::WriteAllBytes($cspRom, $bytes)
       }
-      $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($cspRom) + '.opt')
-      Set-Content -LiteralPath $opt -Encoding ASCII -Value @('csp_maker = "Nintendo"', 'csp_machine_nintendo = "Nintendo Family BASIC"', 'csp_familybasic_boot_mode = "BASIC V3"')
-      # No motor control: LOAD, then Play, then RUN once the tape has played (!wait)
-      Set-Content -LiteralPath "$cspRom.autotype" -Encoding ASCII -Value @('@40', 'LOAD', '@60', '!play', '!wait', 'RUN')
-      return $cspRom
+      $rom = $cspRom
+      # no motor control: LOAD, then Play, then RUN once the tape has played
+      $type = @('@40', 'LOAD', '@60', '!play', '!wait', 'RUN')
     }
+    default { return $rom }
   }
+  if ($rom -notmatch '\.(wav|cas|cmt|mzt)$') { $type = @() }   # disks start by themselves
+  $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\Common Source Code Project'
+  New-Item -ItemType Directory -Force -Path $optDir | Out-Null
+  $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
+  Set-Content -LiteralPath $opt -Encoding ASCII -Value (@("csp_maker = `"$maker`"", "csp_machine_$($maker.ToLower()) = `"$label`"") + $extra)
+  Remove-Item -LiteralPath "$rom.autotype" -Force -ErrorAction SilentlyContinue
+  if ($type.Count) { Set-Content -LiteralPath "$rom.autotype" -Encoding ASCII -Value $type }
   return $rom
 }
 

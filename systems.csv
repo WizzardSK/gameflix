@@ -160,6 +160,8 @@ alice,Matra Alice,Matra - Alice
 mc10,Tandy MC-10,Tandy - MC-10
 phc25,Sanyo PHC-25,Sanyo - PHC-25
 pasopia,Toshiba Pasopia,Toshiba - Pasopia
+pasopia7,Toshiba Pasopia 7,Toshiba - Pasopia 7
+multi8,Mitsubishi Multi 8,Mitsubishi - Multi 8
 laser310,VTech Laser,VTech - Laser 310
 bk,Elektronika BK,Elektronika - BK
 pmd85,Tesla PMD 85,Tesla - PMD 85
@@ -204,6 +206,7 @@ archimedes,Acorn Archimedes,Acorn - Archimedes
 ,NEC & Fujitsu,
 pc60,NEC PC-6000,NEC - PC-6000 - PC-6001
 pc80,NEC PC-8000,NEC - PC-8001 - PC-8801
+pc8201,NEC PC-8201,NEC - PC-8201
 pc88,NEC PC-8800,NEC - PC-8001 - PC-8801
 pc98,NEC PC-9800,NEC - PC-98
 pcengine,NEC PC Engine 1,NEC - PC Engine - TurboGrafx 16
@@ -218,10 +221,12 @@ x68000,Sharp X68000,Sharp - X68000
 mz80k,Sharp MZ-80K,Sharp - MZ-80K
 mz700,Sharp MZ-700,Sharp - MZ-700
 mz800,Sharp MZ-800,Sharp - MZ-800
+mz80b,Sharp MZ-80B,Sharp - MZ-80B
 mz2000,Sharp MZ-2000,Sharp - MZ-2000
 mz2500,Sharp MZ-2500,Sharp - MZ-2500
 pv1000,Casio PV-1000,Casio - PV-1000
 pv2000,Casio PV-2000,Casio - PV-2000
+fp1100,Casio FP-1100,Casio - FP-1100
 loopy,Casio Loopy,Casio - Loopy
 ,Multimedia & Educational,
 amigacdtv,Commodore Amiga CDTV,Commodore - CDTV

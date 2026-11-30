@@ -224,35 +224,58 @@
 - Background: Wikimedia Commons "V.Flash Console.jpg" (Hotaru3, CC BY-SA 4.0;
   console, pad and a disc), cropped to 16:9 and scaled to 1280x720.
 
-## Common Source Code Project - `pasopia`, `familybasic`
+## Common Source Code Project - `pasopia`, `pasopia7`, `familybasic`, `multi8`, `pc8201`, `mz80b`, `fp1100`
 
 - Core `csp_libretro` (WizzardSK/csp-libretro), one core for Takeda's
   machines, fetched from the fork's latest release like FlashEm and EKA2L1.
   The table's core column names the machine: `csp_libretro pasopia`.
-- The launchers write the game's own core options file
-  (`config/Common Source Code Project/<content name>.opt`: Manufacturer,
-  Machine, boot mode) and `<content>.autotype` beside the content, which the
-  core types on the machine's keyboard (`@N` waits until frame N, `!play`
-  presses the tape's Play, `!wait` waits until the tape has stopped).
-- ROMs into `system/csp/<machine>/` under CSP's names: Pasopia from the MAME
-  set `pasopia.zip` (`tbasic.rom` -> TBASIC.ROM, `5t_2716.ic79` -> FONT.ROM);
-  Family BASIC V3 from the No-Intro NES (Headered) set as BASIC_V3.NES.
-- Pasopia (TOSEC WAV): `0` to T-BASIC's "How many files", `CLOAD`, `RUN`
-  (typed while loading, it waits in the keyboard buffer). Tested: Pasopia
-  Derby, The Golf.
-- Family BASIC (TOSEC WAV): the tapes have the opposite polarity to the one
-  the Famicom keyboard reads (?TP ERROR in CSP and MAME alike), so the core
-  gets `<name>.csp.wav` with every 8-bit sample turned over. V3 (V2.1 starts
-  with a name prompt); `LOAD`, Play, wait for the tape, `RUN`. Tested: Last
-  Fight. Games in two parts (`[prg]` + `[bg]`) only get the program.
+- The launchers (gameflix_csp_roms / gameflix_csp_setup, Install-CspRoms /
+  Set-CspGame) hold one table: the machine's MAME set and the members that
+  become CSP's ROM names, its Manufacturer and Machine, and what to type.
+  They write the game's own core options file
+  (`config/Common Source Code Project/<content name>.opt`) and, for a tape,
+  `<content>.autotype` beside it, which the core types on the machine's
+  keyboard (`@N` waits until frame N, `!play` presses the tape's Play,
+  `!wait` waits until the tape has stopped, `!key N` presses a key - which
+  the core's per-frame keyboard state overrides, so unused). Disks start by
+  themselves.
+- ROMs from the MAME non-merged set into `system/csp/<machine>/`: Pasopia
+  tbasic.rom/5t_2716.ic79 -> TBASIC.ROM/FONT.ROM; Pasopia 7 basic/bios and
+  the upper 2 KB of 2732.ic146 as FONT.ROM (the lower half is blank); Multi 8
+  basic/font/kanji; PC-8201 `3256a41-3b1 n 82 basic.rom0` (that name) ->
+  IPL.ROM; MZ-80B ipl/mzfont; FP-1100 basic/sub1-3. Family BASIC V3 from the
+  No-Intro NES (Headered) set as BASIC_V3.NES.
+- Recipes (TOSEC, tested 30.11.2026 through the launcher's own functions):
+  - Pasopia: `0` to "How many files", `CLOAD`, `RUN` (typed while loading, it
+    waits in the keyboard buffer). Derby, Golf, Caterpillar. The two
+    compilations (26-minute tapes) end in ?TP Error / a black screen; the
+    Inufuto "Tape 1 of 2" stops at its loader.
+  - Pasopia 7: `0` (disk drives), `0`, `CLOAD`, wait, `RUN`; its DSKs boot.
+  - Multi 8: `CLOAD"name"` with the name from the .cas header (after ten 0xd3
+    bytes) typed in lower case - the core types for Caps Lock on, which is
+    off, so lower case arrives as upper; wait, `RUN`. BASE runs; the Cross
+    Chase .cas files are raw z88dk binaries, not tapes, and do not load.
+  - PC-8201: Return (BASIC in the menu), `RUN"CAS:"`. The Pyun.
+  - MZ-80B: nothing, the IPL loads the tape (Inufuto MZTs).
+  - FP-1100: `RUN"CAS0:"` for the WAV; the D88s boot.
+  - Family BASIC: the TOSEC tapes have the opposite polarity to the one the
+    Famicom keyboard reads (?TP ERROR in CSP and MAME alike), so the core gets
+    `<name>.csp.wav` with every 8-bit sample turned over. V3 (V2.1 starts with
+    a name prompt); `LOAD`, Play, wait for the tape, `RUN`. Two-part games
+    (`[prg]` + `[bg]`) only get the program.
 - Left out: Epson PX-4/PX-8 (CSP has no ROM capsule slot; MAME's lists hold
-  utilities, TOSEC mostly Cross Chase builds) and the machines with fewer
-  than ten games (Basic Master Jr, Multi 8, PC-8201, MZ-80B, FP-1100,
-  PC-2001, Pasopia 7).
+  utilities, TOSEC mostly Cross Chase builds), Basic Master Jr (the typed
+  letters never arrive, only Return; 2 games), NEC PC-2001 (no ROM in the
+  MAME set).
+- Snaps: the RetroArch window halved to the machine's 640x400, Family BASIC
+  256x240, PC-8201 480x128.
 - Console pictures: Commons "Pasopia with monitor.jpg" (Darklanlan, CC0; the
-  keyboard unit cut out), "Nintendo-Famicom-Family-Basic-Keyboard-wCart.jpg"
-  (Evan-Amos, public domain). Logos: Commons "PASOPIA logo.svg" (public
-  domain), Family BASIC as text.
+  keyboard unit cut out), "Pasopia 7.jpg" (Yagshi, CC0), "NEC PC-8201 001
+  JPN.jpg" (ignis, CC BY-SA 3.0), "Sharp MZ-80B at Osaka Science Museum.jpg"
+  (Darklanlan, CC BY 4.0), "Nintendo-Famicom-Family-Basic-Keyboard-wCart.jpg"
+  (Evan-Amos, public domain). Commons has no free photo of the Multi 8 or the
+  FP-1100: their pictures are the name as text. Logos: Commons "PASOPIA
+  logo.svg" (public domain), the others as text.
 
 ## Sega Lindbergh - `lindbergh`
 
