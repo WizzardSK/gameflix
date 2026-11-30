@@ -273,8 +273,11 @@
   keyboard unit cut out), "Pasopia 7.jpg" (Yagshi, CC0), "NEC PC-8201 001
   JPN.jpg" (ignis, CC BY-SA 3.0), "Sharp MZ-80B at Osaka Science Museum.jpg"
   (Darklanlan, CC BY 4.0), "Nintendo-Famicom-Family-Basic-Keyboard-wCart.jpg"
-  (Evan-Amos, public domain). Commons has no free photo of the Multi 8 or the
-  FP-1100: their pictures are the name as text. Logos: Commons "PASOPIA
+  (Evan-Amos, public domain). Commons, Openverse and archive.org have no free
+  photo of the Multi 8 or the FP-1100, so (the user decided) copyrighted ones:
+  Multi 8 from AKIBA PC Hotline's "retrohard" column (Impress, article
+  1242024, retropc1.jpg; the wood around it cut away), FP-1100 from the Home
+  Computer Museum (homecomputermuseum.nl, a PNG already cut out). Logos: Commons "PASOPIA
   logo.svg" (public domain), the others as text.
 
 ## Sega Lindbergh - `lindbergh`
