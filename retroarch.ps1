@@ -934,6 +934,19 @@ try {
     # -gameflix_nomedia: the start script puts the program into memory itself,
     # so the image is not given to a device (MAME would refuse a .bas)
     if ($mameArgs -match '(^|\s)-gameflix_nomedia(\s|$)') { $luaNoMedia = $true; $mameArgs = $mameArgs.Replace($Matches[0], ' ') }
+    # -gameflix_pad N: a disk image cut off after its last used sector, filled
+    # up with E5 to N bytes as <name>.img beside it (as in retroarch.end)
+    if ($mameArgs -match '(^|\s)-gameflix_pad\s+(\d+)') {
+      $padTo = [int]$Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
+      $have = [IO.File]::ReadAllBytes($rom)
+      if ($have.Length -lt $padTo) {
+        $full = New-Object byte[] $padTo
+        [Array]::Copy($have, $full, $have.Length)
+        for ($i = $have.Length; $i -lt $padTo; $i++) { $full[$i] = 0xE5 }
+        $rom = [IO.Path]::ChangeExtension($rom, '.img')
+        [IO.File]::WriteAllBytes($rom, $full)
+      }
+    }
     if ($mameArgs -match "(^|\s)-gameflix_tape\s+'([^']*)'") {
       $luaName = 'tape'; $luaSpec = $Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
     } elseif ($mameArgs -match '(^|\s)-gameflix_rk\s+(be|le)(:(\d+))?') {

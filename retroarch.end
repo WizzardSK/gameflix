@@ -1183,6 +1183,17 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_nomedia([[:space:]]|$) ]]; then
     lua_nomedia=1; mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
   fi
+  # -gameflix_pad N: a disk image cut off after its last used sector (TOSEC's
+  # Rainbow .cpm), filled up with E5 to N bytes as <name>.img beside it, the
+  # raw image MAME knows by its size
+  if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_pad[[:space:]]+([0-9]+) ]]; then
+    pad_to="${BASH_REMATCH[2]}"
+    mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
+    pad_have=$(stat -c %s "$rom")
+    if (( pad_have < pad_to )); then
+      { cat "$rom"; head -c $((pad_to - pad_have)) /dev/zero | LC_ALL=C tr '\000' '\345'; } > "${rom%.*}.img" && rom="${rom%.*}.img"
+    fi
+  fi
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_tape[[:space:]]+\'([^\']*)\' ]]; then
     lua_name=tape; lua_spec="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
