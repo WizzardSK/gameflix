@@ -85,7 +85,6 @@ gamegear,Sega Game Gear,Sega - Game Gear
 pico,Sega PICO,Sega - PICO
 beena,Sega Advanced Pico Beena,Sega - Beena
 ,Sony,
-smc777,Sony SMC-777,Sony - SMC-777
 psx,Sony PlayStation 1,Sony - PlayStation
 ps2,Sony PlayStation 2,Sony - PlayStation 2
 ps3,Sony PlayStation 3,Sony - PlayStation 3
@@ -110,10 +109,7 @@ odyssey2,Magnavox Odyssey²,Magnavox - Odyssey2
 videopacplus,Magnavox Odyssey³,Philips - Videopac
 intellivision,Mattel Intellivision,Mattel - Intellivision
 colecovision,Coleco Colecovision,Coleco - ColecoVision
-cassettevision,Epoch Cassette Vision,Epoch - Cassette Vision
-scv,Epoch Super Casette Vision,Epoch - Super Cassette Vision
 ctvboy,Gakken Compact Vision TV Boy,Gakken - Compact Vision TV Boy
-sv8000,Bandai Super Vision 8000,Bandai - Super Vision 8000
 astrocade,Bally Astrocade,Bally - Astrocade
 apfm1000,APF MP-1000,APF - MP-1000
 crvision,VTech CreatiVision,VTech - CreatiVision
@@ -155,13 +151,8 @@ orao,Orao,PEL - Orao
 vg5k,Philips VG-5000,Philips - VG-5000
 pegasus,Pegasus,Technosys - Pegasus
 juku,Juku,Juku
-x07,Canon X-07,Canon - X-07
 alice,Matra Alice,Matra - Alice
 mc10,Tandy MC-10,Tandy - MC-10
-phc25,Sanyo PHC-25,Sanyo - PHC-25
-pasopia,Toshiba Pasopia,Toshiba - Pasopia
-pasopia7,Toshiba Pasopia 7,Toshiba - Pasopia 7
-multi8,Mitsubishi Multi 8,Mitsubishi - Multi 8
 laser310,VTech Laser,VTech - Laser 310
 bk,Elektronika BK,Elektronika - BK
 pmd85,Tesla PMD 85,Tesla - PMD 85
@@ -176,22 +167,18 @@ super80,Dick Smith Super-80,Dick Smith - Super-80
 bbcmicro,Acorn BBC,Acorn - BBC
 ti99,Texas Instruments TI-99/4A,Texas Instruments - TI-99
 mbee,MicroBee,Applied Technology - MicroBee
-m5,Sord M5,Sord - M5
 aquarius,Mattel Aquarius,Mattel - Aquarius
 adam,Coleco Adam,Coleco - Adam
 spectravideo,Spectravideo SV-318/SV-328,Spectravideo - SVI-318 - SVI-328
 mtx,Memotech MTX,Memotech - MTX512
 pencil2,Hanimex Pencil II,Hanimex - Pencil II
 electron,Acorn Electron,Acorn - Electron
-tutor,Tomy Tutor,Tomy - Tutor
 exl100,Exel EXL 100,Exel - EXL 100
 compclr2,Compucolor II,Compucolor - Compucolor II
-myvision,Nichibutsu My Vision,Nichibutsu - My Vision
 einstein,Tatung Einstein,Tatung - Einstein
 kc85,Robotron KC 85,Robotron - KC 85
 tvc,Videoton TV Computer,Enterprise - Enterprise
 ,Computers with extended palette,
-rx78,Bandai RX-78,Bandai - Gundam RX-78
 coco,Tandy TRS-80 Color Computer,Tandy - TRS-80 Color Computer
 samcoupe,SAM Coupé,MGT - Sam Coupe
 enterprise,Enterprise 64/128,Enterprise - Enterprise
@@ -203,38 +190,51 @@ tiki100,Tiki 100,Tiki - Tiki 100
 pro128,Olivetti Prodest PC 128,Olivetti - Prodest PC 128
 pro128s,Olivetti Prodest PC 128S,Olivetti - Prodest PC 128S
 archimedes,Acorn Archimedes,Acorn - Archimedes
-,NEC & Fujitsu,
+,Japanese computers,
 pc60,NEC PC-6000,NEC - PC-6000 - PC-6001
 pc80,NEC PC-8000,NEC - PC-8001 - PC-8801
 pc8201,NEC PC-8201,NEC - PC-8201
 pc88,NEC PC-8800,NEC - PC-8001 - PC-8801
 pc98,NEC PC-9800,NEC - PC-98
+fm7,Fujitsu Micro 7,Fujitsu - Micro 7
+fmtowns,Fujitsu FM Towns,Fujitsu - FM Towns
+x1,Sharp X1,Sharp - X1
+x68000,Sharp X68000,Sharp - X68000
+mz80k,Sharp MZ-80K,Sharp - MZ-80K
+mz80b,Sharp MZ-80B,Sharp - MZ-80B
+mz700,Sharp MZ-700,Sharp - MZ-700
+mz800,Sharp MZ-800,Sharp - MZ-800
+mz2000,Sharp MZ-2000,Sharp - MZ-2000
+mz2500,Sharp MZ-2500,Sharp - MZ-2500
+fp1100,Casio FP-1100,Casio - FP-1100
+pasopia,Toshiba Pasopia,Toshiba - Pasopia
+pasopia7,Toshiba Pasopia 7,Toshiba - Pasopia 7
+multi8,Mitsubishi Multi 8,Mitsubishi - Multi 8
+phc25,Sanyo PHC-25,Sanyo - PHC-25
+x07,Canon X-07,Canon - X-07
+m5,Sord M5,Sord - M5
+tutor,Tomy Tutor,Tomy - Tutor
+smc777,Sony SMC-777,Sony - SMC-777
+rx78,Bandai RX-78,Bandai - Gundam RX-78
+,Japanese consoles,
 pcengine,NEC PC Engine 1,NEC - PC Engine - TurboGrafx 16
 supergrafx,NEC PC Engine 2,NEC - PC Engine SuperGrafx
 pcenginecd,NEC PC Engine CD,NEC - PC Engine CD - TurboGrafx-CD
 pcfx,NEC PC-FX,NEC - PC-FX
-fm7,Fujitsu Micro 7,Fujitsu - Micro 7
-fmtowns,Fujitsu FM Towns,Fujitsu - FM Towns
-,Sharp & Casio,
-x1,Sharp X1,Sharp - X1
-x68000,Sharp X68000,Sharp - X68000
-mz80k,Sharp MZ-80K,Sharp - MZ-80K
-mz700,Sharp MZ-700,Sharp - MZ-700
-mz800,Sharp MZ-800,Sharp - MZ-800
-mz80b,Sharp MZ-80B,Sharp - MZ-80B
-mz2000,Sharp MZ-2000,Sharp - MZ-2000
-mz2500,Sharp MZ-2500,Sharp - MZ-2500
 pv1000,Casio PV-1000,Casio - PV-1000
 pv2000,Casio PV-2000,Casio - PV-2000
-fp1100,Casio FP-1100,Casio - FP-1100
 loopy,Casio Loopy,Casio - Loopy
+cassettevision,Epoch Cassette Vision,Epoch - Cassette Vision
+scv,Epoch Super Casette Vision,Epoch - Super Cassette Vision
+sv8000,Bandai Super Vision 8000,Bandai - Super Vision 8000
+playdia,Bandai Playdia,Bandai - Playdia
+myvision,Nichibutsu My Vision,Nichibutsu - My Vision
 ,Multimedia & Educational,
 amigacdtv,Commodore Amiga CDTV,Commodore - CDTV
 cdi,Philips CD-i,Philips - CD-i
 3do,Panasonic 3DO,The 3DO Company - 3DO
 nuon,VM Labs Nuon,VM Labs - NUON
 vis,Video Information System,Tandy - Video Information System
-playdia,Bandai Playdia,Bandai - Playdia
 vsmile,VTech V.Smile,VTech - V.Smile
 vsmileb,VTech V.Smile Baby,VTech - V.Smile Baby
 vflash,VTech V.Flash,VTech - V.Flash
