@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-11-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,425** of **341,694** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,423** of **341,694** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -182,7 +182,6 @@ Games on the site without a snap, per platform page, as of 2026-11-30. Regenerat
 | CHIP-8 | chip8 | 3 | 71 | 96 % | CHIP-8 |
 | VTech CreatiVision | crvision | 3 | 85 | 96 % | VTech_-_CreatiVision |
 | Nintendo Family Disk System | fds | 3 | 816 | 100 % | Nintendo_-_Family_Computer_Disk_System |
-| Casio FP-1100 | fp1100 | 3 | 4 | 25 % | Casio_-_FP-1100 |
 | Hartung Game Master | gmaster | 3 | 55 | 95 % | Hartung_-_Game_Master |
 | Mitsubishi Multi 8 | multi8 | 3 | 4 | 25 % | Mitsubishi_-_Multi_8 |
 | Sanyo PHC-25 | phc25 | 3 | 27 | 89 % | Sanyo_-_PHC-25 |
@@ -192,7 +191,7 @@ Games on the site without a snap, per platform page, as of 2026-11-30. Regenerat
 | Coleco Colecovision | colecovision | 2 | 728 | 100 % | Coleco_-_ColecoVision |
 | Commander X16 | commanderx16 | 2 | 9 | 78 % | Commander_-_X16 |
 | e-kara | ekara | 2 | 215 | 99 % | Takara_-_e-kara |
-| Toshiba Pasopia 7 | pasopia7 | 2 | 3 | 33 % | Toshiba_-_Pasopia_7 |
+| Casio FP-1100 | fp1100 | 2 | 4 | 50 % | Casio_-_FP-1100 |
 | DEC PDP-1 | pdp1 | 2 | 3 | 33 % | PDP-1 |
 | Sega AI Computer | segaai | 2 | 23 | 91 % | Sega_-_AI_Computer |
 | Watara Supervision | supervision | 2 | 205 | 99 % | Watara_-_Supervision |
@@ -201,6 +200,7 @@ Games on the site without a snap, per platform page, as of 2026-11-30. Regenerat
 | Hi-kara | hikara | 1 | 13 | 92 % | Takara_-_Hi-kara |
 | Welback Mega Duck | megaduck | 1 | 50 | 98 % | Welback_-_Mega_Duck |
 | SNK Neo Geo AES | neogeo | 1 | 167 | 99 % | SNK_-_Neo_Geo |
+| Toshiba Pasopia 7 | pasopia7 | 1 | 3 | 67 % | Toshiba_-_Pasopia_7 |
 | NEC PC-FX | pcfx | 1 | 123 | 99 % | NEC_-_PC-FX |
 | Sega PICO | pico | 1 | 725 | 100 % | Sega_-_PICO |
 | Samsung SPC-1500 | spc1500 | 1 | 4 | 75 % | Samsung_-_SPC-1500 |
