@@ -49,6 +49,7 @@ amigacd32,Commodore Amiga CD32,Commodore - CD32
 nes,Nintendo Entertainment System,Nintendo - Nintendo Entertainment System
 famicom,Nintendo Family Computer,Nintendo - Nintendo Entertainment System
 fds,Nintendo Family Disk System,Nintendo - Family Computer Disk System
+familybasic,Nintendo Family BASIC,Nintendo - Family BASIC
 snes,Nintendo Super NES,Nintendo - Super Nintendo Entertainment System
 snes-msu1,Nintendo SNES MSU-1,Nintendo - Super Nintendo Entertainment System
 satellaview,Nintendo Satellaview,Nintendo - Satellaview
@@ -158,6 +159,7 @@ x07,Canon X-07,Canon - X-07
 alice,Matra Alice,Matra - Alice
 mc10,Tandy MC-10,Tandy - MC-10
 phc25,Sanyo PHC-25,Sanyo - PHC-25
+pasopia,Toshiba Pasopia,Toshiba - Pasopia
 laser310,VTech Laser,VTech - Laser 310
 bk,Elektronika BK,Elektronika - BK
 pmd85,Tesla PMD 85,Tesla - PMD 85

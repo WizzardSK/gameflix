@@ -224,6 +224,36 @@
 - Background: Wikimedia Commons "V.Flash Console.jpg" (Hotaru3, CC BY-SA 4.0;
   console, pad and a disc), cropped to 16:9 and scaled to 1280x720.
 
+## Common Source Code Project - `pasopia`, `familybasic`
+
+- Core `csp_libretro` (WizzardSK/csp-libretro), one core for Takeda's
+  machines, fetched from the fork's latest release like FlashEm and EKA2L1.
+  The table's core column names the machine: `csp_libretro pasopia`.
+- The launchers write the game's own core options file
+  (`config/Common Source Code Project/<content name>.opt`: Manufacturer,
+  Machine, boot mode) and `<content>.autotype` beside the content, which the
+  core types on the machine's keyboard (`@N` waits until frame N, `!play`
+  presses the tape's Play, `!wait` waits until the tape has stopped).
+- ROMs into `system/csp/<machine>/` under CSP's names: Pasopia from the MAME
+  set `pasopia.zip` (`tbasic.rom` -> TBASIC.ROM, `5t_2716.ic79` -> FONT.ROM);
+  Family BASIC V3 from the No-Intro NES (Headered) set as BASIC_V3.NES.
+- Pasopia (TOSEC WAV): `0` to T-BASIC's "How many files", `CLOAD`, `RUN`
+  (typed while loading, it waits in the keyboard buffer). Tested: Pasopia
+  Derby, The Golf.
+- Family BASIC (TOSEC WAV): the tapes have the opposite polarity to the one
+  the Famicom keyboard reads (?TP ERROR in CSP and MAME alike), so the core
+  gets `<name>.csp.wav` with every 8-bit sample turned over. V3 (V2.1 starts
+  with a name prompt); `LOAD`, Play, wait for the tape, `RUN`. Tested: Last
+  Fight. Games in two parts (`[prg]` + `[bg]`) only get the program.
+- Left out: Epson PX-4/PX-8 (CSP has no ROM capsule slot; MAME's lists hold
+  utilities, TOSEC mostly Cross Chase builds) and the machines with fewer
+  than ten games (Basic Master Jr, Multi 8, PC-8201, MZ-80B, FP-1100,
+  PC-2001, Pasopia 7).
+- Console pictures: Commons "Pasopia with monitor.jpg" (Darklanlan, CC0; the
+  keyboard unit cut out), "Nintendo-Famicom-Family-Basic-Keyboard-wCart.jpg"
+  (Evan-Amos, public domain). Logos: Commons "PASOPIA logo.svg" (public
+  domain), Family BASIC as text.
+
 ## Sega Lindbergh - `lindbergh`
 
 - Core `linuxloader_libretro` (buildbot: Linux x86_64 and aarch64, Windows).

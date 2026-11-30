@@ -438,7 +438,7 @@ function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
   # Cores the buildbot does not build come from the releases of their forks
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers
@@ -532,6 +532,79 @@ function Install-NGageFirmware {
     Copy-Item -Force (Join-Path $tmp 'N-GageROM\devices.yml') (Join-Path $dir 'devices.yml')
   } catch { Write-Host "Could not fetch the N-Gage firmware - install a device into $dir yourself" }
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
+# Common Source Code Project (csp_libretro <machine>): the machine's ROMs in
+# system\csp\<machine> under CSP's names; the machine picked through the game's
+# own core options file (config\<core name>\<content name>.opt); the commands
+# that load and start a tape in <content>.autotype, which the core types (a
+# line @N waits until frame N, !play presses the tape's Play). As retroarch.end.
+function Install-CspRoms([string]$machine) {
+  $dir = Join-Path (Get-RetroArchSystemDir) "csp\$machine"
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  $tmp = Join-Path $env:TEMP ('gameflix-csp-' + [guid]::NewGuid())
+  New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+  try {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    switch ($machine) {
+      'pasopia' {
+        if ((Test-Path (Join-Path $dir 'TBASIC.ROM')) -and (Test-Path (Join-Path $dir 'FONT.ROM'))) { return }
+        Write-Host "Fetching the Pasopia ROMs ..."
+        $zipPath = Join-Path $tmp 'p.zip'
+        Invoke-WebRequest -UseBasicParsing -Uri "$MameSysUrl/pasopia.zip" -OutFile $zipPath -TimeoutSec 300
+        $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+        try {
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('tbasic.rom'), (Join-Path $dir 'TBASIC.ROM'), $true)
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('5t_2716.ic79'), (Join-Path $dir 'FONT.ROM'), $true)
+        } finally { $zip.Dispose() }
+      }
+      'familybasic' {
+        if (Test-Path (Join-Path $dir 'BASIC_V3.NES')) { return }
+        Write-Host "Fetching Family BASIC V3 ..."
+        $zipPath = Join-Path $tmp 'f.zip'
+        if (-not (Get-IaFile 'https://archive.org/download/ni-roms/roms/Nintendo%20-%20Nintendo%20Entertainment%20System%20%28Headered%29.zip/Family%20BASIC%20V3%20%28Japan%29.zip' $zipPath)) { throw 'download' }
+        $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+        try {
+          $ent = $zip.Entries | Where-Object { $_.Name -like '*.nes' } | Select-Object -First 1
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($ent, (Join-Path $dir 'BASIC_V3.NES'), $true)
+          Copy-Item -Force (Join-Path $dir 'BASIC_V3.NES') (Join-Path $dir 'BASIC.NES')
+        } finally { $zip.Dispose() }
+      }
+    }
+  } catch { Write-Host "Could not fetch the $machine ROMs - put them in $dir yourself" }
+  finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
+function Set-CspGame([string]$machine, [string]$rom) {
+  $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\Common Source Code Project'
+  New-Item -ItemType Directory -Force -Path $optDir | Out-Null
+  $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
+  $type = "$rom.autotype"
+  switch ($machine) {
+    'pasopia' {
+      Set-Content -LiteralPath $opt -Encoding ASCII -Value @('csp_maker = "TOSHIBA"', 'csp_machine_toshiba = "TOSHIBA PASOPIA"')
+      # T-BASIC asks how many files first; RUN typed while CLOAD reads the tape
+      # waits in the keyboard buffer
+      Set-Content -LiteralPath $type -Encoding ASCII -Value @('@700', '0', '@1000', 'CLOAD', '@1300', 'RUN')
+    }
+    'familybasic' {
+      # The TOSEC tapes (8-bit WAVs) have the opposite polarity to the one the
+      # Famicom keyboard reads: the core gets a copy with every sample turned
+      # over (255 - b after the 44-byte header)
+      $cspRom = [IO.Path]::ChangeExtension($rom, '.csp.wav')
+      if (-not (Test-Path -LiteralPath $cspRom)) {
+        $bytes = [IO.File]::ReadAllBytes($rom)
+        if ([BitConverter]::ToUInt16($bytes, 34) -eq 8) { for ($i = 44; $i -lt $bytes.Length; $i++) { $bytes[$i] = 255 - $bytes[$i] } }
+        [IO.File]::WriteAllBytes($cspRom, $bytes)
+      }
+      $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($cspRom) + '.opt')
+      Set-Content -LiteralPath $opt -Encoding ASCII -Value @('csp_maker = "Nintendo"', 'csp_machine_nintendo = "Nintendo Family BASIC"', 'csp_familybasic_boot_mode = "BASIC V3"')
+      # No motor control: LOAD, then Play, then RUN once the tape has played (!wait)
+      Set-Content -LiteralPath "$cspRom.autotype" -Encoding ASCII -Value @('@40', 'LOAD', '@60', '!play', '!wait', 'RUN')
+      return $cspRom
+    }
+  }
+  return $rom
 }
 
 function Install-VFlashBios {
@@ -928,6 +1001,10 @@ try {
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
     if ($coreName -eq 'eka2l1_libretro') { Install-NGageFirmware }
+    if ($coreName -eq 'csp_libretro' -and $coreTokens.Count -gt 1) {
+      Install-CspRoms $coreTokens[1]
+      $rom = Set-CspGame $coreTokens[1] $rom
+    }
     & $RetroArch -L $dll $rom
   }
   elseif ($core) {
