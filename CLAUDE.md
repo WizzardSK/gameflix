@@ -349,3 +349,10 @@
   `NO GOOD DUMP KNOWN` lines.
 - For autoboot lists, look at the screenshots. A black or empty screen after
   "RAN" can still mean a mistyped command.
+
+## DEC Rainbow 100 (MAME)
+
+- `lua/rainbow.lua` (TOSEC games: CP/M in A, `B:` and `STORY`) and `lua/rainbowboot.lua` (disks that boot themselves). The keyboard-language menu's cursor starts on an empty row: seven Ups reach United States, Select is held 0.8 s. Down + Select would pick Belgium (AZERTY: A is the key Q).
+- Both scripts remove the NVRAM when the machine stops (a saved language skips the menu and starts A by itself, so the keys would come at the wrong time) and hard-reset once if an old one is found. `-nonvram_save` does not work in the libretro core.
+- `-gameflix_pad N` (retroarch.end / .ps1) fills the ROM with E5 to N bytes as `.img`: TOSEC's `.cpm` are cut-off CP/M disks, 409600 bytes when whole.
+- On the aarch64 Chromebook the core crashes about two minutes into Rainbow; on x86_64 it works.
