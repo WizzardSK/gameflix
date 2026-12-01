@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-11-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,423** of **341,694** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,407** of **341,708** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -113,7 +113,6 @@ Games on the site without a snap, per platform page, as of 2026-11-30. Regenerat
 | Partner-01.01 | partner | 20 | 75 | 73 % | Partner_-_01.01 |
 | Sega Master System | mastersystem | 19 | 1,885 | 99 % | Sega_-_Master_System_-_Mark_III |
 | Magnavox Odyssey³ | videopacplus | 19 | 83 | 77 % | Philips_-_Videopac |
-| DEC Rainbow 100 | rainbow | 18 | 18 | 0 % | DEC_-_Rainbow_100 |
 | Nintendo Family Computer | famicom | 17 | 27 | 37 % | Nintendo_-_Nintendo_Entertainment_System |
 | Memotech MTX | mtx | 17 | 61 | 72 % | Memotech_-_MTX512 |
 | Sharp MZ-2000 | mz2000 | 17 | 19 | 11 % | Sharp_-_MZ-2000 |
@@ -193,6 +192,7 @@ Games on the site without a snap, per platform page, as of 2026-11-30. Regenerat
 | e-kara | ekara | 2 | 215 | 99 % | Takara_-_e-kara |
 | Casio FP-1100 | fp1100 | 2 | 4 | 50 % | Casio_-_FP-1100 |
 | DEC PDP-1 | pdp1 | 2 | 3 | 33 % | PDP-1 |
+| DEC Rainbow 100 | rainbow | 2 | 32 | 94 % | DEC_-_Rainbow_100 |
 | Sega AI Computer | segaai | 2 | 23 | 91 % | Sega_-_AI_Computer |
 | Watara Supervision | supervision | 2 | 205 | 99 % | Watara_-_Supervision |
 | VaporSpec | VaporSpec | 1 | 10 | 90 % | VaporSpec |
