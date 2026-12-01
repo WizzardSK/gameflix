@@ -356,3 +356,5 @@
 - Both scripts remove the NVRAM when the machine stops (a saved language skips the menu and starts A by itself, so the keys would come at the wrong time) and hard-reset once if an old one is found. `-nonvram_save` does not work in the libretro core.
 - `-gameflix_pad N` (retroarch.end / .ps1) fills the ROM with E5 to N bytes as `.img`: TOSEC's `.cpm` are cut-off CP/M disks, 409600 bytes when whole.
 - On the aarch64 Chromebook the core crashes about two minutes into Rainbow; on x86_64 it works.
+- Applications, OS and MAME lists: the item is in A, `-flop3 cpm8021 -flop4 msdos211 -ramsize 512K` (Concurrent CP/M needs 256K+). `rainbowboot.lua` starts items that don't boot by themselves from C (CP/M) or D (MS-DOS) by `@ITEM@`. B stays free for a multi-disk item's second disk.
+- Don't start: CP/M 1.1 and Rainbow 100 Diagnostics (System Load Incomplete); the p-System item (its boot disks are parts 2 and 3, not the first).
