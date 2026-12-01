@@ -1,9 +1,15 @@
 esac
 
 # RetroArch's system directory, where every core looks for its firmware. The
-# flatpak build has its own and cannot see the native one.
-sysdir="$HOME/.config/retroarch/system"
-[[ -d "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system" ]] && sysdir="$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system"
+# flatpak build has its own and cannot see the native one. system_directory in
+# retroarch.cfg may name another one; "default", a path relative to the
+# program (":/...") and a directory that isn't there leave the usual one.
+radir="$HOME/.config/retroarch"
+[[ -d "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system" ]] && radir="$HOME/.var/app/org.libretro.RetroArch/config/retroarch"
+sysdir="$radir/system"
+cfgsys=$(sed -n 's/^[[:space:]]*system_directory[[:space:]]*=[[:space:]]*"\{0,1\}\([^"]*\).*/\1/p' "$radir/retroarch.cfg" 2>/dev/null | head -n 1) || cfgsys=""
+case "$cfgsys" in "~/"*) cfgsys="$HOME/${cfgsys#"~/"}" ;; esac
+if [[ "$cfgsys" == /* && -d "$cfgsys" ]]; then sysdir="${cfgsys%/}"; fi
 
 # Firmware. A core that needs a BIOS says which files in its .info, and a
 # missing one is not an error message - it is a black screen, or a core that
@@ -283,7 +289,7 @@ gameflix_csp_roms() {
 # commands that load and start a tape. Disks start by themselves.
 gameflix_csp_setup() {
   local m="$1" rom="$2" optdir name maker label extra="" type=""
-  optdir="${sysdir%/system}/config/Common Source Code Project"
+  optdir="$radir/config/Common Source Code Project"
   case "$m" in
     pasopia)  maker=TOSHIBA; label="TOSHIBA PASOPIA"
       # T-BASIC asks how many files first; RUN typed while CLOAD reads the
