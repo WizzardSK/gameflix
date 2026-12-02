@@ -588,6 +588,7 @@ nds,archive:tosec-main/Nintendo/DS/Demos/Nintendo DS - Demos (TOSEC-v2025-01-15)
 nds,archive:tosec-main/Nintendo/DS/Educational/Nintendo DS - Educational (TOSEC-v2021-07-22).zip,Edu,melonds_libretro,
 dsi,archive:ni-roms/roms/Nintendo - Nintendo DSi (Decrypted).zip,NoIntro,melondsds_libretro,
 dsi,archive:tosec-main/Nintendo/DSi/Games/Nintendo DSi - Games (TOSEC-v2025-01-15).zip,TOSEC,melondsds_libretro,
+dsi,archive:ni-roms/roms/Nintendo - Nintendo DSi (Digital) (CDN) (Decrypted).zip,DSiWare,melondsds_libretro,
 3ds,archive:nintendo-nintendo-3ds-games-decrypted/Nintendo - Nintendo 3DS,NoIntro,citra_libretro,3ds
 wiiu,archive:wii-u-retail-nus-usa,Redump,cemu_libretro,tmd
 sg1000,archive:ni-roms/roms/Sega - SG-1000.zip,NoIntro,gearsystem_libretro,
