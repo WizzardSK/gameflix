@@ -1330,18 +1330,26 @@ fi
 
 # Nintendo DSi: melonDS DS in DSi mode, with the DSi BIOS, firmware and NAND
 # in its system folder (melonDS DS/). A DSiWare title of No-Intro's CDN set is
-# a zip of its program (00000000) and its TMD (tmd.0): the program goes to the
+# a zip of its program (a content file named by its number, 00000000 or
+# 00000001...) and its TMD (tmd.0, tmd.1...): the program goes to the
 # cache as <name>.nds (the zip may be on a read-only mount), and the TMD where
 # the core looks for it to install the title on the NAND for the session
 # (melonDS DS/tmd/<name>.tmd).
 if [[ "$core" == melondsds_libretro && "$adresar/" == *"/dsi/"* ]]; then
   dsi_name="${1##*/}"; dsi_name="${dsi_name%.*}"
-  if [[ "$1" == *.zip ]] && unzip -Z1 "$1" 2>/dev/null | grep -qx '00000000'; then
+  dsi_app=""; dsi_tmd=""
+  if [[ "$1" == *.zip ]]; then
+    dsi_app=$(unzip -Z1 "$1" 2>/dev/null | grep -xE '[0-9a-fA-F]{8}' | head -n 1)
+    dsi_tmd=$(unzip -Z1 "$1" 2>/dev/null | grep -xE 'tmd(\.[0-9]+)?' | head -n 1)
+  fi
+  if [[ -n "$dsi_app" ]]; then
     dsi_dir="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/dsi"
     mkdir -p "$dsi_dir"
-    unzip -p "$1" 00000000 > "$dsi_dir/$dsi_name.nds" && rom="$dsi_dir/$dsi_name.nds"
-    mkdir -p "$sysdir/melonDS DS/tmd"
-    unzip -p "$1" tmd.0 > "$sysdir/melonDS DS/tmd/$dsi_name.tmd" 2>/dev/null
+    unzip -p "$1" "$dsi_app" > "$dsi_dir/$dsi_name.nds" && rom="$dsi_dir/$dsi_name.nds"
+    if [[ -n "$dsi_tmd" ]]; then
+      mkdir -p "$sysdir/melonDS DS/tmd"
+      unzip -p "$1" "$dsi_tmd" > "$sysdir/melonDS DS/tmd/$dsi_name.tmd"
+    fi
   fi
   # the game's own options file (config/<core>/<content>.opt)
   mkdir -p "$radir/config/melonDS DS"
