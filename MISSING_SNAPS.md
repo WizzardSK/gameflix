@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-03. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**23,640** of **343,434** games have no snap (93.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**23,633** of **343,434** games have no snap (93.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -115,7 +115,6 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | Magnavox Odyssey³ | videopacplus | 19 | 83 | 77 % | Philips_-_Videopac |
 | Nintendo Family Computer | famicom | 17 | 27 | 37 % | Nintendo_-_Nintendo_Entertainment_System |
 | Memotech MTX | mtx | 17 | 61 | 72 % | Memotech_-_MTX512 |
-| Sharp MZ-2000 | mz2000 | 17 | 19 | 11 % | Sharp_-_MZ-2000 |
 | Sony PlayStation Portable | psp | 17 | 2,833 | 99 % | Sony_-_PlayStation_Portable |
 | Canon X-07 | x07 | 17 | 88 | 81 % | Canon_-_X-07 |
 | Apple I | apple1 | 16 | 80 | 80 % | Apple_-_I |
@@ -140,6 +139,7 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
 | Bandai RX-78 | rx78 | 11 | 51 | 78 % | Bandai_-_Gundam_RX-78 |
+| Sharp MZ-2000 | mz2000 | 10 | 19 | 47 % | Sharp_-_MZ-2000 |
 | Sega SG-1000 | sg1000 | 10 | 458 | 98 % | Sega_-_SG-1000 |
 | GCE Vectrex | vectrex | 10 | 325 | 97 % | GCE_-_Vectrex |
 | Vircon32 | vircon32 | 10 | 66 | 85 % | Vircon32 |
