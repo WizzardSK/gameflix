@@ -298,8 +298,8 @@ zxspectrum,archive:mame-sl/mame-sl/spectrum_betadisc_flop.zip,Beta Disc MAME,mam
 zxspectrum,archive:mame-sl/mame-sl/spectrum_flop_opus.zip,Opus Flop MAME,mame_libretro spec128 -exp opus -flop1,
 zxspectrum,archive:mame-sl/mame-sl/spectrum_cart.zip,Cart MAME,mame_libretro specpls3 -cart,
 zxspectrum,archive:mame-sl/mame-sl/spectrum_mgt_flop.zip,MGT Flop MAME,mame_libretro spec128 -exp plusd -flop1,
-ql,archive:tosec-main/Sinclair/QL/Demos/[BAS]/Sinclair QL - Demos - [BAS] (TOSEC-v2024-07-03).zip,Demos MDV,mame_libretro ql -autoboot_command 'BOOT\n' -autoboot_delay 5 -utap1,mdv
-ql,archive:tosec-main/Sinclair/QL/Demos/[MDV]/Sinclair QL - Demos - [MDV] (TOSEC-v2024-07-03).zip,Demo [MDV],mame_libretro ql -autoboot_command 'BOOT\n' -autoboot_delay 5 -utap1,mdv
+ql,archive:tosec-main/Sinclair/QL/Demos/[BAS]/Sinclair QL - Demos - [BAS] (TOSEC-v2024-07-03).zip,Demos MDV,mame_libretro ql -gameflix_lua qlrun -gameflix_nomedia,bas
+ql,archive:tosec-main/Sinclair/QL/Demos/[MDV]/Sinclair QL - Demos - [MDV] (TOSEC-v2024-07-03).zip,Demo [MDV],mame_libretro ql -gameflix_lua qlrun -utap1,mdv
 ql,archive:mame-sl/mame-sl/ql_cass.zip,Cass MAME,mame_libretro ql -autoboot_command 'BOOT\n' -autoboot_delay 5 -utap1,
 ql,archive:mame-sl/mame-sl/ql_cart.zip,Cart MAME,mame_libretro ql -cart,
 ql,archive:mame-sl/mame-sl/ql_flop.zip,Flop MAME,mame_libretro ql -exp trump -flop,
