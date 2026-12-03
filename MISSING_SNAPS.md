@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-03. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,548** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,532** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -107,7 +107,6 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | Sord M5 | m5 | 22 | 67 | 67 % | Sord_-_M5 |
 | Tesla PMD 85 | pmd85 | 22 | 57 | 61 % | Tesla_-_PMD_85 |
 | Mikrosha | mikrosha | 21 | 55 | 62 % | Mikrosha |
-| Sinclair QL | ql | 21 | 27 | 22 % | Sinclair_-_QL |
 | Galaksija | galaxy | 20 | 61 | 67 % | Galaksija |
 | Orao | orao | 20 | 55 | 64 % | PEL_-_Orao |
 | Partner-01.01 | partner | 20 | 75 | 73 % | Partner_-_01.01 |
@@ -171,6 +170,7 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | Nintendo Gamecube | gamecube | 5 | 590 | 99 % | Nintendo_-_GameCube |
 | Korvet | korvet | 5 | 16 | 69 % | Korvet |
 | NEC PC Engine CD | pcenginecd | 5 | 1,297 | 100 % | NEC_-_PC_Engine_CD_-_TurboGrafx-CD |
+| Sinclair QL | ql | 5 | 27 | 81 % | Sinclair_-_QL |
 | Sega Visual Memory Unit | svmu | 5 | 131 | 96 % | Sega_-_Visual_Memory_Unit |
 | Atari 5200 | atari5200 | 4 | 369 | 99 % | Atari_-_5200 |
 | Interact Family Computer | interact | 4 | 28 | 86 % | Interact_-_Family_Computer |
