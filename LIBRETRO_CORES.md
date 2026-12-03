@@ -19,10 +19,9 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | PlayEm | Bandai Playdia | [WizzardSK/playem-libretro](https://github.com/WizzardSK/playem-libretro) | no |
 | RPCS3 | Sony PlayStation 3 | [WizzardSK/rpcs3-libretro](https://github.com/WizzardSK/rpcs3-libretro) | [yes](https://git.libretro.com/libretro/rpcs3-libretro) |
 | shadPS4 | Sony PlayStation 4 | [WizzardSK/shadps4-libretro](https://github.com/WizzardSK/shadps4-libretro) | no |
-| suyu | Nintendo Switch | [WizzardSK/suyu-libretro](https://github.com/WizzardSK/suyu-libretro) | no |
 | Vita3K | Sony PlayStation Vita | [WizzardSK/vita3k-libretro](https://github.com/WizzardSK/vita3k-libretro) | [yes](https://git.libretro.com/libretro/vita3k-libretro) |
 | X16emu | Commander X16 | [WizzardSK/x16emu-libretro](https://github.com/WizzardSK/x16emu-libretro) | [yes](https://git.libretro.com/libretro/x16emu-libretro) |
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
 | Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) (as xenia-edge-libretro) |
 
-On GitLab: 11 of 20. Not there: 86Box, Atari VCS, CSP, EKA2L1, LisaEm, Oricutron, PlayEm, shadPS4, suyu.
+On GitLab: 11 of 19. Not there: 86Box, Atari VCS, CSP, EKA2L1, LisaEm, Oricutron, PlayEm, shadPS4.
