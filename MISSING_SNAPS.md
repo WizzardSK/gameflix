@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-03. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,815** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,665** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -17,7 +17,6 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | SAM Coupé | samcoupe | 613 | 870 | 30 % | MGT_-_Sam_Coupe |
 | NEC PC-9800 | pc98 | 568 | 2,673 | 79 % | NEC_-_PC-98 |
 | Sinclair ZX Spectrum | zxspectrum | 506 | 13,216 | 96 % | Sinclair_-_ZX_Spectrum |
-| Nintendo DSi | dsi | 462 | 1,775 | 74 % | Nintendo_-_Nintendo_DSi |
 | IBM PC/AT 5170 | ibm5170 | 447 | 879 | 49 % | DOS |
 | Nintendo Game Boy Advance | gba | 440 | 5,746 | 92 % | Nintendo_-_Game_Boy_Advance |
 | VGMPlay | vgmplay | 436 | 3,857 | 89 % | MAME |
@@ -28,6 +27,7 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | Acorn Archimedes | archimedes | 319 | 473 | 33 % | Acorn_-_Archimedes |
 | Apple II | apple2 | 312 | 8,440 | 96 % | Apple_-_II |
 | Atari ST | atarist | 312 | 5,952 | 95 % | Atari_-_ST |
+| Nintendo DSi | dsi | 312 | 1,775 | 82 % | Nintendo_-_Nintendo_DSi |
 | Microsoft MSX1 | msx1 | 297 | 5,021 | 94 % | Microsoft_-_MSX |
 | MAME | mame | 296 | 20,130 | 99 % | MAME |
 | NEC PC-8800 | pc88 | 290 | 2,074 | 86 % | NEC_-_PC-8001_-_PC-8801 |
