@@ -1221,6 +1221,30 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
     lua_name="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
   fi
+  # -gameflix_compat 'M=super80m,V=super80v,...': the machine the software
+  # list names for the entry in its compatibility feature, the first of the
+  # pairs it lists; the table's machine when it names none of them
+  # (Super-80: a tape is for one model, and the plain V1.2 loads hardly any)
+  if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_compat[[:space:]]+\'([^\']*)\' ]]; then
+    compat_map="${BASH_REMATCH[2]}"
+    mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
+    if [[ "$src" =~ /mame-sl/([^/]+)\.zip/ ]]; then
+      compat_xml="$sysdir/mame/hash/${BASH_REMATCH[1]}.xml"
+      mkdir -p "$sysdir/mame/hash"
+      [[ -f "$compat_xml" ]] || curl -sfL -o "$compat_xml" \
+        "https://raw.githubusercontent.com/libretro/mame/master/hash/${BASH_REMATCH[1]}.xml" || rm -f "$compat_xml"
+      compat_item="${rom##*/}"; compat_item="${compat_item%.*}"
+      compat=$(awk -v n="<software name=\"$compat_item\"" 'index($0, n) { f = 1 }
+        f && /name="compatibility"/ { sub(/.*value="/, ""); sub(/".*/, ""); print; exit }
+        f && /<\/software>/ { exit }' "$compat_xml" 2>/dev/null)
+      for pair in ${compat_map//,/ }; do
+        if [[ ",$compat," == *",${pair%%=*},"* ]]; then
+          mame_args="${pair#*=} ${mame_args#* }"
+          break
+        fi
+      done
+    fi
+  fi
   gameflix_fetch_mame_bios "${mame_args%% *}"
   gameflix_fetch_mame_software "$mame_args"
   filename="${rom##*/}"; basename="${filename%.*}"

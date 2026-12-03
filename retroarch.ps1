@@ -965,7 +965,34 @@ try {
     } elseif ($mameArgs -match '(^|\s)-gameflix_lua\s+(\S+)') {
       $luaName = $Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
     }
+    # -gameflix_compat 'M=super80m,V=super80v,...': the machine the software
+    # list names for the entry in its compatibility feature (as in
+    # retroarch.end)
+    $compatMap = $null
+    if ($mameArgs -match "(^|\s)-gameflix_compat\s+'([^']*)'") {
+      $compatMap = $Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
+    }
     $words = Split-Command $mameArgs
+    if ($compatMap -and $words.Count -gt 0) {
+      $clist = Get-SoftlistName $src
+      $cxml = if ($clist) { Install-MameHash $clist } else { $null }
+      if ($cxml -and (Test-Path -LiteralPath $cxml)) {
+        $citem = [IO.Path]::GetFileNameWithoutExtension($rom)
+        $x = [IO.File]::ReadAllText($cxml)
+        $at = $x.IndexOf("<software name=`"$citem`"")
+        if ($at -ge 0) {
+          $end = $x.IndexOf('</software>', $at); if ($end -lt 0) { $end = $x.Length }
+          $m = [regex]::Match($x.Substring($at, $end - $at), 'name="compatibility" value="([^"]*)"')
+          if ($m.Success) {
+            $have = ',' + $m.Groups[1].Value + ','
+            foreach ($pair in $compatMap -split ',') {
+              $kv = $pair -split '=', 2
+              if ($have.Contains(',' + $kv[0] + ',')) { $words[0] = $kv[1]; break }
+            }
+          }
+        }
+      }
+    }
     $driver = if ($words.Count -gt 0) { $words[0] } else { '' }
     Install-MameBios $driver
     # A Model 1 board takes the ROMs of its I/O, link and display devices from
