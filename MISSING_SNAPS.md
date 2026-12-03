@@ -1,14 +1,15 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-03. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,407** of **341,708** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**23,640** of **343,434** games have no snap (93.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
 | Microsoft DOS | dos | 2,202 | 23,816 | 91 % | DOS |
 | Commodore Amiga | amiga500 | 1,619 | 29,213 | 94 % | Commodore_-_Amiga |
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
+| Nintendo DSi | dsi | 1,280 | 1,775 | 28 % | Nintendo_-_Nintendo_DSi |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
 | Commodore 64 | c64 | 736 | 63,862 | 99 % | Commodore_-_64 |
 | Coleco Adam | adam | 702 | 1,183 | 41 % | Coleco_-_Adam |
@@ -83,7 +84,6 @@ Games on the site without a snap, per platform page, as of 2026-12-01. Regenerat
 | Specialist | special | 49 | 162 | 70 % | Specialist |
 | EACA Colour Genie | cgenie | 48 | 272 | 82 % | EACA_-_EG2000_Colour_Genie |
 | Radio-86RK | radio86 | 48 | 99 | 52 % | Radio-86RK |
-| Nintendo DSi | dsi | 47 | 49 | 4 % | Nintendo_-_Nintendo_DSi |
 | Samsung SPC-1000 | spc1000 | 47 | 89 | 47 % | Samsung_-_SPC-1000 |
 | Tesla PMD 85 | pmd85 | 46 | 57 | 19 % | Tesla_-_PMD_85 |
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
