@@ -2,7 +2,17 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-03. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,580** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,572** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+
+## Capture queue
+
+Batches waiting on the capture machine, in the order they run, and how many of their games still have no snap.
+
+| Batch | Snap repo | Games | Still missing | State |
+|---|---|---:|---:|---|
+| pmd85_r2 | Tesla_-_PMD_85 | 48 | 48 | running |
+
+## Per platform
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -122,7 +132,6 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | Sega Advanced Pico Beena | beena | 16 | 122 | 87 % | Sega_-_Beena |
 | Commodore Amiga CD32 | amigacd32 | 15 | 483 | 97 % | Commodore_-_CD32 |
 | Nintendo Game Boy | gb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
-| Osborne 1 | osborne1 | 15 | 18 | 17 % | Osborne_-_1 |
 | Nintendo Super Game Boy | sgb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
@@ -152,6 +161,7 @@ Games on the site without a snap, per platform page, as of 2026-12-03. Regenerat
 | CCE MC-1000 | mc1000 | 7 | 34 | 79 % | CCE_-_MC-1000 |
 | Sega CD | megacd | 7 | 411 | 98 % | Sega_-_Mega-CD_-_Sega_CD |
 | SNK Neo Geo Pocket Color | ngpc | 7 | 381 | 98 % | SNK_-_Neo_Geo_Pocket_Color |
+| Osborne 1 | osborne1 | 7 | 18 | 61 % | Osborne_-_1 |
 | NEC PC Engine 1 | pcengine | 7 | 1,124 | 99 % | NEC_-_PC_Engine_-_TurboGrafx_16 |
 | Fairchild Channel F | channelf | 6 | 139 | 96 % | Fairchild_-_Channel_F |
 | GamePark GP32 | gp32 | 6 | 65 | 91 % | GamePark_-_GP32 |
