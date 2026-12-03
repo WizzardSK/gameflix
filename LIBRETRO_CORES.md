@@ -16,7 +16,6 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | openMSX | MSX | [WizzardSK/openmsx-libretro](https://github.com/WizzardSK/openmsx-libretro) | [yes](https://git.libretro.com/libretro/openmsx-libretro) |
 | Oricutron | Oric-1, Atmos, Telestrat | [WizzardSK/oricutron-libretro](https://github.com/WizzardSK/oricutron-libretro) | no |
 | PCEE2 | Sony PlayStation 2 | [WizzardSK/pcee2-libretro](https://github.com/WizzardSK/pcee2-libretro) | [yes](https://git.libretro.com/libretro/pcee2-libretro) |
-| PlayEm | Bandai Playdia | [WizzardSK/playem-libretro](https://github.com/WizzardSK/playem-libretro) | no |
 | RPCS3 | Sony PlayStation 3 | [WizzardSK/rpcs3-libretro](https://github.com/WizzardSK/rpcs3-libretro) | [yes](https://git.libretro.com/libretro/rpcs3-libretro) |
 | shadPS4 | Sony PlayStation 4 | [WizzardSK/shadps4-libretro](https://github.com/WizzardSK/shadps4-libretro) | no |
 | Vita3K | Sony PlayStation Vita | [WizzardSK/vita3k-libretro](https://github.com/WizzardSK/vita3k-libretro) | [yes](https://git.libretro.com/libretro/vita3k-libretro) |
@@ -24,4 +23,4 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
 | Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) (as xenia-edge-libretro) |
 
-On GitLab: 11 of 19. Not there: 86Box, Atari VCS, CSP, EKA2L1, LisaEm, Oricutron, PlayEm, shadPS4.
+On GitLab: 11 of 18. Not there: 86Box, Atari VCS, CSP, EKA2L1, LisaEm, Oricutron, shadPS4.
