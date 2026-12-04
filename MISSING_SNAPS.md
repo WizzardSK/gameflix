@@ -2,7 +2,17 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-04. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,496** of **343,434** games have no snap (93.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,413** of **343,434** games have no snap (93.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+
+## Capture queue
+
+Batches waiting on the capture machine, in the order they run, and how many of their games still have no snap.
+
+| Batch | Snap repo | Games | Still missing | State |
+|---|---|---:|---:|---|
+| samboot | MGT_-_Sam_Coupe | 610 | 610 | running |
+
+## Per platform
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -11,8 +21,8 @@ Games on the site without a snap, per platform page, as of 2026-12-04. Regenerat
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
 | Commodore 64 | c64 | 736 | 63,862 | 99 % | Commodore_-_64 |
-| Coleco Adam | adam | 702 | 1,183 | 41 % | Coleco_-_Adam |
 | Fujitsu FM Towns | fmtowns | 634 | 1,789 | 65 % | Fujitsu_-_FM_Towns |
+| Coleco Adam | adam | 619 | 1,183 | 48 % | Coleco_-_Adam |
 | Atari 800 | atari800 | 617 | 6,419 | 90 % | Atari_-_8-bit |
 | SAM Coupé | samcoupe | 613 | 870 | 30 % | MGT_-_Sam_Coupe |
 | NEC PC-9800 | pc98 | 568 | 2,673 | 79 % | NEC_-_PC-98 |
