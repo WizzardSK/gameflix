@@ -922,33 +922,8 @@ fi
 # the classic games Atari sold there, the emulator it ran in (Launcher=stella,
 # prosystem, dosbox). Those go to the libretro core below like any ROM. A
 # package without a Launcher is a Linux x86-64 game - a Unity or SDL build, or
-# a shell script starting one - and runs as a program: as it is on x86-64, and
-# through box64 elsewhere.
-gameflix_deb_fetch() {   # <suite> <arch> <package> <dir>: unpack a Debian package
-  local deb tmp
-  deb=$(curl -sfL "https://packages.debian.org/$1/$2/$3/download" | grep -o 'http://ftp.debian.org/[^"]*\.deb' | head -n 1)
-  [[ -n "$deb" ]] || { echo "Debian has no $3 for $2 in $1" >&2; return 1; }
-  tmp=$(mktemp -d)
-  echo "Fetching $3 ($2) from Debian ..." >&2
-  ( cd "$tmp" && curl -sfL -o p.deb "$deb" && ar x p.deb && tar xf data.tar.* -C "$4" ) || { rm -rf "$tmp"; return 1; }
-  rm -rf "$tmp"
-}
-
-# box64 and the x86-64 libraries it does not wrap: libstdc++ and libgcc_s,
-# which C++ games link, and bash, which runs the games started by a script
-# (box64 runs the programs an emulated bash starts). All from Debian, once.
-gameflix_box64_setup() {
-  box64_root="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/box64"
-  [[ -x "$box64_root/usr/bin/box64" && -x "$box64_root/x86/usr/bin/bash" ]] && return 0
-  mkdir -p "$box64_root/x86"
-  gameflix_deb_fetch sid arm64 box64 "$box64_root" || return 1
-  local p
-  for p in libstdc++6 libgcc-s1 bash libtinfo6; do
-    gameflix_deb_fetch trixie amd64 "$p" "$box64_root/x86" || return 1
-  done
-  [[ -x "$box64_root/usr/bin/box64" ]]
-}
-
+# a shell script starting one - and goes to the atarivcs core with its
+# bundle.ini (natively on x86-64, through FEX or box64 elsewhere).
 gameflix_atarivcs() {
   local pkg="$1" game="$1/game" ini dir launcher exe
   if [[ ! -d "$game" ]]; then
@@ -990,32 +965,12 @@ gameflix_atarivcs() {
       echo "$(basename "$pkg") is a web app: $exe" >&2
       xdg-open "$exe" 2>/dev/null
       exit 0 ;;
-    "") ;;
+    "")
+      # A native Linux game: the atarivcs core runs it (box64 or FEX on
+      # aarch64) and gives it RetroArch's pads, sound and picture
+      core="atarivcs_libretro"; rom="$ini"; return 0 ;;
     *) echo "$(basename "$pkg") runs in \"$launcher\", which gameflix does not know" >&2; exit 1 ;;
   esac
-
-  chmod +x "$dir/$exe" 2>/dev/null
-  cd "$dir" || exit 1
-  if [[ "$(uname -m)" == x86_64 ]]; then
-    exec "./$exe"
-  fi
-  gameflix_box64_setup || { echo "box64 could not be set up" >&2; exit 1; }
-  local -a envs=(BOX64_LD_LIBRARY_PATH="$box64_root/x86/usr/lib/x86_64-linux-gnu" BOX64_BASH="$box64_root/x86/usr/bin/bash" BOX64_NOBANNER=1)
-  local -a run=("$box64_root/usr/bin/box64" "./$exe")
-  head -c 2 "$exe" | grep -q '#!' && run=("$box64_root/usr/bin/box64" "$box64_root/x86/usr/bin/bash" "./$exe")
-  # box64 is a glibc program and loads the system's own libGL, SDL and
-  # OpenAL. On a glibc system it runs as it is; on a musl one (postmarketOS,
-  # Alpine) it runs in an installed flatpak runtime, which has all of those.
-  if ldd --version 2>&1 | grep -qi musl || [[ -e /lib/ld-musl-aarch64.so.1 ]]; then
-    local rt
-    rt=$(flatpak list --runtime --columns=application,branch 2>/dev/null | awk '$1=="org.kde.Platform"{print $1"//"$2}' | sort -V | tail -n 1)
-    [[ -z "$rt" ]] && rt=$(flatpak list --runtime --columns=application,branch 2>/dev/null | awk '$1=="org.freedesktop.Platform" && $2 ~ /^[0-9.]+$/{print $1"//"$2}' | sort -V | tail -n 1)
-    [[ -n "$rt" ]] || { echo "This system has musl; install a flatpak runtime for box64: flatpak install flathub org.kde.Platform" >&2; exit 1; }
-    exec flatpak run --command=env --filesystem="$game" --filesystem="$box64_root" \
-      --filesystem=xdg-config --filesystem=xdg-data --device=all --socket=x11 --socket=wayland \
-      --socket=pulseaudio --share=ipc --share=network "$rt" "${envs[@]}" "${run[@]}"
-  fi
-  exec env "${envs[@]}" "${run[@]}"
 }
 [[ "$core" == atarivcs ]] && gameflix_atarivcs "$1"
 
@@ -1081,6 +1036,7 @@ if [[ "$core" == *libretro* ]]; then
     flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
     eka2l1_libretro) corerel="https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download" ;;
     csp_libretro) corerel="https://github.com/WizzardSK/csp-libretro/releases/latest/download" ;;
+    atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
   esac
   corepath=""
   for d in "${coredirs[@]}"; do
