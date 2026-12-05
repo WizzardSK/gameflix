@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-04. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-05. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,120** of **343,434** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,081** of **343,434** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -42,7 +42,6 @@ Games on the site without a snap, per platform page, as of 2026-12-04. Regenerat
 | Videoton TV Computer | tvc | 174 | 952 | 82 % | Enterprise_-_Enterprise |
 | Jupiter Ace | jupace | 161 | 266 | 39 % | Jupiter_Cantab_-_Jupiter_Ace |
 | IBM PC 5150 | ibm5150 | 155 | 700 | 78 % | DOS |
-| Orion 128 | orion128 | 136 | 195 | 30 % | Orion_-_128 |
 | Compucolor II | compclr2 | 126 | 220 | 43 % | Compucolor_-_Compucolor_II |
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
 | Oric Atmos | oricatmos | 124 | 463 | 73 % | Tangerine_-_Oric_Atmos |
@@ -54,6 +53,7 @@ Games on the site without a snap, per platform page, as of 2026-12-04. Regenerat
 | Nintendo Wii | wii | 101 | 346 | 71 % | Nintendo_-_Wii |
 | APF MP-1000 | apfm1000 | 99 | 142 | 30 % | APF_-_MP-1000 |
 | Microsoft MSX2 | msx2 | 97 | 1,467 | 93 % | Microsoft_-_MSX2 |
+| Orion 128 | orion128 | 97 | 195 | 50 % | Orion_-_128 |
 | Fujitsu Micro 7 | fm7 | 95 | 752 | 87 % | Fujitsu_-_Micro_7 |
 | Palm OS | palm | 88 | 269 | 67 % | Mobile_-_Palm_OS_-Digital- |
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
