@@ -167,9 +167,11 @@ $src  = $entry.Src
 # A Sega Lindbergh game, once unpacked, is the folder beside where its zip was
 # (see below): not fetched again
 $lindberghDir = if ($core -eq 'linuxloader_libretro' -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
+# an eXoWin3x game too (see below)
+$exoWinDir = if ($src -like '*exowin3x*' -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
 
 # ---- 3. Download the ROM on demand ------------------------------------------
-if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir))) {
+if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not ($exoWinDir -and (Test-Path -LiteralPath $exoWinDir))) {
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $local) | Out-Null
   # inner = relUrl minus the first two segments (platform/folder)
   $parts = $relUrl.Split('/')
@@ -410,6 +412,49 @@ if ($lindberghDir) {
   if (-not $best) { Write-Error "No Lindbergh game program found in $lindberghDir"; exit 1 }
   Write-Host "Lindbergh program: $($best.FullName.Substring($lindberghDir.Length + 1))"
   $rom = $best.FullName
+}
+
+# Windows 3.x games from eXoWin3x. A game's zip is its C: drive (its folder
+# holds WINDOWS\, the sound card's drivers and the game), unpacked once into
+# the folder of its name beside it, as Windows writes to it. How it starts is
+# in the game's dosbox.conf, in the collection's metadata zip on the Internet
+# Archive (!win3x\<folder>\dosbox.conf): its mount/imgmount lines name paths
+# relative to the collection (.\eXoWin3x\<folder>\cd\x.cue), written out
+# here as absolute ones. DOSBox Pure runs the conf.
+if ($exoWinDir) {
+  if (-not (Test-Path -LiteralPath $exoWinDir)) {
+    Write-Host "Unpacking $(Split-Path -Leaf $local) ..."
+    $part = "$exoWinDir.part"
+    Remove-Item -LiteralPath $part -Recurse -Force -ErrorAction SilentlyContinue
+    $sevenzip = Get-SevenZip
+    if ($sevenzip) { & $sevenzip.Source x -y "-o$part" $local | Out-Null; $ok = ($LASTEXITCODE -eq 0) }
+    else { try { Expand-Archive -LiteralPath $local -DestinationPath $part -Force; $ok = $true } catch { $ok = $false } }
+    if (-not $ok) { Remove-Item -LiteralPath $part -Recurse -Force -ErrorAction SilentlyContinue; Write-Error "Could not unpack $local"; exit 1 }
+    Move-Item -LiteralPath $part -Destination $exoWinDir
+    Remove-Item -LiteralPath $local -Force   # unpacked, the zip is only a second copy (up to 4 GB)
+  }
+  $top = Get-ChildItem -LiteralPath $exoWinDir -Directory | Select-Object -First 1
+  if (-not $top) { Write-Error "No game folder in $exoWinDir"; exit 1 }
+  $conf = Join-Path $exoWinDir 'gameflix-dosbox.conf'
+  if (-not (Test-Path -LiteralPath $conf)) {
+    Write-Host "Fetching dosbox.conf of $($top.Name) ..."
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    $curlUrl = "https://archive.org/download/exowin3x_202107/Content/%21Win3Xmetadata.zip/eXo/eXoWin3x/%21win3x/$([uri]::EscapeDataString($top.Name))/dosbox.conf"
+    $text = $null
+    if ($curl) { $text = (& $curl.Source -sfL --retry 3 $curlUrl) -join "`n"; if ($LASTEXITCODE -ne 0) { $text = $null } }
+    else { try { $text = (Invoke-WebRequest -UseBasicParsing -Uri $curlUrl -TimeoutSec 60).Content } catch { } }
+    if (-not $text) { Write-Error "No dosbox.conf for $($top.Name)"; exit 1 }
+    # every .\eXoWin3x\... path, quoted or not; Windows matches case itself
+    $root = $exoWinDir
+    $text = [regex]::Replace($text, '"\.\\eXoWin3x\\([^"]*)"|\.\\eXoWin3x\\(\S*)', {
+      param($m)
+      $rel = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+      '"' + (Join-Path $root $rel).TrimEnd('\') + '"'
+    }, 'IgnoreCase')
+    [IO.File]::WriteAllText($conf, ($text -replace "`r", ''))
+  }
+  $core = 'dosbox_pure_libretro'
+  $rom = $conf
 }
 
 # ---- Resolve emulator executables (PATH + common Windows install locations) -

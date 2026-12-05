@@ -358,3 +358,11 @@
 - On the aarch64 Chromebook the core crashes about two minutes into Rainbow; on x86_64 it works.
 - Applications, OS and MAME lists: the item is in A, `-flop3 cpm8021 -flop4 msdos211 -ramsize 512K` (Concurrent CP/M needs 256K+). `rainbowboot.lua` starts items that don't boot by themselves from C (CP/M) or D (MS-DOS) by `@ITEM@`. B stays free for a multi-disk item's second disk.
 - Don't start: CP/M 1.1 and Rainbow 100 Diagnostics (System Load Incomplete); the p-System item (its boot disks are parts 2 and 3, not the first).
+
+## Windows 3.x - `win3x`
+
+- Source: eXoWin3x (`exowin3x_202107`, `eXo/eXoWin3x/`), 1138 games, one zip each (10 MB to 4 GB). A zip is the game's whole C: drive: its folder holds `WINDOWS\` (Windows 3.1), the Sound Blaster 16 drivers and the game, and CD games their images in `cd\`.
+- How a game starts is in its `dosbox.conf`, which is not in the game's zip but in the collection's metadata zip (`Content/!Win3Xmetadata.zip`, `eXo/eXoWin3x/!win3x/<folder>/dosbox.conf`); archive.org serves single members of it. `[autoexec]`: `mount c .\eXoWin3x\<folder>`, often `imgmount d ...\cd\x.cue -t cdrom`, then `win runexit <exe>`.
+- Both launchers (gameflix_exowin3x / `$exoWinDir`) unpack the zip once into the folder of its name beside it (Windows writes to its drive), delete the zip, fetch the conf into `gameflix-dosbox.conf` with every `.\eXoWin3x\...` path made absolute (bash matches each part without case: the conf says `cd`, the folder may be `CD`), and start it with `dosbox_pure_libretro`.
+- Tested 5.12.2026 on the aarch64 Chromebook through the bash launcher: 3D Maze (Windows desktop, game window), Gearheads (CD image, title menu). The PowerShell part is untested (no pwsh here).
+- Art: the DOS pictures with a Windows 3.1 screenshot (3D Maze) on their screens; logo as text.
