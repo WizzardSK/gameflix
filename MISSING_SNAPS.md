@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-05. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,081** of **343,434** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,140** of **344,438** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -56,6 +56,7 @@ Games on the site without a snap, per platform page, as of 2026-12-05. Regenerat
 | Orion 128 | orion128 | 97 | 195 | 50 % | Orion_-_128 |
 | Fujitsu Micro 7 | fm7 | 95 | 752 | 87 % | Fujitsu_-_Micro_7 |
 | Palm OS | palm | 88 | 269 | 67 % | Mobile_-_Palm_OS_-Digital- |
+| Microsoft Windows 3.x | win3x | 87 | 1,138 | 92 % | Microsoft_-_Windows_3.x |
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
@@ -95,7 +96,6 @@ Games on the site without a snap, per platform page, as of 2026-12-05. Regenerat
 | Tiki 100 | tiki100 | 35 | 82 | 57 % | Tiki_-_Tiki_100 |
 | Nuova Elettronica Z80-NE | z80ne | 35 | 61 | 43 % | Nuova_Elettronica_-_Z80-NE |
 | Namco System 246/256 | namco2x6 | 32 | 57 | 44 % | MAME |
-| Dick Smith Super-80 | super80 | 31 | 137 | 77 % | Dick_Smith_-_Super-80 |
 | Nintendo Virtual Boy | virtualboy | 30 | 256 | 88 % | Nintendo_-_Virtual_Boy |
 | Apple Lisa | lisa | 29 | 39 | 26 % | Apple_-_Lisa |
 | Atari 2600 | atari2600 | 27 | 4,197 | 99 % | Atari_-_2600 |
@@ -186,6 +186,7 @@ Games on the site without a snap, per platform page, as of 2026-12-05. Regenerat
 | Sanyo PHC-25 | phc25 | 3 | 27 | 89 % | Sanyo_-_PHC-25 |
 | Epoch Super Casette Vision | scv | 3 | 94 | 97 % | Epoch_-_Super_Cassette_Vision |
 | Sony SMC-777 | smc777 | 3 | 15 | 80 % | Sony_-_SMC-777 |
+| Dick Smith Super-80 | super80 | 3 | 3 | 0 % | Dick_Smith_-_Super-80, R-super80r |
 | Adventure Vision | advision | 2 | 14 | 86 % | Entex_-_Adventure_Vision |
 | Coleco Colecovision | colecovision | 2 | 728 | 100 % | Coleco_-_ColecoVision |
 | Commander X16 | commanderx16 | 2 | 9 | 78 % | Commander_-_X16 |
@@ -224,3 +225,5 @@ Games on the site without a snap, per platform page, as of 2026-12-05. Regenerat
 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing | TimeTop GameKing 3 | Tomy Tutor |
 | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System | VideoArt |
 | VideoBrain FamilyComputer | VM Labs Nuon | VTech Socrates | VTech V.Flash | VTech V.Smile Baby |
+
+Not counted (their repo could not be read): R-super80r.
