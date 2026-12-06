@@ -295,9 +295,16 @@
   On aarch64 the core runs the game through FEX-Emu, which the user installs.
 - Source: `SegaLindbergh` ("Clean Game Data"), one zip per dump with
   `disk0/`, `disk1/` ... as on the cabinet. The core takes the dump as it is.
-- Both launchers unpack the zip once into the folder of its name beside it,
-  delete the zip, and skip the download while that folder exists (the game
-  writes beside its program, so no read-only mount).
+- The game writes beside its program. The bash launcher mounts the zip
+  read-only (gameflix_open_archive) and lays fuse-overlayfs over it (the
+  installed one, else the static v1.18 release build downloaded into
+  `~/.cache/gameflix/bin`): writes go to `<zip without .zip>/gameflix-upper`
+  (work dir `gameflix-work`), merged at `~/.cache/gameflix/lindbergh`, and the
+  zip stays (6.12.2026, tested on a synthetic dump: program found, writes in
+  the upper layer and kept over a second start). Without FUSE it unpacks the
+  zip once into that folder and deletes it; a folder holding more than the
+  two layer folders is such an unpack and runs as it is, without a download.
+  The PowerShell launcher still unpacks once and deletes the zip.
 - The content is the game's program: the largest 32-bit executable ELF,
   skipping `lib/`, `.so`, `.ko` and names with `test` (the core finds test
   programs itself). Checked on two local dumps: Virtua Tennis 3 (the game's

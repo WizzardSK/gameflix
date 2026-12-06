@@ -706,11 +706,12 @@ gameflix_chd_names() {
   ln -sf "$(basename "$have")" "$dir/$want.chd"
 }
 
-# A Sega Lindbergh game, once unpacked, is the folder beside where its zip was
-# (gameflix_lindbergh): not fetched again; an eXoWin3x or eXoWin9x game too
+# A Sega Lindbergh game unpacked by an earlier launcher is the folder beside
+# where its zip was (gameflix_lindbergh), more than its writable layer: not
+# fetched again; an eXoWin3x or eXoWin9x game too
 # (gameflix_exowin3x, gameflix_exowin9x)
 lindbergh_unpacked=0
-[[ "$core" == linuxloader_libretro && "$1" == *.zip && -d "${1%.zip}" ]] && lindbergh_unpacked=1
+[[ "$core" == linuxloader_libretro && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 1 -maxdepth 1 ! -name gameflix-upper ! -name gameflix-work 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
 # eXoWin3x: the folder beside the zip holds only the conf and the overlay of
 # C: now, the zip stays; unpacked only by an earlier launcher
 [[ "$src" == *exowin3x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
@@ -1009,12 +1010,17 @@ gameflix_atarivcs() {
 [[ "$core" == atarivcs ]] && gameflix_atarivcs "$1"
 
 # Sega Lindbergh (linuxloader_libretro). A list entry is the game's dump as one
-# zip (disk0/, disk1/ ...); the game runs from its folders as they are, and
-# writes beside its program, so the zip is unpacked once into the folder of
-# its name and deleted. The core is given the game's program: the largest
-# 32-bit x86 executable ELF in the dump, past the libraries, kernel drivers
-# and test programs (vt3_testmode, JenTest), which the core finds by itself.
-# On aarch64 the core runs the game through FEX-Emu, which has to be installed.
+# zip (disk0/, disk1/ ...); the game runs from its folders as they are and
+# writes beside its program. The zip is mounted read-only (gameflix_open_archive)
+# and fuse-overlayfs lays a writable layer over it in the folder of its name
+# (<zip without .zip>/gameflix-upper), which takes what the game writes, so the
+# zip stays as downloaded; both mounts at ~/.cache/gameflix/lindbergh. Without
+# FUSE the zip is unpacked once into that folder and deleted, as before; a
+# game unpacked like that earlier runs from there. The core is given the
+# game's program: the largest 32-bit x86 executable ELF in the dump, past the
+# libraries, kernel drivers and test programs (vt3_testmode, JenTest), which
+# the core finds by itself. On aarch64 the core runs the game through FEX-Emu,
+# which has to be installed.
 gameflix_lindbergh_elf() {
   local f name head b size max=-1 best=""
   while IFS= read -r -d '' f; do
@@ -1025,25 +1031,56 @@ gameflix_lindbergh_elf() {
     head=$(od -An -tu1 -N17 -v "$f" 2>/dev/null | tr -s ' \n' ' ')
     read -ra b <<< "$head"
     [[ "${b[0]} ${b[1]} ${b[2]} ${b[3]} ${b[4]} ${b[16]}" == "127 69 76 70 1 2" ]] || continue
-    chmod u+x "$f" 2>/dev/null
+    [[ -x "$f" ]] || chmod u+x "$f" 2>/dev/null   # on the overlay a chmod copies the file up
     size=$(stat -c %s "$f")
     (( size > max )) && { max=$size; best="$f"; }
   done < <(find "$1" -type f -size +100k -print0)
   printf '%s' "$best"
 }
 
-gameflix_lindbergh() {
-  local zip="$1" game="${1%.zip}"
-  if [[ ! -d "$game" ]]; then
-    echo "Unpacking $(basename "$zip") ..." >&2
-    rm -rf "$game.part"; mkdir -p "$game.part"
-    unzip -qo "$zip" -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
-    mv "$game.part" "$game"
-    rm -f "$zip"   # unpacked, the zip is only a second copy (up to 6 GB)
+# fuse-overlayfs: the installed one, else the static build of its release,
+# downloaded once into the cache
+gameflix_fuse_overlayfs() {
+  command -v fuse-overlayfs && return
+  local arch bin="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/bin/fuse-overlayfs"
+  case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64|arm64) arch=aarch64 ;;
+    *) return 1 ;;
+  esac
+  if [[ ! -x "$bin" ]]; then
+    mkdir -p "${bin%/*}"
+    curl -sfL --max-time 120 -o "$bin.part" "https://github.com/containers/fuse-overlayfs/releases/download/v1.18/fuse-overlayfs-$arch" &&
+      chmod +x "$bin.part" && mv "$bin.part" "$bin" || { rm -f "$bin.part"; return 1; }
   fi
-  rom=$(gameflix_lindbergh_elf "$game")
-  [[ -n "$rom" ]] || { echo "No Lindbergh game program found in $game" >&2; exit 1; }
-  echo "Lindbergh program: ${rom#$game/}" >&2
+  printf '%s' "$bin"
+}
+
+gameflix_lindbergh() {
+  local zip="$1" game="${1%.zip}" root ofs merged="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/lindbergh"
+  # an earlier launcher's unpack: the dump itself beside the (deleted) zip
+  if [[ -n $(find "$game" -mindepth 1 -maxdepth 1 ! -name 'gameflix-upper' ! -name 'gameflix-work' 2>/dev/null | head -n 1) ]]; then
+    root="$game"
+  else
+    fusermount3 -uz "$merged" 2>/dev/null || fusermount -uz "$merged" 2>/dev/null
+    if ofs=$(gameflix_fuse_overlayfs) && { command -v mount-zip >/dev/null || gameflix_fuse_archive >/dev/null; } &&
+       gameflix_open_archive "$zip" && mountpoint -q "$isodir" &&
+       mkdir -p "$game/gameflix-upper" "$game/gameflix-work" "$merged" &&
+       "$ofs" -o "lowerdir=$isodir,upperdir=$game/gameflix-upper,workdir=$game/gameflix-work" "$merged"; then
+      root="$merged"
+    else
+      [[ -e "$zip" ]] || { echo "$zip is gone and $game holds no game" >&2; exit 1; }
+      echo "Unpacking $(basename "$zip") (no FUSE mount) ..." >&2
+      rm -rf "$game" "$game.part"; mkdir -p "$game.part"
+      unzip -qo "$zip" -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
+      mv "$game.part" "$game"
+      rm -f "$zip"   # unpacked, the zip is only a second copy (up to 6 GB)
+      root="$game"
+    fi
+  fi
+  rom=$(gameflix_lindbergh_elf "$root")
+  [[ -n "$rom" ]] || { echo "No Lindbergh game program found in $(basename "$game")" >&2; exit 1; }
+  echo "Lindbergh program: ${rom#$root/}" >&2
 }
 [[ "$core" == linuxloader_libretro && "$1" == *.zip ]] && gameflix_lindbergh "$1"
 
