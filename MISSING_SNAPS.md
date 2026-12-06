@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-05. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-06. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,140** of **344,438** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,196** of **345,102** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -76,6 +76,7 @@ Games on the site without a snap, per platform page, as of 2026-12-05. Regenerat
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
 | VTech Laser | laser310 | 58 | 431 | 87 % | VTech_-_Laser_310 |
+| Microsoft Windows 9x | win9x | 56 | 664 | 92 % | Microsoft_-_Windows_9x |
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
 | Tatung Einstein | einstein | 52 | 113 | 54 % | Tatung_-_Einstein |
 | Acorn Atom | atom | 51 | 88 | 42 % | Acorn_-_Atom |
