@@ -47,9 +47,12 @@
 - The core prepends the content folder to any argument that follows a switch
   and contains a `.` without a `:`. So autoboot commands must not contain a
   dot: `*TAPE\nCHAIN""\n`, not `*T.\nCH.""`.
-- TOSEC, No-Intro and Redump images: pass the full quoted path, and unzip
-  first. MAME cannot load an image from inside a zip. A MAME set or softlist
-  entry goes by its short name.
+- TOSEC, No-Intro and Redump images: pass the full quoted path. MAME cannot
+  load an image from inside a zip, so the zip is mounted into ~/iso like the
+  CD systems' (gameflix_open_archive / Mount-Archive; unpacked into the mount
+  folder only without a mount tool), never unpacked beside it (6.12.2026).
+  `-gameflix_pad`'s .img goes beside the downloaded zip, as the mount is
+  read-only. A MAME set or softlist entry goes by its short name.
 - System ROMs:
   - `mame_deps.tsv` lists per driver its own zip, the parent's, the BIOS chain,
     the ROM devices of the default config and those of plugged slot cards.

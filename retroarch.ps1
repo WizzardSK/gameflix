@@ -1017,12 +1017,21 @@ try {
       $rompath = (Split-Path -Parent $local) + ';' + $BiosDir
       if ($src -match 'tosec|ni-roms|redump|memorex') {
         # A plain image (TOSEC, No-Intro, Redump), not a MAME set: MAME needs
-        # its path, and it cannot open an image inside a zip.
+        # its path, and it cannot open an image inside a zip. The zip is
+        # mounted as the CD systems' are, not unpacked beside it (7-Zip into
+        # the mount folder, or PowerShell's own unzip there, without a tool).
         $rom = $local
         if ($local -match '\.zip$') {
-          $dir = $local -replace '\.zip$', ''
-          Expand-Archive -LiteralPath $local -DestinationPath $dir -Force
-          $rom = (Get-ChildItem -LiteralPath $dir -Recurse -File | Sort-Object Length -Descending | Select-Object -First 1).FullName
+          $root = Mount-Archive
+          if (-not $root) { $root = Expand-Archive7z }
+          if (-not $root) {
+            $root = Join-Path $MountDir ([IO.Path]::GetFileNameWithoutExtension($local))
+            if (-not (Test-Path -LiteralPath (Join-Path $root '.gameflix-done'))) {
+              Expand-Archive -LiteralPath $local -DestinationPath $root -Force
+              New-Item -ItemType File -Force -Path (Join-Path $root '.gameflix-done') | Out-Null
+            }
+          }
+          $rom = (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Name -ne '.gameflix-done' } | Sort-Object Length -Descending | Select-Object -First 1).FullName
         }
       } else {
         $rom = [IO.Path]::GetFileNameWithoutExtension($local)   # a set MAME finds by its short name
@@ -1041,7 +1050,8 @@ try {
     # so the image is not given to a device (MAME would refuse a .bas)
     if ($mameArgs -match '(^|\s)-gameflix_nomedia(\s|$)') { $luaNoMedia = $true; $mameArgs = $mameArgs.Replace($Matches[0], ' ') }
     # -gameflix_pad N: a disk image cut off after its last used sector, filled
-    # up with E5 to N bytes as <name>.img beside it (as in retroarch.end)
+    # up with E5 to N bytes as <name>.img beside the downloaded file (the image
+    # may be in a read-only mount), as in retroarch.end
     if ($mameArgs -match '(^|\s)-gameflix_pad\s+(\d+)') {
       $padTo = [int]$Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
       $have = [IO.File]::ReadAllBytes($rom)
@@ -1049,7 +1059,7 @@ try {
         $full = New-Object byte[] $padTo
         [Array]::Copy($have, $full, $have.Length)
         for ($i = $have.Length; $i -lt $padTo; $i++) { $full[$i] = 0xE5 }
-        $rom = [IO.Path]::ChangeExtension($rom, '.img')
+        $rom = Join-Path (Split-Path -Parent $local) ([IO.Path]::GetFileNameWithoutExtension($rom) + '.img')
         [IO.File]::WriteAllBytes($rom, $full)
       }
     }
