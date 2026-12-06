@@ -1168,8 +1168,8 @@ gameflix_exowin3x_enc() {
 # 8 MB, a CFFA2 card in slot 7 for the hard disks (-hard1/-hard2) and the
 # 3.5" disks in -flop3/-flop4. MAME takes a raw ProDOS hard disk only as
 # .hdv, so a .po hard disk gets a .hdv link. The zip is unpacked beside
-# itself (the games write to their disks) and deleted. Sets exo_mame_args,
-# shell-quoted.
+# itself (the games write to their disks). Sets exo_mame_args,
+# shell-quoted, and exo_cfg, the setup file.
 gameflix_exoiigs_file() {   # the file named $2 (no case) in $1
   local f want
   want=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
@@ -1180,10 +1180,11 @@ gameflix_exoiigs_file() {   # the file named $2 (no case) in $1
 }
 gameflix_exoiigs() {
   local zip="$1" game="${1%.zip}" top name meta cfg key val f hard=() flop=() i
-  if [[ -f "$zip" ]]; then
+  # unpacked once beside the zip (kept, so it is not fetched again); the
+  # game writes to the unpacked disks
+  if [[ -z $(find "$game" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1) ]]; then
     mkdir -p "$game"
     unzip -qo "$zip" -d "$game" || { echo "Could not unpack $zip" >&2; exit 1; }
-    rm -f "$zip"
   fi
   top=$(find "$game" -mindepth 1 -maxdepth 1 -type d | head -n 1)
   [[ -n "$top" ]] || { echo "No game folder in $zip" >&2; exit 1; }
@@ -1233,6 +1234,48 @@ gameflix_exoiigs() {
     [[ -n "${flop[i]}" ]] && exo_mame_args+=" -flop$((i + 1)) $(printf '%q' "${flop[i]}")"
   done
   [[ "$exo_mame_args" == *-hard1* || "$exo_mame_args" == *-flop* ]] || { echo "No disk of $name found in $top" >&2; exit 1; }
+  exo_cfg="$cfg"; exo_top="$top"
+}
+
+# A game eXo starts in GSplus runs in the GSplus core (gsplus_libretro, from
+# its fork's release), which reads the GSplus config.txt itself: the drives,
+# the ROM version and the BRAM. It goes beside the disks, as the core takes
+# the images from the file's folder. The 74 games eXo starts in MAME
+# (exception.bat) stay in MAME. The IIgs ROMs come from MAME's sets:
+# ROM.03 out of apple2gs (341-0728, then the halves of 341-0748 swapped),
+# ROM.01 is apple2gsr1's 342-0077-b.
+gameflix_exoiigs_setzip() {   # where gameflix_fetch_mame_bios left set $1
+  local d
+  for d in "$HOME/share/bios" "$sysdir/mame/bios" "$sysdir/mame/roms"; do
+    [[ -s "$d/$1.zip" ]] && { printf '%s' "$d/$1.zip"; return 0; }
+  done
+  return 1
+}
+gameflix_exoiigs_gsplus() {
+  local gs="$sysdir/gsplus" t z
+  gameflix_exoiigs "$1"
+  grep -qiE '^SET DISK1=' "$exo_cfg" && return 0
+  # named after the game: the core keeps its settings in saves/gsplus/<name>
+  tr -d '\r' < "$exo_cfg" > "$exo_top/${exo_top##*/}.kegs" || exit 1
+  mkdir -p "$gs"
+  if [[ ! -s "$gs/ROM.03" ]]; then
+    gameflix_fetch_mame_bios apple2gs
+    t=$(mktemp -d)
+    if z=$(gameflix_exoiigs_setzip apple2gs) && unzip -qo "$z" 341-0728 341-0748 -d "$t"; then
+      { cat "$t/341-0728"; tail -c 65536 "$t/341-0748"; head -c 65536 "$t/341-0748"; } > "$gs/ROM.03.part" &&
+        mv "$gs/ROM.03.part" "$gs/ROM.03"
+    fi
+    rm -rf "$t"
+  fi
+  if [[ ! -s "$gs/ROM.01" ]]; then
+    gameflix_fetch_mame_bios apple2gsr1
+    z=$(gameflix_exoiigs_setzip apple2gsr1) &&
+      unzip -p "$z" 342-0077-b > "$gs/ROM.01.part" 2>/dev/null && [[ -s "$gs/ROM.01.part" ]] &&
+      mv "$gs/ROM.01.part" "$gs/ROM.01"
+    rm -f "$gs/ROM.01.part"
+  fi
+  [[ -s "$gs/ROM.03" || -s "$gs/ROM.01" ]] || { echo "No Apple IIgs ROM for GSplus in $gs" >&2; exit 1; }
+  core="gsplus_libretro"; rom="$exo_top/${exo_top##*/}.kegs"
 }
 
 gameflix_exowin3x() {
@@ -1388,6 +1431,7 @@ gameflix_exowin9x() {
   core="dosbox_libretro"; rom="$conf"
 }
 [[ "$src" == *exowin9x* && "$1" == *.zip ]] && gameflix_exowin9x "$1"
+[[ "$core" == *-gameflix_exoiigs* && "$1" == *.zip ]] && gameflix_exoiigs_gsplus "$1"
 
 # Ensure the libretro core exists locally: look in the native and flatpak
 # cores directories, fetch from the libretro buildbot if missing, and as a
@@ -1414,6 +1458,7 @@ if [[ "$core" == *libretro* ]]; then
     csp_libretro) corerel="https://github.com/WizzardSK/csp-libretro/releases/latest/download" ;;
     shadps4_libretro) corerel="https://github.com/WizzardSK/shadps4-libretro/releases/download/libretro-test" ;;
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
+    gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X, until libretro/dosbox-libretro#158 puts it on the buildbot
     dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
   esac

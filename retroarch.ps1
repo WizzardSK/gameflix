@@ -590,7 +590,7 @@ function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
   # Cores the buildbot does not build come from the releases of their forks
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'shadps4_libretro' { 'https://github.com/WizzardSK/shadps4-libretro/releases/download/libretro-test' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'shadps4_libretro' { 'https://github.com/WizzardSK/shadps4-libretro/releases/download/libretro-test' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers
@@ -929,7 +929,7 @@ function Install-MameBios([string]$driver) {
 }
 
 # eXoAppleIIGS (apple2gs, list eXo), as gameflix_exoiigs in retroarch.end:
-# the zip is unpacked beside itself and deleted, the disk setup (MAME's
+# the zip is unpacked beside itself, the disk setup (MAME's
 # exception.bat, else GSplus's config.txt) comes out of the collection's
 # metadata zip, and the game runs in MAME with 8 MB, a CFFA2 card in slot 7
 # for the hard disks and the 3.5" disks in -flop3/-flop4. A .po hard disk is
@@ -937,9 +937,9 @@ function Install-MameBios([string]$driver) {
 # MAME arguments as words.
 function Install-ExoIIgs([string]$zip) {
   $game = $zip -replace '\.zip$', ''
-  if (Test-Path -LiteralPath $zip) {
+  # unpacked once beside the zip (kept, so it is not fetched again)
+  if (-not (Get-ChildItem -LiteralPath $game -Directory -ErrorAction SilentlyContinue)) {
     Expand-Archive -LiteralPath $zip -DestinationPath $game -Force
-    Remove-Item -LiteralPath $zip -Force
   }
   $top = Get-ChildItem -LiteralPath $game -Directory | Select-Object -First 1
   if (-not $top) { throw "No game folder in $zip" }
@@ -990,6 +990,56 @@ function Install-ExoIIgs([string]$zip) {
   for ($i = 0; $i -lt 4; $i++) { if ($flop[$i]) { $words += @("-flop$($i + 1)", $flop[$i]) } }
   if ($words.Count -le 5) { throw "No disk of $($top.Name) found" }
   return ,$words
+}
+
+# A game eXo starts in GSplus runs in the GSplus core, which reads the GSplus
+# config.txt itself (as gameflix_exoiigs_gsplus in retroarch.end): written
+# beside the disks as <game>.kegs. The ROMs come from MAME's sets, ROM.03 out
+# of apple2gs (341-0728, then the halves of 341-0748 swapped), ROM.01 is
+# apple2gsr1's 342-0077-b. Returns the .kegs file, or nothing for a game eXo
+# starts in MAME.
+function Install-ExoIIgsGsplus([string]$zip) {
+  $null = Install-ExoIIgs $zip
+  $game = $zip -replace '\.zip$', ''
+  $cfg = Join-Path $game 'gameflix-exo.txt'
+  if (Select-String -LiteralPath $cfg -Pattern '^SET DISK1=' -Quiet) { return $null }
+  $top = Get-ChildItem -LiteralPath $game -Directory | Select-Object -First 1
+  $kegs = Join-Path $top.FullName ($top.Name + '.kegs')
+  [IO.File]::WriteAllText($kegs, ([IO.File]::ReadAllText($cfg) -replace "`r", ''))
+  $sys = Get-RetroArchSystemDir
+  if (-not $sys) { throw 'RetroArch system folder not found' }
+  $gs = Join-Path $sys 'gsplus'
+  New-Item -ItemType Directory -Force -Path $gs | Out-Null
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $read = {
+    param($set, $name)
+    $z = [IO.Compression.ZipFile]::OpenRead((Join-Path $BiosDir "$set.zip"))
+    try {
+      $e = $z.GetEntry($name); if (-not $e) { return $null }
+      $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose()
+      return ,$ms.ToArray()
+    } finally { $z.Dispose() }
+  }
+  $r3 = Join-Path $gs 'ROM.03'
+  if (-not (Test-Path -LiteralPath $r3)) {
+    Install-MameBios 'apple2gs'
+    $a = & $read 'apple2gs' '341-0728'; $b = & $read 'apple2gs' '341-0748'
+    if ($a -and $b) {
+      $o = New-Object byte[] 262144
+      [Array]::Copy($a, 0, $o, 0, 131072)
+      [Array]::Copy($b, 65536, $o, 131072, 65536)
+      [Array]::Copy($b, 0, $o, 196608, 65536)
+      [IO.File]::WriteAllBytes($r3, $o)
+    }
+  }
+  $r1 = Join-Path $gs 'ROM.01'
+  if (-not (Test-Path -LiteralPath $r1)) {
+    Install-MameBios 'apple2gsr1'
+    $a = & $read 'apple2gsr1' '342-0077-b'
+    if ($a) { [IO.File]::WriteAllBytes($r1, $a) }
+  }
+  if (-not (Test-Path -LiteralPath $r3) -and -not (Test-Path -LiteralPath $r1)) { throw "No Apple IIgs ROM for GSplus in $gs" }
+  return $kegs
 }
 
 
@@ -1135,6 +1185,11 @@ Write-Host "retroarch=$RetroArch cores=$CoresDir"
 
 # ---- 5. Launch --------------------------------------------------------------
 try {
+  # eXoAppleIIGS: the games eXo starts in GSplus go to the GSplus core
+  if ($core -match '(^|\s)-gameflix_exoiigs(\s|$)' -and $local -like '*.zip') {
+    $exoKegs = Install-ExoIIgsGsplus $local
+    if ($exoKegs) { $core = 'gsplus_libretro'; $rom = $exoKegs }
+  }
   $coreTokens = Split-Command $core
   $coreName   = if ($coreTokens.Count -gt 0) { $coreTokens[0] } else { '' }
 
