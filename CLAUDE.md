@@ -166,13 +166,19 @@
 
 - Source: the store archive `atari-vcs-complete-store-archive-2026`,
   `Atari-VCS-Software/games`. Each entry is a folder holding one package zip.
-  The launcher mirrors it like a CHD softlist folder, unpacks it to
-  `<entry>/game` and deletes the zip.
+  The launcher mirrors it like a CHD softlist folder and mounts the zip
+  read-only into `~/iso` (gameflix_open_archive: mount-zip, else fuse-archive
+  `-o lazycache`, which gameflix downloads), so the zip stays. Only with no
+  mount tool at all it unpacks to `<entry>/game` once and deletes the zip; an
+  entry unpacked like that earlier runs from `game/`.
 - `bundle.ini` decides what runs:
   - `Launcher=stella` / `prosystem`: that libretro core with `Exec`.
-  - `dosbox`: `dosbox_pure_libretro` with `gameflix-dosbox.conf`, a copy of the
+  - `dosbox`: `gameflix-dosbox.conf` beside the package, a copy of the
     package's conf whose relative `mount C C` lines point at the real folder
-    (absolute path, case matched: the folder is `c`).
+    (absolute path, case matched: the folder is `c`). From the read-only mount
+    each such drive gets `mount -t overlay <drive> "<entry>/gameflix-overlay"`
+    and the game runs in `dosbox_libretro` (DOSBox-X); from an unpacked
+    `game/` in `dosbox_pure_libretro`.
   - `chrome` (AirConsole): `xdg-open` on the URL.
   - none: a Linux x86-64 program (Unity, SDL) or a shell script. It runs
     directly on x86-64 and through box64 elsewhere.

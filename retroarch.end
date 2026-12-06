@@ -839,7 +839,8 @@ gameflix_fuse_archive() {
 }
 
 # An archive opened at $isodir (~/iso, or a kept unpack in the cache):
-# mounted by mount-zip (zips), fuse-archive or ratarmount (.rar, .7z), all
+# mounted by mount-zip (zips), fuse-archive (zips without mount-zip, .rar,
+# .7z) or ratarmount (.rar, .7z), all
 # optional (README); without them, unpacked there instead. Without any tool
 # the image was never found, and RetroArch started the core with no content at
 # all (ScummVM, every CD system in a zip).
@@ -888,6 +889,9 @@ gameflix_open_archive() {
     command -v ratarmount >/dev/null && ratarmount "$1" ~/iso && return
   else
     command -v mount-zip >/dev/null && mount-zip "$1" ~/iso && return
+    # a zip compresses each file on its own: lazycache unpacks only what is read
+    fa=$(gameflix_fuse_archive) && mkdir -p "$cache/tmp" &&
+      TMPDIR="$cache/tmp" "$fa" -o lazycache "$1" ~/iso && return
   fi
   # never into a mount point that failed to come off
   mountpoint -q ~/iso 2>/dev/null && { echo "$HOME/iso is still mounted" >&2; return 1; }
@@ -932,19 +936,29 @@ fi
 # a shell script starting one - and goes to the atarivcs core with its
 # bundle.ini (natively on x86-64, through FEX or box64 elsewhere).
 gameflix_atarivcs() {
-  local pkg="$1" game="$1/game" ini dir launcher exe
-  if [[ ! -d "$game" ]]; then
-    local zip
+  local pkg="$1" game="$1/game" root ini dir launcher exe zip
+  if [[ -d "$game" ]]; then
+    root="$game"   # unpacked by an earlier launcher, the zip deleted
+  else
     zip=$(find "$pkg" -maxdepth 1 -type f -name '*.zip' | head -n 1)
     [[ -n "$zip" ]] || { echo "No package in $pkg" >&2; exit 1; }
-    echo "Unpacking $(basename "$pkg") ..." >&2
-    mkdir -p "$game.part"
-    unzip -qo "$zip" -x '__MACOSX/*' -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
-    mv "$game.part" "$game"
-    rm -f "$zip"   # unpacked, the zip is only a second copy (ATARI 50 is 5 GB)
+    if command -v mount-zip >/dev/null || gameflix_fuse_archive >/dev/null; then
+      # mounted read-only into ~/iso, the zip kept as downloaded
+      gameflix_open_archive "$zip" || exit 1
+      root="$isodir"
+    else
+      # no mount tool: unpacked once beside it (gameflix_open_archive would
+      # unpack a 5 GB package again at every start)
+      echo "Unpacking $(basename "$pkg") ..." >&2
+      mkdir -p "$game.part"
+      unzip -qo "$zip" -x '__MACOSX/*' -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
+      mv "$game.part" "$game"
+      rm -f "$zip"   # unpacked, the zip is only a second copy (ATARI 50 is 5 GB)
+      root="$game"
+    fi
   fi
   # the shallowest one; by depth without -printf, which busybox find lacks
-  ini=$(find "$game" -name bundle.ini -not -path '*/__MACOSX/*' | awk -F/ '{print NF "\t" $0}' | sort -n | head -n 1 | cut -f2-)
+  ini=$(find "$root" -name bundle.ini -not -path '*/__MACOSX/*' | awk -F/ '{print NF "\t" $0}' | sort -n | head -n 1 | cut -f2-)
   [[ -n "$ini" ]] || { echo "No bundle.ini in $(basename "$pkg")" >&2; exit 1; }
   dir=$(dirname "$ini")
   launcher=$(sed -n 's/^Launcher=//p' "$ini" | tr -d '\r' | head -n 1)
@@ -955,19 +969,32 @@ gameflix_atarivcs() {
     dosbox)
       # The conf mounts folders relative to the package (mount C C) and in
       # the case of a Mac or Windows file system, where the folder is "c".
-      # Written out with absolute paths, case matched against what is there.
-      local conf="$dir/gameflix-dosbox.conf" line d real
+      # Written out beside the package with absolute paths, case matched
+      # against what is there. A folder from the read-only mount gets an
+      # overlay in the package's folder, which takes what the game writes;
+      # DOSBox-X has overlays, DOSBox Pure not.
+      local conf="$pkg/gameflix-dosbox.conf" line d real ov="" letter
+      core="dosbox_pure_libretro"
       : > "$conf"
       while IFS= read -r line || [[ -n "$line" ]]; do
         line="${line%$'\r'}"
-        if [[ "$line" =~ ^([[:space:]]*mount[[:space:]]+[A-Za-z][[:space:]]+)([^[:space:]\"/][^[:space:]]*)(.*)$ ]]; then
-          d="${BASH_REMATCH[2]//\\//}"
+        letter=""
+        if [[ "$line" =~ ^([[:space:]]*mount[[:space:]]+([A-Za-z])[[:space:]]+)([^[:space:]\"/][^[:space:]]*)(.*)$ ]]; then
+          d="${BASH_REMATCH[3]//\\//}"
           real=$(find "$dir" -maxdepth 1 -iname "$d" | head -n 1)
-          [[ -n "$real" ]] && line="${BASH_REMATCH[1]}\"$real\"${BASH_REMATCH[3]}"
+          if [[ -n "$real" ]]; then
+            line="${BASH_REMATCH[1]}\"$real\"${BASH_REMATCH[4]}"
+            [[ "$root" != "$game" ]] && letter="${BASH_REMATCH[2]}"
+          fi
         fi
         printf '%s\n' "$line" >> "$conf"
+        if [[ -n "$letter" ]]; then
+          ov="$pkg/gameflix-overlay"; mkdir -p "$ov"
+          printf 'mount -t overlay %s "%s"\n' "$letter" "$ov" >> "$conf"
+          core="dosbox_libretro"
+        fi
       done < "$dir/$exe"
-      core="dosbox_pure_libretro"; rom="$conf"; return 0 ;;
+      rom="$conf"; return 0 ;;
     chrome)
       echo "$(basename "$pkg") is a web app: $exe" >&2
       xdg-open "$exe" 2>/dev/null
