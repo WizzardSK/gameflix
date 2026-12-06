@@ -167,8 +167,9 @@ $src  = $entry.Src
 # A Sega Lindbergh game, once unpacked, is the folder beside where its zip was
 # (see below): not fetched again
 $lindberghDir = if ($core -eq 'linuxloader_libretro' -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
-# an eXoWin3x game too (see below)
-$exoWinDir = if ($src -like '*exowin3x*' -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
+# an eXoWin3x or eXoWin9x game too (see below)
+$exoWin9x = $src -like '*exowin9x*'
+$exoWinDir = if (($src -like '*exowin3x*' -or $exoWin9x) -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
 
 # ---- 3. Download the ROM on demand ------------------------------------------
 if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not ($exoWinDir -and (Test-Path -LiteralPath $exoWinDir))) {
@@ -431,12 +432,70 @@ if ($exoWinDir) {
     else { try { Expand-Archive -LiteralPath $local -DestinationPath $part -Force; $ok = $true } catch { $ok = $false } }
     if (-not $ok) { Remove-Item -LiteralPath $part -Recurse -Force -ErrorAction SilentlyContinue; Write-Error "Could not unpack $local"; exit 1 }
     Move-Item -LiteralPath $part -Destination $exoWinDir
-    Remove-Item -LiteralPath $local -Force   # unpacked, the zip is only a second copy (up to 4 GB)
+    Remove-Item -LiteralPath $local -Force   # unpacked, the zip is only a second copy (up to 7 GB)
   }
   $top = Get-ChildItem -LiteralPath $exoWinDir -Directory | Select-Object -First 1
   if (-not $top) { Write-Error "No game folder in $exoWinDir"; exit 1 }
   $conf = Join-Path $exoWinDir 'gameflix-dosbox.conf'
-  if (-not (Test-Path -LiteralPath $conf)) {
+  if ($exoWin9x) {
+    # Windows 95/98 games from eXoWin9x in the DOSBox-X core: the game's own
+    # disk and CD images are in its folder, Windows is a base disk shared by
+    # all games (W98-C.vhd and five more) on which the conf's vhdmake makes a
+    # fresh differencing C: at every start. The base disks are deflated
+    # members of EXTWin9x.zip, stored inside the collection's utilWin9x.zip:
+    # fetched by range and inflated (as retroarch.end does).
+    $exoBase = Join-Path $env:LOCALAPPDATA 'gameflix\eXoWin9x'
+    $baseDisks = @{
+      'w98-c.vhd' = @(1640769394, 1782090774, 396591616); 'w98-c-net.vhd' = @(1353870470, 1497314868, 394493952)
+      'w98-c-net2.vhd' = @(1497314941, 1640769326, 392396288); 'win95dx8.vhd' = @(1782090845, 1932357669, 264308224)
+      'win98chinese.vhd' = @(1932357744, 2048314995, 273129984); 'win98jap.vhd' = @(2048315066, 2231365705, 469918720)
+    }
+    function Get-Win9xBase([string]$file) {
+      if ((Test-Path -LiteralPath $file) -and (Get-Item -LiteralPath $file).Length -gt 0) { return }
+      $d = $baseDisks[(Split-Path -Leaf $file).ToLower()]
+      if (-not $d) { Write-Error "Unknown eXoWin9x base disk $file"; exit 1 }
+      Write-Host "Fetching the Windows base disk $(Split-Path -Leaf $file) ($([int]($d[2] / 1MB)) MB) ..."
+      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $file) | Out-Null
+      $part = "$file.part"
+      try {
+        $req = [Net.HttpWebRequest]::Create('https://archive.org/download/exowin9x-full/eXoWin9x/eXo/util/utilWin9x.zip')
+        $req.AddRange([long]$d[0], [long]$d[1])
+        $resp = $req.GetResponse()
+        $inflate = New-Object IO.Compression.DeflateStream($resp.GetResponseStream(), [IO.Compression.CompressionMode]::Decompress)
+        $out = [IO.File]::Create($part)
+        try { $inflate.CopyTo($out) } finally { $out.Close(); $inflate.Close(); $resp.Close() }
+        if ((Get-Item -LiteralPath $part).Length -ne $d[2]) { throw 'size' }
+        Move-Item -LiteralPath $part -Destination $file -Force
+      } catch {
+        Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue
+        Write-Error "Could not fetch the base disk $(Split-Path -Leaf $file)"; exit 1
+      }
+    }
+    if (-not (Test-Path -LiteralPath $conf)) {
+      $year = Split-Path -Leaf (Split-Path -Parent $exoWinDir)
+      Write-Host "Fetching Play.conf of $($top.Name) ..."
+      $url = "https://archive.org/download/exowin9x-full/eXoWin9x/Content/%21Win9Xmetadata.zip/eXo/eXoWin9x/%21win9x/$year/$([uri]::EscapeDataString($top.Name))/Play.conf"
+      $text = $null
+      try { $text = (Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 60).Content } catch { }
+      if (-not $text) { Write-Error "$($top.Name) has no Play.conf: it runs in 86Box or PCBox, not DOSBox-X"; exit 1 }
+      # every .\eXoWin9x\<year>\... and .\emulators\... path, quoted or not
+      $gameRoot = $exoWinDir
+      $text = [regex]::Replace($text, '"\.\\(eXoWin9x|emulators)\\([^"]*)"|\.\\(eXoWin9x|emulators)\\(\S*)', {
+        param($m)
+        $kind = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[3].Value }
+        $rel = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $m.Groups[4].Value }
+        $rel = $rel.Trim() -replace '/', '\'
+        if ($kind -ieq 'emulators') { $p = Join-Path $exoBase "emulators\$rel" }
+        else { $p = Join-Path $gameRoot ($rel -replace '^[^\\]*\\', '') }   # past the year
+        '"' + $p + '"'
+      }, 'IgnoreCase')
+      [IO.File]::WriteAllText($conf, ($text -replace "`r", ''))
+    }
+    foreach ($m in [regex]::Matches([IO.File]::ReadAllText($conf), '"([^"]*\\parent\\[^"]*\.vhd)"', 'IgnoreCase')) { Get-Win9xBase $m.Groups[1].Value }
+    $core = 'dosbox_libretro'
+    $rom = $conf
+  }
+  elseif (-not (Test-Path -LiteralPath $conf)) {
     Write-Host "Fetching dosbox.conf of $($top.Name) ..."
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     $curlUrl = "https://archive.org/download/exowin3x_202107/Content/%21Win3Xmetadata.zip/eXo/eXoWin3x/%21win3x/$([uri]::EscapeDataString($top.Name))/dosbox.conf"
@@ -453,8 +512,10 @@ if ($exoWinDir) {
     }, 'IgnoreCase')
     [IO.File]::WriteAllText($conf, ($text -replace "`r", ''))
   }
-  $core = 'dosbox_pure_libretro'
-  $rom = $conf
+  if (-not $exoWin9x) {
+    $core = 'dosbox_pure_libretro'
+    $rom = $conf
+  }
 }
 
 # ---- Resolve emulator executables (PATH + common Windows install locations) -
@@ -483,7 +544,7 @@ function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
   # Cores the buildbot does not build come from the releases of their forks
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosbox-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers

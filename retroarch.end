@@ -707,10 +707,10 @@ gameflix_chd_names() {
 }
 
 # A Sega Lindbergh game, once unpacked, is the folder beside where its zip was
-# (gameflix_lindbergh): not fetched again; an eXoWin3x game too
-# (gameflix_exowin3x)
+# (gameflix_lindbergh): not fetched again; an eXoWin3x or eXoWin9x game too
+# (gameflix_exowin3x, gameflix_exowin9x)
 lindbergh_unpacked=0
-[[ ( "$core" == linuxloader_libretro || "$src" == *exowin3x* ) && "$1" == *.zip && -d "${1%.zip}" ]] && lindbergh_unpacked=1
+[[ ( "$core" == linuxloader_libretro || "$src" == *exowin3x* || "$src" == *exowin9x* ) && "$1" == *.zip && -d "${1%.zip}" ]] && lindbergh_unpacked=1
 
 if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
   mkdir -p "$(dirname "$1")"
@@ -1082,6 +1082,94 @@ gameflix_exowin3x() {
 }
 [[ "$src" == *exowin3x* && "$1" == *.zip ]] && gameflix_exowin3x "$1"
 
+# Windows 95/98 games from eXoWin9x, in the DOSBox-X core (dosbox_libretro;
+# DOSBox Pure has no differencing VHDs). A game's zip holds its folder: the
+# game's own hard disk (<game>.vhd, D: in Windows, where it is installed) and
+# its CD images or zips; unpacked once beside the zip, as Windows writes to
+# that disk. Windows itself is a base disk shared by all games (W98-C.vhd and
+# five others), from the collection's util zip on the Internet Archive: the
+# conf's vhdmake makes a fresh differencing C: on it at every start. The base
+# disks are members of EXTWin9x.zip, stored inside utilWin9x.zip, each one
+# deflated: its bytes are fetched by range and inflated by gzip, with a gzip
+# header and trailer (the member's CRC and size) put around them. They go to
+# the system folder (eXoWin9x/emulators/...), the conf's .\emulators\ paths
+# made absolute to it, its .\eXoWin9x\<year>\ paths to the game's folder.
+gameflix_exowin9x_le32() {
+  printf '\\x%02x\\x%02x\\x%02x\\x%02x' $(( $1 & 255 )) $(( ($1 >> 8) & 255 )) $(( ($1 >> 16) & 255 )) $(( ($1 >> 24) & 255 ))
+}
+
+gameflix_exowin9x_base() {
+  local f="$1" name="${1##*/}" from to crc size
+  [[ -s "$f" ]] && return 0
+  case "${name,,}" in
+    w98-c.vhd)        from=1640769394 to=1782090774 crc=5877c6df size=396591616 ;;
+    w98-c-net.vhd)    from=1353870470 to=1497314868 crc=c00eab56 size=394493952 ;;
+    w98-c-net2.vhd)   from=1497314941 to=1640769326 crc=0d5c34de size=392396288 ;;
+    win95dx8.vhd)     from=1782090845 to=1932357669 crc=ef585192 size=264308224 ;;
+    win98chinese.vhd) from=1932357744 to=2048314995 crc=00b25022 size=273129984 ;;
+    win98jap.vhd)     from=2048315066 to=2231365705 crc=f6efa920 size=469918720 ;;
+    *) echo "Unknown eXoWin9x base disk $name" >&2; return 1 ;;
+  esac
+  echo "Fetching the Windows base disk $name ($((size / 1048576)) MB) ..." >&2
+  mkdir -p "${f%/*}"
+  { printf '\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff'
+    curl -sfL --retry 3 -r "$from-$to" "https://archive.org/download/exowin9x-full/eXoWin9x/eXo/util/utilWin9x.zip" || return 1
+    printf "$(gameflix_exowin9x_le32 $((16#$crc)))$(gameflix_exowin9x_le32 $size)"
+  } | gzip -dc > "$f.part" && [[ $(stat -c %s "$f.part") == "$size" ]] ||
+    { rm -f "$f.part"; echo "Could not fetch the base disk $name" >&2; return 1; }
+  mv "$f.part" "$f"
+}
+
+gameflix_exowin9x() {
+  local zip="$1" game="${1%.zip}" year top conf line pre path post rel real base
+  year="${game%/*}"; year="${year##*/}"
+  base="$sysdir/eXoWin9x"
+  if [[ ! -d "$game" ]]; then
+    echo "Unpacking $(basename "$zip") ..." >&2
+    rm -rf "$game.part"; mkdir -p "$game.part"
+    unzip -qo "$zip" -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
+    mv "$game.part" "$game"
+    rm -f "$zip"   # unpacked, the zip is only a second copy (up to 7 GB)
+  fi
+  top=$(find "$game" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+  [[ -n "$top" ]] || { echo "No game folder in $game" >&2; exit 1; }
+  conf="$game/gameflix-dosbox.conf"
+  if [[ ! -s "$conf" ]]; then
+    echo "Fetching Play.conf of ${top##*/} ..." >&2
+    curl -sfL --retry 3 -o "$conf.orig" "https://archive.org/download/exowin9x-full/eXoWin9x/Content/%21Win9Xmetadata.zip/eXo/eXoWin9x/%21win9x/$year/$(gameflix_exowin3x_enc "${top##*/}")/Play.conf" ||
+      { rm -f "$conf.orig"; echo "${top##*/} has no Play.conf: it runs in 86Box or PCBox, not DOSBox-X" >&2; exit 1; }
+    : > "$conf.part"
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      line="${line%$'\r'}"
+      # every .\eXoWin9x\... and .\emulators\... path, quoted or not
+      while [[ "$line" =~ ^(.*)\.\\([eE][xX][oO][wW][iI][nN]9[xX]|[eE][mM][uU][lL][aA][tT][oO][rR][sS])\\(.*)$ ]]; do
+        pre="${BASH_REMATCH[1]}"; rel="${BASH_REMATCH[2]}"; path="${BASH_REMATCH[3]}"; post=""
+        if [[ "$pre" == *\" ]]; then
+          pre="${pre%\"}"
+          [[ "$path" == *\"* ]] && post="${path#*\"}"
+          path="${path%%\"*}"
+        elif [[ "$path" == *" "* ]]; then
+          post=" ${path#* }"; path="${path%% *}"
+        fi
+        path="${path%"${path##*[![:space:]]}"}"
+        if [[ "${rel,,}" == emulators ]]; then
+          real="$base/emulators/${path//\\//}"
+          [[ "${real,,}" == */parent/*.vhd ]] && { gameflix_exowin9x_base "$real" || exit 1; }
+        else
+          real=$(gameflix_exowin3x_path "${path#*\\}" "$game")   # past the year
+        fi
+        line="$pre\"$real\"$post"
+      done
+      printf '%s\n' "$line" >> "$conf.part"
+    done < "$conf.orig"
+    mv "$conf.part" "$conf"; rm -f "$conf.orig"
+  fi
+  # a later start of the game: the base disk may have been removed since
+  grep -io '"[^"]*/parent/[^"]*\.vhd"' "$conf" | tr -d '"' | while IFS= read -r line; do gameflix_exowin9x_base "$line" || exit 1; done || exit 1
+  core="dosbox_libretro"; rom="$conf"
+}
+[[ "$src" == *exowin9x* && "$1" == *.zip ]] && gameflix_exowin9x "$1"
+
 # Ensure the libretro core exists locally: look in the native and flatpak
 # cores directories, fetch from the libretro buildbot if missing, and as a
 # last resort fall back to an installed core with the same name stem
@@ -1106,6 +1194,8 @@ if [[ "$core" == *libretro* ]]; then
     eka2l1_libretro) corerel="https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download" ;;
     csp_libretro) corerel="https://github.com/WizzardSK/csp-libretro/releases/latest/download" ;;
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
+    # DOSBox-X, until libretro/dosbox-libretro#158 puts it on the buildbot
+    dosbox_libretro) corerel="https://github.com/WizzardSK/dosbox-libretro/releases/download/libretro-latest" ;;
   esac
   corepath=""
   for d in "${coredirs[@]}"; do

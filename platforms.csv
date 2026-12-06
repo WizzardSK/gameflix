@@ -841,6 +841,9 @@ dos,archive:Total_DOS_Collection_Release_16_March_2019/Games/Files/2011,TDC 2011
 dos,archive:Total_DOS_Collection_Release_16_March_2019/Games/Files/2014,TDC 2014,dosbox_pure_libretro,
 dos,archive:Total_DOS_Collection_Release_16_March_2019/Games/Files/2015,TDC 2015,dosbox_pure_libretro,
 win3x,archive:exowin3x_202107/eXo/eXoWin3x,eXoWin3x,dosbox_pure_libretro,
+win9x,archive:exowin9x-full/eXoWin9x/eXo/eXoWin9x/1994,eXoWin9x 1994,dosbox_libretro,
+win9x,archive:exowin9x-full/eXoWin9x/eXo/eXoWin9x/1995,eXoWin9x 1995,dosbox_libretro,
+win9x,archive:exowin9x-full/eXoWin9x/eXo/eXoWin9x/1996,eXoWin9x 1996,dosbox_libretro,
 scummvm,archive:eXoScummVM_v2/eXo/eXoScummVM,eXo,scummvm_libretro,scummvm
 ibm5150,archive:mame-sl/mame-sl/ibm5150.zip,MAME,mame_libretro ibm5150 -hard1 ibm5150_hdd:freedos13_8086,
 ibm5170,archive:mame-sl/mame-sl/ibm5170.zip,MAME,mame_libretro ibm5170 -hard1 ibm5170_hdd:freedos13,
