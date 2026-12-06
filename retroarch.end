@@ -706,6 +706,24 @@ gameflix_chd_names() {
   ln -sf "$(basename "$have")" "$dir/$want.chd"
 }
 
+# One file from the Internet Archive into $2. A big one (Lindbergh dumps,
+# VCS packages: GBs at a few hundred KB/s) may lose its connection midway, so
+# the download goes to $2.part and resumes where it stopped (up to 8 tries);
+# an HTTP error (no such file) ends it at once. The .part of a launcher that
+# was closed is resumed by the next start.
+gameflix_fetch() {
+  local try rc
+  for try in 1 2 3 4 5 6 7 8; do
+    curl -sfL --location-trusted ${ia_auth:+-H "Authorization: $ia_auth"} -C - -o "$2.part" "$1"
+    rc=$?
+    if [[ $rc == 0 ]]; then mv -f "$2.part" "$2"; return 0; fi
+    [[ $rc == 22 && ! -s "$2.part" ]] && break   # the server has no such file
+    (( try < 8 )) && { echo "Download interrupted (curl $rc), resuming ..." >&2; sleep 3; }
+  done
+  rm -f "$2.part"
+  return 1
+}
+
 # A Sega Lindbergh game unpacked by an earlier launcher is the folder beside
 # where its zip was (gameflix_lindbergh), more than its writable layer: not
 # fetched again; an eXoWin3x or eXoWin9x game too
@@ -748,14 +766,14 @@ if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
       echo "Download failed: ${src}${enc}/" >&2
       exit 1
     fi
-  elif ! curl -sfL --location-trusted ${ia_auth:+-H "Authorization: $ia_auth"} -o "$1" "${src}${enc}"; then
+  elif ! gameflix_fetch "${src}${enc}" "$1"; then
     rm -f "$1"
     # Some TOSEC zips keep UTF-8 names without the UTF-8 flag, so the Internet
     # Archive reads them as CP437 and its unzip only finds "Br├╕derbund" for
     # "Brøderbund" (exit 11): try the name in that form too
     enc437=""
     [[ "$inner" == *[![:ascii:]]* ]] && command -v iconv >/dev/null && enc437=$(urlenc "$(printf '%s' "$inner" | iconv -f CP437 -t UTF-8 2>/dev/null)")
-    if [[ -z "$enc437" || "$enc437" == "$enc" ]] || ! curl -sfL --location-trusted ${ia_auth:+-H "Authorization: $ia_auth"} -o "$1" "${src}${enc437}"; then
+    if [[ -z "$enc437" || "$enc437" == "$enc" ]] || ! gameflix_fetch "${src}${enc437}" "$1"; then
       rm -f "$1"
       echo "Download failed: ${src}${enc}" >&2
       exit 1
