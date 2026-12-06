@@ -618,6 +618,9 @@ IFS=";"; for each in "${roms[@]}"; do
     # the page strips an extension after the last dot, which an Atari VCS
     # name with dots has not ("A.R.T.I. 7800"): name its snap outright
     [[ "${rom[0]}" == atarivcs && "$line" == *.* ]] && thumbname="$line"
+    # a PS4 PKG is "Title - [US] [EN] [1.04]": its snap is the title alone,
+    # whatever region and version the file is
+    [[ "${rom[0]}" == ps4 && "$line2" == *" - ["* ]] && thumbname="${line2%% - \[*}"
     [[ "${rom[0]}" == vgmplay && -z "$thumbname" && -n "${vgm_snap[$line2]}" ]] && thumbname="${vgm_snap[$line2]}"
     if [[ -n "$thumbname" ]]; then
       echo "\"${js_line}	${js_name}	${thumbname}\"," >&$html_fd
