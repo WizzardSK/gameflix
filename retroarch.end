@@ -26,9 +26,29 @@ bios_pack_url="https://archive.org/download/retroarch_bios_pack/extract_to_sytem
 mame_rom_url="https://archive.org/download/mame-merged/mame-merged"
 # The merged set above is MAME 0.268; the core is newer, and machines whose
 # ROMs were added or renamed since (apple2gs, mo5, to7, ...) stop with
-# "Required files are missing". System ROMs come from this recent non-merged
-# set first, whose zips also hold the ROMs of the machine's devices.
-mame_sys_url="https://archive.org/download/mame-roms-non-merged-latest_202609/mame-roms-non-merged%20latest.zip/mame-roms-non-merged%20latest/MAME%20ROMs%20%28non-merged%29"
+# "Required files are missing". System ROMs come from the MAME 0.289
+# non-merged set first, whose zips also hold the ROMs of the machine's
+# devices: its base folder is 0.281, and a set changed since is in the newest
+# update folder holding it, which mame_latest.tsv (scripts/gen_mame_latest.py)
+# names. (The "latest" set mame-roms-non-merged-latest_202609 was older for
+# some machines: its apple2gs has megaii.chr, 0.289 wants 344s0047.bin.)
+mame_sys_base="https://archive.org/download/mame-roms-non-merged/MAME%20ROMs%20%28non-merged%29"
+gameflix_mame_sys_url() {
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" t upd
+  t="$cache/mame_latest.tsv"
+  if [[ ! -s "$t" ]] || [[ -n "$(find "$t" -mtime +30 2>/dev/null)" ]]; then
+    mkdir -p "$cache"
+    curl -sfL --max-time 60 -o "$t.tmp" "https://wizzardsk.github.io/mame_latest.tsv" && mv "$t.tmp" "$t"
+    rm -f "$t.tmp"
+  fi
+  upd=$(awk -F'\t' -v s="${1%.zip}" '$1 == s { print $2; exit }' "$t" 2>/dev/null)
+  if [[ -n "$upd" ]]; then
+    upd="${upd// /%20}"; upd="${upd//(/%28}"; upd="${upd//)/%29}"
+    echo "$mame_sys_base%20$upd/${1%.zip}.zip"
+  else
+    echo "$mame_sys_base/${1%.zip}.zip"
+  fi
+}
 system_zip_url="https://buildbot.libretro.com/assets/system"
 
 # An Internet Archive S3 session, when rclone has one configured: restricted
@@ -149,7 +169,7 @@ gameflix_fetch_firmware() {
     echo "Fetching firmware $path ..." >&2
     mkdir -p "$(dirname "$sysdir/$path")"
     # a MAME set: the recent set first, as for the system ROMs
-    if [[ "$url" == "$mame_rom_url/"* ]] && curl -sfL --max-time 300 -o "$sysdir/$path" "$mame_sys_url/${path##*/}"; then
+    if [[ "$url" == "$mame_rom_url/"* ]] && curl -sfL --retry 3 --max-time 300 -o "$sysdir/$path" "$(gameflix_mame_sys_url "${path##*/}")"; then
       continue
     fi
     gameflix_ia_auth
@@ -264,7 +284,7 @@ gameflix_csp_roms() {
     done < <(printf '%s\n' "$pairs" | tr '|' '\n')
     if [[ $have == 0 ]]; then
       echo "Fetching the $set ROMs ..." >&2
-      if curl -sfL --max-time 300 -o "$tmp/r.zip" "$mame_sys_url/$set.zip"; then
+      if curl -sfL --retry 3 --max-time 300 -o "$tmp/r.zip" "$(gameflix_mame_sys_url "$set")"; then
         while IFS= read -r pair; do
           member="${pair%>*}"; name="${pair##*>}"; skip=0
           [[ "$name" == *@* ]] && { skip="${name#*@}"; name="${name%@*}"; }
@@ -518,7 +538,7 @@ gameflix_from_mame_set() {
   zip="$cache/mameset-$set_name.zip"
   if [[ ! -s "$zip" ]]; then
     mkdir -p "$cache"
-    if ! curl -sfL --max-time 600 -o "$zip" "$mame_sys_url/$set_name.zip"; then
+    if ! curl -sfL --retry 3 --max-time 600 -o "$zip" "$(gameflix_mame_sys_url "$set_name")"; then
       gameflix_ia_auth
       curl -sfL --location-trusted --max-time 600 ${ia_auth:+-H "Authorization: $ia_auth"} \
         -o "$zip" "$mame_rom_url/$set_name.zip" || { rm -f "$zip"; return 1; }
@@ -612,17 +632,17 @@ gameflix_fetch_mame_bios() {
   [[ -z "$driver" || "$driver" == -* ]] && return 0
   mkdir -p "$dest"
   for set in $(gameflix_mame_deps "$driver"); do
-    # .gameflix-recent lists the sets that came from the recent set; one from
-    # the old merged set is fetched once more.
-    [[ -e "$dest/$set.zip" ]] && grep -qxF "$set" "$dest/.gameflix-recent" 2>/dev/null && continue
+    # .gameflix-0289 lists the sets that came from the 0.289 set; one from an
+    # older set (the merged 0.268 or the earlier "latest") is fetched once more.
+    [[ -e "$dest/$set.zip" ]] && grep -qxF "$set" "$dest/.gameflix-0289" 2>/dev/null && continue
     # RetroArch's own system directories are searched too, so a set that is
     # already there is not fetched again.
     [[ -e "$sysdir/mame/bios/$set.zip" || -e "$sysdir/mame/roms/$set.zip" ]] && continue
     echo "Fetching MAME system ROMs $set.zip ..." >&2
     tmp="$dest/.$set.zip.part"
-    if curl -sfL --max-time 600 -o "$tmp" "$mame_sys_url/$set.zip"; then
+    if curl -sfL --retry 3 --max-time 600 -o "$tmp" "$(gameflix_mame_sys_url "$set")"; then
       mv -f "$tmp" "$dest/$set.zip"
-      echo "$set" >> "$dest/.gameflix-recent"
+      echo "$set" >> "$dest/.gameflix-0289"
       continue
     fi
     rm -f "$tmp"
@@ -1137,6 +1157,84 @@ gameflix_exowin3x_enc() {
   printf '%s' "$e"
 }
 
+# eXoAppleIIGS (apple2gs, list eXo): a zip holds the game's folder with its
+# disk images. eXo starts most games in GSplus, whose config.txt names the
+# image in each drive (s5d1/s5d2 the 3.5" drives, s6d1/s6d2 the 5.25" ones,
+# s7d1/s7d2 hard disks on the SmartPort), and 74 in MAME, whose
+# exception.bat names them (DISK1/DISK2 hard disks, DISK3 a 3.5" disk). Both
+# are in the collection's metadata zip (Content/!AppleIIGSmetadata.zip,
+# eXo/eXoAppleIIGS/!appleiigs/<game>/), which archive.org serves member by
+# member. Every game runs in MAME as eXo runs its MAME games: apple2gs with
+# 8 MB, a CFFA2 card in slot 7 for the hard disks (-hard1/-hard2) and the
+# 3.5" disks in -flop3/-flop4. MAME takes a raw ProDOS hard disk only as
+# .hdv, so a .po hard disk gets a .hdv link. The zip is unpacked beside
+# itself (the games write to their disks) and deleted. Sets exo_mame_args,
+# shell-quoted.
+gameflix_exoiigs_file() {   # the file named $2 (no case) in $1
+  local f want
+  want=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+  for f in "$1"/*; do
+    [[ "$(printf '%s' "${f##*/}" | tr '[:upper:]' '[:lower:]')" == "$want" ]] && { printf '%s' "$f"; return 0; }
+  done
+  return 1
+}
+gameflix_exoiigs() {
+  local zip="$1" game="${1%.zip}" top name meta cfg key val f hard=() flop=() i
+  if [[ -f "$zip" ]]; then
+    mkdir -p "$game"
+    unzip -qo "$zip" -d "$game" || { echo "Could not unpack $zip" >&2; exit 1; }
+    rm -f "$zip"
+  fi
+  top=$(find "$game" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+  [[ -n "$top" ]] || { echo "No game folder in $zip" >&2; exit 1; }
+  name="${top##*/}"
+  meta="https://archive.org/download/eXoAppleIIGS/Content/%21AppleIIGSmetadata.zip/eXo%2FeXoAppleIIGS%2F%21appleiigs%2F$(gameflix_exowin3x_enc "$name")"
+  cfg="$game/gameflix-exo.txt"
+  if [[ ! -s "$cfg" ]]; then
+    echo "Fetching the disk setup of $name ..." >&2
+    for f in exception.bat config.txt config1.txt; do
+      if curl -sfL --retry 3 -o "$cfg.part" "$meta%2F$f" && grep -qiE '^(SET DISK1=|s[5-7]d[1-4] *=)' "$cfg.part"; then
+        mv -f "$cfg.part" "$cfg"; break
+      fi
+    done
+    rm -f "$cfg.part"
+    [[ -s "$cfg" ]] || { echo "No disk setup for $name in the eXo metadata" >&2; exit 1; }
+  fi
+  hard=(); flop=("" "" "" "")   # flop[0..3] = -flop1..-flop4
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ "$line" =~ ^[Ss][Ee][Tt][[:space:]]+DISK([1-3])=(.+)$ ]]; then
+      key="${BASH_REMATCH[1]}"; val="${BASH_REMATCH[2]}"
+      f=$(gameflix_exoiigs_file "$top" "$val") || continue
+      if [[ $key == 3 ]]; then flop[2]="$f"; else hard[key-1]="$f"; fi
+    elif [[ "$line" =~ ^s([5-7])d([1-4])[[:space:]]*=[[:space:]]*(.+)$ ]]; then
+      key="${BASH_REMATCH[1]}"; i="${BASH_REMATCH[2]}"; val="${BASH_REMATCH[3]}"
+      val="${val%\"}"; val="${val#\"}"; val="${val##*[\\/]}"
+      f=$(gameflix_exoiigs_file "$top" "$val") || continue
+      case "$key" in
+        7) (( i <= 2 )) && hard[i-1]="$f" ;;
+        5) (( i <= 2 )) && flop[i+1]="$f" ;;
+        6) (( i <= 2 )) && flop[i-1]="$f" ;;
+      esac
+    fi
+  done < "$cfg"
+  exo_mame_args="apple2gs -ramsize 8M -gameio joy"
+  if (( ${#hard[@]} )); then
+    exo_mame_args+=" -sl7 cffa2"
+    for i in 0 1; do
+      f="${hard[i]}"; [[ -n "$f" ]] || continue
+      if [[ "${f,,}" == *.po ]]; then
+        ln -sf "${f##*/}" "${f%.*}.hdv"; f="${f%.*}.hdv"
+      fi
+      exo_mame_args+=" -hard$((i + 1)) $(printf '%q' "$f")"
+    done
+  fi
+  for i in 0 1 2 3; do
+    [[ -n "${flop[i]}" ]] && exo_mame_args+=" -flop$((i + 1)) $(printf '%q' "${flop[i]}")"
+  done
+  [[ "$exo_mame_args" == *-hard1* || "$exo_mame_args" == *-flop* ]] || { echo "No disk of $name found in $top" >&2; exit 1; }
+}
+
 gameflix_exowin3x() {
   local zip="$1" game="${1%.zip}" top conf line pre path post root real ov
   root="$game"   # an earlier launcher's unpacked folder: <game>/<top>/WINDOWS
@@ -1421,6 +1519,15 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
   mame_args="${core#mame_libretro}"; mame_args="${mame_args# }"
   # The start script, out of the arguments MAME gets (gameflix_mame_lua)
   lua_name=""; lua_spec=""; lua_nomedia=""
+  # -gameflix_exoiigs: an eXoAppleIIGS game, its disks named by eXo's setup
+  # (gameflix_exoiigs); the images are in the arguments, so no ROM follows
+  if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_exoiigs([[:space:]]|$) ]]; then
+    gameflix_exoiigs "$1"
+    mame_args="$exo_mame_args"; lua_nomedia=1
+    # the CFFA2 card's ROM is a set of its own (a slot card, not in the
+    # machine's default configuration)
+    [[ "$mame_args" == *cffa2* ]] && gameflix_fetch_mame_bios a2cffa2
+  fi
   # -gameflix_nomedia: the start script puts the program into memory itself,
   # so the image is not given to a device (MAME would refuse a .bas)
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_nomedia([[:space:]]|$) ]]; then

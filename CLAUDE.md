@@ -147,7 +147,8 @@
   - BK monitors, 7800, `dc_boot`.
 - No known source: Amiga 3.x/CD32 Kickstarts, BS-X (Satellaview/Sufami), Palm
   ROMs, BK BASIC10/FOCAL10, FreeDOS HDD CHDs.
-- ROMs newer than every set: apple2gs `344s0047.bin`, lisa, smc777, pc9801.
+- MAME system ROMs come from `mame-roms-non-merged` (MAME 0.289: base folder 0.281 plus update folders; `mame_latest.tsv`, made by `scripts/gen_mame_latest.py`, names the newest update folder of each set changed since). The older "latest" set `mame-roms-non-merged-latest_202609` had apple2gs with megaii.chr where 0.289 wants `344s0047.bin`. Sets fetched before are listed in `.gameflix-recent`, from 0.289 in `.gameflix-0289`, so each is fetched once more (6.12.2026).
+- ROMs newer than every set: lisa, smc777, pc9801.
 
 ## Other launcher behaviour
 
@@ -401,3 +402,10 @@
 - Core: `shadps4_libretro` (WizzardSK/shadps4-libretro). Not on the buildbot: both launchers take it from the fork's `libretro-test` release, which has the core files on their own (`shadps4_libretro_<os>-<arch>.so/.dll` and the .info) beside the zips since ec45a70e. The core plays a game straight from its PKG (PKG Content = Run from PKG). Linux aarch64 is the FEX build (slow).
 - Snaps: `generate.sh` names a PKG's thumbnail after the title alone (the name before ` - [`), so every region and version shares it. WizzardSK/Sony_-_PlayStation_4 (a fork of libretro-thumbnails) has `Named_Boxarts` from the collection's icons (`ps4-fpkg-collection-english-icons/<title_id>.png`, 512x512, the cover_url of `GAMES.json`), named so (813; about 50 icons failed, archive.org throttled). `Named_Snaps`: 758 screenshots from the LaunchBox Games Database (`Metadata.zip`, `~/.cache/lbdb/ps4lb.py` + `match.py`: title matched on letters and digits to the PS4 entry, else the game on PS5/Windows/Xbox One/Switch; gameplay screenshot, else title screen), scaled to 640 wide.
 - Art from fabricecaruso/es-theme-carbon (background, console, logo).
+
+## Apple IIGS - eXoAppleIIGS (`apple2gs`, list eXo)
+
+- Source: `eXoAppleIIGS` (eXoAppleIIGS v1.0, `eXo/eXoAppleIIGS/`), 460 games, one zip each (the game's folder with its disk images), 1 GB in all, not restricted.
+- eXo runs 376 games in GSplus, 10 in GSPort and 74 in MAME (`eXo/util/utilAppleIIGS.zip` -> `appleIIGS.txt`). GSplus's `config.txt` names each drive's image (`s5d1`/`s5d2` 3.5", `s6d1`/`s6d2` 5.25", `s7d1`.. SmartPort hard disks); a MAME game's `exception.bat` sets `DISK1`/`DISK2` (hard disks) and `DISK3` (3.5"). Both are in `Content/!AppleIIGSmetadata.zip` (`eXo/eXoAppleIIGS/!appleiigs/<game>/`), fetched member by member.
+- The launchers (gameflix_exoiigs / Install-ExoIIgs, table switch `-gameflix_exoiigs`) unpack the zip beside itself and delete it (the games write to their disks), fetch `exception.bat`, else `config.txt`/`config1.txt` as `gameflix-exo.txt`, and run every game in `mame_libretro` as eXo runs its MAME games: `apple2gs -ramsize 8M -gameio joy -sl7 cffa2 -hard1/-hard2` (the first two hard disks; 4 games have more) and `-flop3/-flop4` for the 3.5" disks, `-flop1/-flop2` for 5.25". MAME takes a raw ProDOS hard disk only as `.hdv`: a `.po` hard disk gets a `.hdv` link (bash) or copy (PowerShell). The CFFA2 ROM is the set `a2cffa2`.
+- Tested 6.12.2026 on the aarch64 Chromebook through the bash launcher and RetroArch (MAME 0.289): Police Quest (hard disk), Charlie Brown ABCs (two 3.5" disks), The Bard's Tale (hard disk + 3.5"), Alien Mind (a MAME game, .hdv). The PowerShell part is untested (no pwsh here).

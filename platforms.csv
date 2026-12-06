@@ -119,6 +119,7 @@ apple2,archive:mame-sl/mame-sl/apple2_flop_clcracked.zip,Cracked MAME,mame_libre
 apple2,archive:mame-sl/mame-sl/apple2_flop_misc.zip,Misc MAME,mame_libretro apple2ee -flop1,
 apple2,archive:mame-sl/mame-sl/apple2_flop_orig.zip,Orig MAME,mame_libretro apple2ee -flop1,
 apple2,archive:mame-sl/mame-sl/apple2_cass.zip,Cass MAME,mame_libretro apple2ee -cass,
+apple2gs,archive:eXoAppleIIGS/eXo/eXoAppleIIGS,eXo,mame_libretro apple2gs -gameflix_exoiigs,
 apple2gs,archive:tosec-main/Apple/IIGS/Compilations/Games/Apple IIGS - Compilations - Games (TOSEC-v2023-06-14).zip,2MG,mame_libretro apple2gs -flop3,
 apple2gs,archive:tosec-main/Apple/IIGS/Educational/[2MG]/Apple IIGS - Educational - [2MG] (TOSEC-v2024-01-15).zip,Edu,mame_libretro apple2gs -flop3,
 apple2gs,archive:tosec-main/Apple/IIGS/Applications/[2MG]/Apple IIGS - Applications - [2MG] (TOSEC-v2025-01-15).zip,App,mame_libretro apple2gs -flop3,

@@ -728,7 +728,7 @@ function Install-CspRoms([string]$machine) {
     if (-not $missing) { return }
     Write-Host "Fetching the $machine ROMs ..."
     $zipPath = Join-Path $tmp 'r.zip'
-    Invoke-WebRequest -UseBasicParsing -Uri "$MameSysUrl/$machine.zip" -OutFile $zipPath -TimeoutSec 300
+    Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl $machine) -OutFile $zipPath -TimeoutSec 300
     $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
       foreach ($pair in $list) {
@@ -884,14 +884,31 @@ function Get-MameDeps([string]$driver, [int]$col) {
 # Archive is MAME 0.268 and the core is newer, so machines whose ROMs were
 # added or renamed since (apple2gs, mo5, to7, ...) would stop with "Required
 # files are missing"; a recent non-merged set, whose zips also hold the ROMs
-# of the machine's devices, comes first. .gameflix-recent lists the sets
-# fetched from it, so one from the old merged set is fetched once more.
-$MameSysUrl = 'https://archive.org/download/mame-roms-non-merged-latest_202609/mame-roms-non-merged%20latest.zip/mame-roms-non-merged%20latest/MAME%20ROMs%20%28non-merged%29'
+# of the machine's devices, comes first: the MAME 0.289 set, whose base folder
+# is 0.281, with a set changed since in the newest update folder holding it
+# (mame_latest.tsv, scripts/gen_mame_latest.py). .gameflix-0289 lists the sets
+# fetched from it, so one from an older set is fetched once more.
+$MameSysBase = 'https://archive.org/download/mame-roms-non-merged/MAME%20ROMs%20%28non-merged%29'
+function Get-MameSysUrl([string]$set) {
+  $set = $set -replace '\.zip$', ''
+  New-Item -ItemType Directory -Force -Path $CacheDir | Out-Null
+  $t = Join-Path $CacheDir 'mame_latest.tsv'
+  if (-not (Test-Path -LiteralPath $t) -or (Get-Item -LiteralPath $t).LastWriteTime -lt (Get-Date).AddDays(-30)) {
+    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -OutFile $t -Uri 'https://wizzardsk.github.io/mame_latest.tsv' } catch { }
+  }
+  if (Test-Path -LiteralPath $t) {
+    foreach ($line in [IO.File]::ReadLines($t)) {
+      $f = $line -split "`t"
+      if ($f[0] -eq $set) { return "$MameSysBase%20$([uri]::EscapeDataString($f[1]))/$set.zip" }
+    }
+  }
+  return "$MameSysBase/$set.zip"
+}
 function Install-MameBios([string]$driver) {
   if (-not $driver -or $driver -match '^-') { return }
   New-Item -ItemType Directory -Force -Path $BiosDir | Out-Null
   $sysDir = Get-RetroArchSystemDir
-  $recentFile = Join-Path $BiosDir '.gameflix-recent'
+  $recentFile = Join-Path $BiosDir '.gameflix-0289'
   $recent = if (Test-Path -LiteralPath $recentFile) { @(Get-Content -LiteralPath $recentFile) } else { @() }
   foreach ($set in (Get-MameDeps $driver 2)) {
     $zip = Join-Path $BiosDir "$set.zip"
@@ -899,7 +916,7 @@ function Install-MameBios([string]$driver) {
     if ($sysDir -and ((Test-Path -LiteralPath (Join-Path $sysDir "mame\bios\$set.zip")) -or (Test-Path -LiteralPath (Join-Path $sysDir "mame\roms\$set.zip")))) { continue }
     Write-Host "Fetching MAME system ROMs $set.zip ..."
     $part = Join-Path $BiosDir ".$set.zip.part"
-    if (Get-IaFile "$MameSysUrl/$set.zip" $part) {
+    if (Get-IaFile (Get-MameSysUrl $set) $part) {
       Move-Item -LiteralPath $part -Destination $zip -Force
       Add-Content -LiteralPath $recentFile -Value $set
       continue
@@ -910,6 +927,71 @@ function Install-MameBios([string]$driver) {
     }
   }
 }
+
+# eXoAppleIIGS (apple2gs, list eXo), as gameflix_exoiigs in retroarch.end:
+# the zip is unpacked beside itself and deleted, the disk setup (MAME's
+# exception.bat, else GSplus's config.txt) comes out of the collection's
+# metadata zip, and the game runs in MAME with 8 MB, a CFFA2 card in slot 7
+# for the hard disks and the 3.5" disks in -flop3/-flop4. A .po hard disk is
+# copied to .hdv, the extension MAME takes a raw hard disk by. Returns the
+# MAME arguments as words.
+function Install-ExoIIgs([string]$zip) {
+  $game = $zip -replace '\.zip$', ''
+  if (Test-Path -LiteralPath $zip) {
+    Expand-Archive -LiteralPath $zip -DestinationPath $game -Force
+    Remove-Item -LiteralPath $zip -Force
+  }
+  $top = Get-ChildItem -LiteralPath $game -Directory | Select-Object -First 1
+  if (-not $top) { throw "No game folder in $zip" }
+  $cfg = Join-Path $game 'gameflix-exo.txt'
+  if (-not (Test-Path -LiteralPath $cfg)) {
+    Write-Host "Fetching the disk setup of $($top.Name) ..."
+    $meta = "https://archive.org/download/eXoAppleIIGS/Content/%21AppleIIGSmetadata.zip/eXo%2FeXoAppleIIGS%2F%21appleiigs%2F$([uri]::EscapeDataString($top.Name))"
+    foreach ($name in 'exception.bat', 'config.txt', 'config1.txt') {
+      $part = "$cfg.part"
+      if ((Get-IaFile "$meta%2F$name" $part) -and (Select-String -LiteralPath $part -Pattern '^(SET DISK1=|s[5-7]d[1-4] *=)' -Quiet)) {
+        Move-Item -LiteralPath $part -Destination $cfg -Force; break
+      }
+      Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue
+    }
+    if (-not (Test-Path -LiteralPath $cfg)) { throw "No disk setup for $($top.Name) in the eXo metadata" }
+  }
+  $files = @(Get-ChildItem -LiteralPath $top.FullName -File)
+  $hard = @($null, $null); $flop = @($null, $null, $null, $null)
+  foreach ($line in Get-Content -LiteralPath $cfg) {
+    $kind = ''; $idx = 0; $want = ''
+    if ($line -match '^SET\s+DISK([1-3])=(.+)$') {
+      $want = $Matches[2].Trim()
+      if ($Matches[1] -eq '3') { $kind = 'f'; $idx = 2 } else { $kind = 'h'; $idx = [int]$Matches[1] - 1 }
+    } elseif ($line -match '^s([5-7])d([1-2])\s*=\s*(.+)$') {
+      $want = ($Matches[3].Trim().Trim('"') -split '[\\/]')[-1]
+      $d = [int]$Matches[2]
+      switch ($Matches[1]) { '7' { $kind = 'h'; $idx = $d - 1 } '5' { $kind = 'f'; $idx = $d + 1 } '6' { $kind = 'f'; $idx = $d - 1 } }
+    }
+    if (-not $kind) { continue }
+    $f = $files | Where-Object { $_.Name -ieq $want } | Select-Object -First 1
+    if (-not $f) { continue }
+    if ($kind -eq 'h') { $hard[$idx] = $f.FullName } else { $flop[$idx] = $f.FullName }
+  }
+  $words = @('apple2gs', '-ramsize', '8M', '-gameio', 'joy')
+  if ($hard[0] -or $hard[1]) {
+    Install-MameBios 'a2cffa2'
+    $words += @('-sl7', 'cffa2')
+    for ($i = 0; $i -lt 2; $i++) {
+      $h = $hard[$i]; if (-not $h) { continue }
+      if ($h -match '\.po$') {
+        $hdv = $h -replace '\.po$', '.hdv'
+        if (-not (Test-Path -LiteralPath $hdv)) { Copy-Item -LiteralPath $h -Destination $hdv }
+        $h = $hdv
+      }
+      $words += @("-hard$($i + 1)", $h)
+    }
+  }
+  for ($i = 0; $i -lt 4; $i++) { if ($flop[$i]) { $words += @("-flop$($i + 1)", $flop[$i]) } }
+  if ($words.Count -le 5) { throw "No disk of $($top.Name) found" }
+  return ,$words
+}
+
 
 # Software named in the core arguments rather than picked on the page: Family
 # BASIC for the Famicom tape games ("famicom famibs30 -cass"), a BASIC
@@ -1095,6 +1177,9 @@ try {
     # -gameflix_nomedia: the start script puts the program into memory itself,
     # so the image is not given to a device (MAME would refuse a .bas)
     if ($mameArgs -match '(^|\s)-gameflix_nomedia(\s|$)') { $luaNoMedia = $true; $mameArgs = $mameArgs.Replace($Matches[0], ' ') }
+    # -gameflix_exoiigs: an eXoAppleIIGS game, its disks named by eXo's setup
+    $exoWords = $null
+    if ($mameArgs -match '(^|\s)-gameflix_exoiigs(\s|$)') { $exoWords = Install-ExoIIgs $local; $luaNoMedia = $true; $mameArgs = 'apple2gs' }
     # -gameflix_pad N: a disk image cut off after its last used sector, filled
     # up with E5 to N bytes as <name>.img beside the downloaded file (the image
     # may be in a read-only mount), as in retroarch.end
@@ -1135,6 +1220,7 @@ try {
       $compatMap = $Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
     }
     $words = Split-Command $mameArgs
+    if ($exoWords) { $words = $exoWords }
     if ($compatMap -and $words.Count -gt 0) {
       $clist = Get-SoftlistName $src
       $cxml = if ($clist) { Install-MameHash $clist } else { $null }
