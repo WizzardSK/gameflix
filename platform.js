@@ -55,11 +55,21 @@ function addFigureList(names, parse, render) {
     var captions = new Array(names.length);
     for (var i = 0; i < names.length; i++) captions[i] = parse(names[i]).nazov.toLowerCase();
     document.write('<div class="figureList" data-list="' + gfLists.length + '"></div>');
-    gfLists.push({ captions: captions, render: function (i) { return render(parse(names[i])); } });
+    gfLists.push({ captions: captions, render: function (i) { return render(parse(names[i]), i); } });
 }
 
-function figureHtml(href, img, alt, caption, attrs) {
-    return `<a href="${href}" target="main"${attrs || ''}><figure><img loading="lazy" src="${img}" alt="${alt}"><figcaption>${caption}</figcaption></figure></a>`;
+// The name on one line (all of it on hover) and, under it, the game's size
+// where the list has one (fileSizes, written by generate.sh beside fileNames)
+function figureHtml(href, img, alt, caption, attrs, size) {
+    return `<a href="${href}" target="main"${attrs || ''}><figure><img loading="lazy" src="${img}" alt="${alt}"><figcaption><span class="gname">${caption}</span>${size ? `<span class="gsize">${size}</span>` : ''}</figcaption></figure></a>`;
+}
+
+// One section's sizes, "|"-separated in the order of its fileNames; taken
+// and cleared, so a section without them shows none
+function takeFileSizes() {
+    var sizes = typeof fileSizes === 'string' && fileSizes ? fileSizes.split('|') : null;
+    fileSizes = undefined;
+    return sizes;
 }
 
 // TIC-80 carts are played locally, in tic80_libretro, not on tic80.com: the
@@ -134,6 +144,7 @@ function generateFileLinks(romPath, imagePath) {
     var foldername = headers.length ? headers[headers.length - 1].id : '';
     romPath = 'play:///' + platform + '/' + foldername;
     var encodedPath = encodeURI(romPath);
+    var sizes = takeFileSizes();
     addFigureList(fileNames, function (fileName) {
         var subor = fileName.includes("\t") ? fileName.split("\t")[0] : fileName;
         // a game in its own folder inside the archive ("Game (1986)/Game
@@ -145,7 +156,7 @@ function generateFileLinks(romPath, imagePath) {
         // soundtrack's game, vgmplay_snaps.tsv)
         var obrazok = fileName.split("\t")[2] || "";
         return { subor: subor, nazov: nazov, obrazok: obrazok };
-    }, function (g) {
+    }, function (g, i) {
         var nameWithoutExt = g.subor.includes(".") ? g.subor.slice(0, g.subor.lastIndexOf(".")) : g.subor;
         var nameWithoutBrackets = g.obrazok || nameWithoutExt.replace(/^([^)]*\([^)]*\)).*$/, "$1");
         // a subfolder without a "(year)" to cut at ("Dir/Game.dsk") would leave
@@ -160,6 +171,6 @@ function generateFileLinks(romPath, imagePath) {
         }
         var fileUrl = `${encodedPath}/${encodeURIComponent(g.subor)}`;
         var href = wrapInJavatari ? `https://javatari.org/?rom=${encodeURIComponent(fileUrl)}` : fileUrl;
-        return figureHtml(href, `https://raw.githubusercontent.com/WizzardSK/${snapRepo.replace(/[^\w.-]/g, "-")}/master/Named${gfThumbType}/${encodeURIComponent(nameWithoutBrackets)}.png`, nameWithoutExt, g.nazov, ' rel="noreferrer"');
+        return figureHtml(href, `https://raw.githubusercontent.com/WizzardSK/${snapRepo.replace(/[^\w.-]/g, "-")}/master/Named${gfThumbType}/${encodeURIComponent(nameWithoutBrackets)}.png`, nameWithoutExt, g.nazov, ' rel="noreferrer"', sizes && sizes[i]);
     });
 }
