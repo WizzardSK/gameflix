@@ -1131,6 +1131,7 @@ gameflix_exowin9x_base() {
 gameflix_exowin9x() {
   local zip="$1" game="${1%.zip}" year top conf line pre path post rel real base root child
   year="${game%/*}"; year="${year##*/}"
+  [[ "$year" =~ ([0-9]{4})$ ]] && year="${BASH_REMATCH[1]}"   # the list's folder: "eXoWin9x 1994"
   base="$sysdir/eXoWin9x"
   conf="$game/gameflix-dosbox.conf"
   root="$game"   # an earlier launcher's unpacked folder: <game>/<top>/<game>.vhd

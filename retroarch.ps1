@@ -493,6 +493,7 @@ if ($exoWinDir) {
     }
     if (-not (Test-Path -LiteralPath $conf)) {
       $year = Split-Path -Leaf (Split-Path -Parent $exoWinDir)
+      if ($year -match '(\d{4})$') { $year = $Matches[1] }   # the list's folder: "eXoWin9x 1994"
       Write-Host "Fetching Play.conf of $($top.Name) ..."
       $url = "https://archive.org/download/exowin9x-full/eXoWin9x/Content/%21Win9Xmetadata.zip/eXo/eXoWin9x/%21win9x/$year/$([uri]::EscapeDataString($top.Name))/Play.conf"
       $text = $null
