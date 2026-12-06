@@ -170,11 +170,15 @@ $lindberghDir = if ($core -eq 'linuxloader_libretro' -and $local -like '*.zip') 
 # an eXoWin3x or eXoWin9x game too (see below)
 $exoWin9x = $src -like '*exowin9x*'
 $exoWinDir = if (($src -like '*exowin3x*' -or $exoWin9x) -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
-# eXoWin9x: the zip stays and is mounted; its folder holds only the conf and
-# the game's differencing disk, unless an earlier launcher unpacked it there
+# The zip stays and is mounted; its folder holds only the conf and the game's
+# differencing disk (eXoWin9x) or C:'s overlay (eXoWin3x), unless an earlier
+# launcher unpacked it there
 $exoWin9xOld = $exoWin9x -and $exoWinDir -and [bool](Get-ChildItem -LiteralPath $exoWinDir -Directory -ErrorAction SilentlyContinue |
   Get-ChildItem -Filter '*.vhd' -File -ErrorAction SilentlyContinue | Select-Object -First 1)
-$exoUnpacked = $exoWinDir -and (Test-Path -LiteralPath $exoWinDir) -and (-not $exoWin9x -or $exoWin9xOld)
+$exoWin3xOld = -not $exoWin9x -and $exoWinDir -and [bool](Get-ChildItem -LiteralPath $exoWinDir -Directory -ErrorAction SilentlyContinue |
+  Where-Object Name -ne 'gameflix-overlay' | Select-Object -First 1)
+$exoWinOld = $exoWin9xOld -or $exoWin3xOld
+$exoUnpacked = $exoWinOld
 
 # ---- 3. Download the ROM on demand ------------------------------------------
 if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not $exoUnpacked) {
@@ -420,19 +424,21 @@ if ($lindberghDir) {
   $rom = $best.FullName
 }
 
-# Windows 3.x games from eXoWin3x. A game's zip is its C: drive (its folder
-# holds WINDOWS\, the sound card's drivers and the game), unpacked once into
-# the folder of its name beside it, as Windows writes to it. How it starts is
-# in the game's dosbox.conf, in the collection's metadata zip on the Internet
-# Archive (!win3x\<folder>\dosbox.conf): its mount/imgmount lines name paths
-# relative to the collection (.\eXoWin3x\<folder>\cd\x.cue), written out
-# here as absolute ones. DOSBox Pure runs the conf.
+# Windows 3.x games from eXoWin3x, in the DOSBox-X core. A game's zip is its
+# C: drive (its folder holds WINDOWS\, the sound card's drivers and the
+# game), mounted (or unpacked into the mount folder), with an overlay in the
+# folder beside the zip (gameflix-overlay) that takes what Windows writes; a
+# C: that is a disk image is copied there once. How it starts is in the
+# game's dosbox.conf, in the collection's metadata zip on the Internet Archive
+# (!win3x\<folder>\dosbox.conf): its mount/imgmount lines name paths relative
+# to the collection (.\eXoWin3x\<folder>\cd\x.cue), written out here as
+# absolute ones. A game unpacked by an earlier launcher runs from there.
 if ($exoWinDir) {
   $exoRoot = $exoWinDir
-  if ($exoWin9x -and -not $exoWin9xOld) {
+  if (-not $exoWinOld) {
     # mounted (Pismo, ratarmount) or unpacked into the mount folder, not
-    # beside the zip: the game's disk is read there, as the parent of a
-    # differencing disk in the folder beside the zip that takes the writes
+    # beside the zip: eXoWin9x's game disk is read there as the parent of a
+    # differencing disk, eXoWin3x's C: under an overlay, both beside the zip
     $exoRoot = Mount-Archive
     if (-not $exoRoot) { $exoRoot = Expand-Archive7z }
     if (-not $exoRoot) {
@@ -443,16 +449,6 @@ if ($exoWinDir) {
       }
     }
     New-Item -ItemType Directory -Force -Path $exoWinDir | Out-Null
-  } elseif (-not (Test-Path -LiteralPath $exoWinDir)) {
-    Write-Host "Unpacking $(Split-Path -Leaf $local) ..."
-    $part = "$exoWinDir.part"
-    Remove-Item -LiteralPath $part -Recurse -Force -ErrorAction SilentlyContinue
-    $sevenzip = Get-SevenZip
-    if ($sevenzip) { & $sevenzip.Source x -y "-o$part" $local | Out-Null; $ok = ($LASTEXITCODE -eq 0) }
-    else { try { Expand-Archive -LiteralPath $local -DestinationPath $part -Force; $ok = $true } catch { $ok = $false } }
-    if (-not $ok) { Remove-Item -LiteralPath $part -Recurse -Force -ErrorAction SilentlyContinue; Write-Error "Could not unpack $local"; exit 1 }
-    Move-Item -LiteralPath $part -Destination $exoWinDir
-    Remove-Item -LiteralPath $local -Force   # unpacked, the zip is only a second copy (up to 7 GB)
   }
   $top = Get-ChildItem -LiteralPath $exoRoot -Directory | Select-Object -First 1
   if (-not $top) { Write-Error "No game folder in $exoRoot"; exit 1 }
@@ -536,16 +532,34 @@ if ($exoWinDir) {
     else { try { $text = (Invoke-WebRequest -UseBasicParsing -Uri $curlUrl -TimeoutSec 60).Content } catch { } }
     if (-not $text) { Write-Error "No dosbox.conf for $($top.Name)"; exit 1 }
     # every .\eXoWin3x\... path, quoted or not; Windows matches case itself
-    $root = $exoWinDir
+    $root = $exoRoot
     $text = [regex]::Replace($text, '"\.\\eXoWin3x\\([^"]*)"|\.\\eXoWin3x\\(\S*)', {
       param($m)
       $rel = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
       '"' + (Join-Path $root $rel).TrimEnd('\') + '"'
     }, 'IgnoreCase')
+    if ($exoRoot -ne $exoWinDir) {
+      # C: from the read-only mount: an overlay takes the writes
+      $ov = Join-Path $exoWinDir 'gameflix-overlay'
+      $text = [regex]::Replace($text, '(?m)^(\s*@?mount\s+c\s+"[^"]*".*)$', {
+        param($m)
+        $m.Groups[1].Value.TrimEnd("`r") + "`nmount -t overlay c `"$ov`""
+      }, 'IgnoreCase')
+      # C: as a disk image: a copy beside the zip, written to
+      $text = [regex]::Replace($text, '(?m)^(\s*@?imgmount\s+c\s+)"([^"]*)"', {
+        param($m)
+        $img = $m.Groups[2].Value
+        if (-not $img.StartsWith($exoRoot, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $img -PathType Leaf)) { return $m.Value }
+        $copy = Join-Path $exoWinDir (Split-Path -Leaf $img)
+        if (-not (Test-Path -LiteralPath $copy)) { Copy-Item -LiteralPath $img -Destination $copy }
+        $m.Groups[1].Value + '"' + $copy + '"'
+      }, 'IgnoreCase')
+    }
     [IO.File]::WriteAllText($conf, ($text -replace "`r", ''))
   }
   if (-not $exoWin9x) {
-    $core = 'dosbox_pure_libretro'
+    New-Item -ItemType Directory -Force -Path (Join-Path $exoWinDir 'gameflix-overlay') | Out-Null
+    $core = 'dosbox_libretro'
     $rom = $conf
   }
 }

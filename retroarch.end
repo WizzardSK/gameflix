@@ -710,7 +710,10 @@ gameflix_chd_names() {
 # (gameflix_lindbergh): not fetched again; an eXoWin3x or eXoWin9x game too
 # (gameflix_exowin3x, gameflix_exowin9x)
 lindbergh_unpacked=0
-[[ ( "$core" == linuxloader_libretro || "$src" == *exowin3x* ) && "$1" == *.zip && -d "${1%.zip}" ]] && lindbergh_unpacked=1
+[[ "$core" == linuxloader_libretro && "$1" == *.zip && -d "${1%.zip}" ]] && lindbergh_unpacked=1
+# eXoWin3x: the folder beside the zip holds only the conf and the overlay of
+# C: now, the zip stays; unpacked only by an earlier launcher
+[[ "$src" == *exowin3x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
 # eXoWin9x: the folder beside the zip holds only the conf and the game's
 # differencing disk now, the zip stays; unpacked only by an earlier launcher
 [[ "$src" == *exowin9x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 2 -maxdepth 2 -iname '*.vhd' 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
@@ -1017,14 +1020,20 @@ gameflix_lindbergh() {
 }
 [[ "$core" == linuxloader_libretro && "$1" == *.zip ]] && gameflix_lindbergh "$1"
 
-# Windows 3.x games from eXoWin3x. A game's zip is its C: drive (its folder
-# holds WINDOWS\, the sound card's drivers and the game), unpacked once into
-# the folder of its name beside it, as Windows writes to it. How it starts is
-# in the game's dosbox.conf, in the collection's metadata zip on the Internet
-# Archive (!win3x\<folder>\dosbox.conf): its mount/imgmount lines name paths
-# relative to the collection (.\eXoWin3x\<folder>\cd\x.cue), written out here
-# as absolute ones, each part matched without case (the conf says cd, the
-# folder is CD). DOSBox Pure runs the conf.
+# Windows 3.x games from eXoWin3x, in the DOSBox-X core (dosbox_libretro). A
+# game's zip is its C: drive (its folder holds WINDOWS\, the sound card's
+# drivers and the game). The zip is mounted into ~/iso (gameflix_open_archive;
+# unpacked there without a mount tool), not unpacked beside it: C: is mounted
+# from there with an overlay (mount -t overlay) in the folder beside the zip
+# (<zip without .zip>/gameflix-overlay), which takes what Windows writes, so
+# the zip stays as downloaded. A C: that is a disk image (imgmount c, a few
+# games) is copied there once instead. A game unpacked by an earlier launcher
+# (its folder beside the zip) runs from that folder as before. How it starts
+# is in the game's dosbox.conf, in the collection's metadata zip on the
+# Internet Archive (!win3x\<folder>\dosbox.conf): its mount/imgmount lines
+# name paths relative to the collection (.\eXoWin3x\<folder>\cd\x.cue),
+# written out here as absolute ones, each part matched without case (the conf
+# says cd, the folder is CD).
 gameflix_exowin3x_path() {
   local p="${1//\\//}" out="$2" part real
   p="${p#/}"
@@ -1047,16 +1056,15 @@ gameflix_exowin3x_enc() {
 }
 
 gameflix_exowin3x() {
-  local zip="$1" game="${1%.zip}" top conf line pre path post
-  if [[ ! -d "$game" ]]; then
-    echo "Unpacking $(basename "$zip") ..." >&2
-    rm -rf "$game.part"; mkdir -p "$game.part"
-    unzip -qo "$zip" -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
-    mv "$game.part" "$game"
-    rm -f "$zip"   # unpacked, the zip is only a second copy (up to 4 GB)
+  local zip="$1" game="${1%.zip}" top conf line pre path post root real ov
+  root="$game"   # an earlier launcher's unpacked folder: <game>/<top>/WINDOWS
+  if [[ -z $(find "$game" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]]; then
+    gameflix_open_archive "$zip" || exit 1
+    root="$isodir"
+    mkdir -p "$game"
   fi
-  top=$(find "$game" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-  [[ -n "$top" ]] || { echo "No game folder in $game" >&2; exit 1; }
+  top=$(find "$root" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+  [[ -n "$top" ]] || { echo "No game folder in $zip" >&2; exit 1; }
   conf="$game/gameflix-dosbox.conf"
   if [[ ! -s "$conf" ]]; then
     echo "Fetching dosbox.conf of ${top##*/} ..." >&2
@@ -1075,13 +1083,28 @@ gameflix_exowin3x() {
         elif [[ "$path" == *" "* ]]; then
           post=" ${path#* }"; path="${path%% *}"
         fi
-        line="$pre\"$(gameflix_exowin3x_path "$path" "$game")\"$post"
+        real=$(gameflix_exowin3x_path "$path" "$root")
+        line="$pre\"$real\"$post"
+        ov=""
+        if [[ "$root" != "$game" && "$real" == "$root"/* ]]; then
+          # C: from the read-only mount: an overlay takes the writes
+          if [[ "${line,,}" =~ ^[[:space:]]*@?mount[[:space:]]+c[[:space:]] ]]; then
+            ov="$game/gameflix-overlay"
+          # C: as a disk image: a copy beside the zip, written to
+          elif [[ "${line,,}" =~ ^[[:space:]]*@?imgmount[[:space:]]+c[[:space:]] && -f "$real" ]]; then
+            [[ -s "$game/${real##*/}" ]] || cp "$real" "$game/${real##*/}" ||
+              { echo "Could not copy ${real##*/}" >&2; exit 1; }
+            line="$pre\"$game/${real##*/}\"$post"
+          fi
+        fi
       done
       printf '%s\n' "$line" >> "$conf.part"
+      [[ -n "$ov" ]] && { mkdir -p "$ov"; printf 'mount -t overlay c "%s"\n' "$ov" >> "$conf.part"; }
     done < "$conf.orig"
     mv "$conf.part" "$conf"; rm -f "$conf.orig"
   fi
-  core="dosbox_pure_libretro"; rom="$conf"
+  grep -qF "\"$game/gameflix-overlay\"" "$conf" && mkdir -p "$game/gameflix-overlay"
+  core="dosbox_libretro"; rom="$conf"
 }
 [[ "$src" == *exowin3x* && "$1" == *.zip ]] && gameflix_exowin3x "$1"
 
