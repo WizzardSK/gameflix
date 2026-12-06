@@ -834,6 +834,9 @@ xbox,archive:microsoft-xbox-xemu.xisoready-software-collection-part-2,XISO M-Z,x
 xbox,archive:microsoft-xbox-xemu-ready-software-collection-part-3,XISO Extra,xemu_libretro,
 xbox360,archive:redump-microsoft-xbox-360-games-myrient-unique-files,Redump,xenia_edge_libretro,iso
 dos,archive:exodos-full/eXoDOS/eXo/eXoDOS,eXoDOS,dosbox_pure_libretro,
+dos,archive:exodos-full/eXoDOS/eXo/eXoDOS/!german,eXoDOS German,dosbox_pure_libretro,
+dos,archive:exodos-full/eXoDOS/eXo/eXoDOS/!spanish,eXoDOS Spanish,dosbox_pure_libretro,
+dos,archive:exodos-full/eXoDOS/eXo/eXoDOS/!polish,eXoDOS Polish,dosbox_pure_libretro,
 dos,archive:tosec-main/IBM/PC Compatibles/Compilations/Games/[IMG]/IBM PC Compatibles - Compilations - Games - [IMG] (TOSEC-v2024-04-20).zip,TOSEC,dosbox_pure_libretro,
 dos,archive:tosec-main/IBM/PC Compatibles/Applications/Addons & Patches/IBM PC Compatibles - Applications - Addons & Patches (TOSEC-v2023-11-07).zip,App TOSEC,dosbox_pure_libretro,
 dos,archive:tosec-main/IBM/PC Compatibles/Educational/[IMG]/IBM PC Compatibles - Educational - [IMG] (TOSEC-v2024-04-20).zip,Edu [IMG],dosbox_pure_libretro,

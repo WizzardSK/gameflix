@@ -100,6 +100,12 @@ while IFS= read -r path; do
           while IFS= read -r d; do
             [[ -d "$localpath/$d" ]] && printf '%s\t%s\n' "$d" "$(du -sb "$localpath/$d" 2>/dev/null | cut -f1)" >> "$cache/$h.size"
           done < "$cache/$h.txt"
+          # an empty file is no game (eXoDOS's !polish has 128 empty zips)
+          awk -F'\t' '$2 == "0" {print $1}' "$cache/$h.size" > "$cache/$h.zero"
+          if [[ -s "$cache/$h.zero" ]]; then
+            grep -vxF -f "$cache/$h.zero" "$cache/$h.txt" > "$cache/$h.txt.tmp"; mv -f "$cache/$h.txt.tmp" "$cache/$h.txt"
+          fi
+          rm -f "$cache/$h.zero"
         fi
       fi
     else
