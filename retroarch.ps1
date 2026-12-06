@@ -170,9 +170,14 @@ $lindberghDir = if ($core -eq 'linuxloader_libretro' -and $local -like '*.zip') 
 # an eXoWin3x or eXoWin9x game too (see below)
 $exoWin9x = $src -like '*exowin9x*'
 $exoWinDir = if (($src -like '*exowin3x*' -or $exoWin9x) -and $local -like '*.zip') { $local -replace '\.zip$', '' } else { '' }
+# eXoWin9x: the zip stays and is mounted; its folder holds only the conf and
+# the game's differencing disk, unless an earlier launcher unpacked it there
+$exoWin9xOld = $exoWin9x -and $exoWinDir -and [bool](Get-ChildItem -LiteralPath $exoWinDir -Directory -ErrorAction SilentlyContinue |
+  Get-ChildItem -Filter '*.vhd' -File -ErrorAction SilentlyContinue | Select-Object -First 1)
+$exoUnpacked = $exoWinDir -and (Test-Path -LiteralPath $exoWinDir) -and (-not $exoWin9x -or $exoWin9xOld)
 
 # ---- 3. Download the ROM on demand ------------------------------------------
-if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not ($exoWinDir -and (Test-Path -LiteralPath $exoWinDir))) {
+if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not $exoUnpacked) {
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $local) | Out-Null
   # inner = relUrl minus the first two segments (platform/folder)
   $parts = $relUrl.Split('/')
@@ -423,7 +428,22 @@ if ($lindberghDir) {
 # relative to the collection (.\eXoWin3x\<folder>\cd\x.cue), written out
 # here as absolute ones. DOSBox Pure runs the conf.
 if ($exoWinDir) {
-  if (-not (Test-Path -LiteralPath $exoWinDir)) {
+  $exoRoot = $exoWinDir
+  if ($exoWin9x -and -not $exoWin9xOld) {
+    # mounted (Pismo, ratarmount) or unpacked into the mount folder, not
+    # beside the zip: the game's disk is read there, as the parent of a
+    # differencing disk in the folder beside the zip that takes the writes
+    $exoRoot = Mount-Archive
+    if (-not $exoRoot) { $exoRoot = Expand-Archive7z }
+    if (-not $exoRoot) {
+      $exoRoot = Join-Path $MountDir ([IO.Path]::GetFileNameWithoutExtension($local))
+      if (-not (Test-Path -LiteralPath (Join-Path $exoRoot '.gameflix-done'))) {
+        Expand-Archive -LiteralPath $local -DestinationPath $exoRoot -Force
+        New-Item -ItemType File -Force -Path (Join-Path $exoRoot '.gameflix-done') | Out-Null
+      }
+    }
+    New-Item -ItemType Directory -Force -Path $exoWinDir | Out-Null
+  } elseif (-not (Test-Path -LiteralPath $exoWinDir)) {
     Write-Host "Unpacking $(Split-Path -Leaf $local) ..."
     $part = "$exoWinDir.part"
     Remove-Item -LiteralPath $part -Recurse -Force -ErrorAction SilentlyContinue
@@ -434,8 +454,8 @@ if ($exoWinDir) {
     Move-Item -LiteralPath $part -Destination $exoWinDir
     Remove-Item -LiteralPath $local -Force   # unpacked, the zip is only a second copy (up to 7 GB)
   }
-  $top = Get-ChildItem -LiteralPath $exoWinDir -Directory | Select-Object -First 1
-  if (-not $top) { Write-Error "No game folder in $exoWinDir"; exit 1 }
+  $top = Get-ChildItem -LiteralPath $exoRoot -Directory | Select-Object -First 1
+  if (-not $top) { Write-Error "No game folder in $exoRoot"; exit 1 }
   $conf = Join-Path $exoWinDir 'gameflix-dosbox.conf'
   if ($exoWin9x) {
     # Windows 95/98 games from eXoWin9x in the DOSBox-X core: the game's own
@@ -479,7 +499,7 @@ if ($exoWinDir) {
       try { $text = (Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 60).Content } catch { }
       if (-not $text) { Write-Error "$($top.Name) has no Play.conf: it runs in 86Box or PCBox, not DOSBox-X"; exit 1 }
       # every .\eXoWin9x\<year>\... and .\emulators\... path, quoted or not
-      $gameRoot = $exoWinDir
+      $gameRoot = $exoRoot
       $text = [regex]::Replace($text, '"\.\\(eXoWin9x|emulators)\\([^"]*)"|\.\\(eXoWin9x|emulators)\\(\S*)', {
         param($m)
         $kind = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[3].Value }
@@ -489,6 +509,17 @@ if ($exoWinDir) {
         else { $p = Join-Path $gameRoot ($rel -replace '^[^\\]*\\', '') }   # past the year
         '"' + $p + '"'
       }, 'IgnoreCase')
+      # the game's disk in the mount: a differencing disk beside the zip on
+      # it, made once (vhdmake without -f keeps one that is there)
+      if ($exoRoot -ne $exoWinDir) {
+        $text = [regex]::Replace($text, '(?m)^(\s*imgmount\s+\S+\s+)"([^"]*\.vhd)"', {
+          param($m)
+          $parent = $m.Groups[2].Value
+          if (-not $parent.StartsWith($exoRoot, [StringComparison]::OrdinalIgnoreCase)) { return $m.Value }
+          $child = Join-Path $exoWinDir (Split-Path -Leaf $parent)
+          "vhdmake -l `"$parent`" `"$child`"`n" + $m.Groups[1].Value + '"' + $child + '"'
+        }, 'IgnoreCase')
+      }
       [IO.File]::WriteAllText($conf, ($text -replace "`r", ''))
     }
     foreach ($m in [regex]::Matches([IO.File]::ReadAllText($conf), '"([^"]*\\parent\\[^"]*\.vhd)"', 'IgnoreCase')) { Get-Win9xBase $m.Groups[1].Value }
@@ -544,7 +575,7 @@ function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
   # Cores the buildbot does not build come from the releases of their forks
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosbox-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers
