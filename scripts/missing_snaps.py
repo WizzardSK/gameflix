@@ -42,7 +42,7 @@ out = args[1] if len(args) > 1 else 'MISSING_SNAPS.md'
 html_out = args[2] if len(args) > 2 else None
 import html as htmlmod
 
-SECTION = re.compile(r'fileNames\s*=\s*\[(.*?)\]\s*;?\s*\n?\s*generateFileLinks\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)', re.S)
+SECTION = re.compile(r'fileNames\s*=\s*\[(.*?)\]\s*;?\s*\n?\s*(?:fileSizes\s*=\s*"[^"]*"\s*;\s*)?generateFileLinks\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)', re.S)
 
 
 def key_of(entry):

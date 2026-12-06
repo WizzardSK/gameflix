@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-06. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**22,196** of **345,102** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**22,306** of **345,970** games have no snap (93.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -50,6 +50,7 @@ Games on the site without a snap, per platform page, as of 2026-12-06. Regenerat
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
+| Sony PlayStation 4 | ps4 | 110 | 868 | 87 % | Sony_-_PlayStation_4 |
 | Nintendo Wii | wii | 101 | 346 | 71 % | Nintendo_-_Wii |
 | APF MP-1000 | apfm1000 | 99 | 142 | 30 % | APF_-_MP-1000 |
 | Microsoft MSX2 | msx2 | 97 | 1,467 | 93 % | Microsoft_-_MSX2 |
