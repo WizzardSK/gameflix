@@ -51,20 +51,21 @@ jobs_running=0
 path_count=0
 while IFS= read -r path; do
   h=$(echo -n "$path" | md5sum | cut -d' ' -f1)
-  [ -s "$cache/$h.txt" ] && continue
+  [ -s "$cache/$h.txt" ] && [ -e "$cache/$h.size" ] && continue
   (
+    : > "$cache/$h.size"
     if [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
       tmp=$(mktemp); wget -q "$url" -O "$tmp"
       # awk in the C locale throughout: zips name files in CP437 as often as
       # in UTF-8, and in a UTF-8 locale those names were invalid multibyte data
-      unzip -l "$tmp" 2>/dev/null | LC_ALL=C awk '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); sub(/^[a-z0-9_]+\//, "", name); print name}' > "$cache/$h.txt"
+      unzip -l "$tmp" 2>/dev/null | LC_ALL=C awk -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
       rm -f "$tmp"
     elif [[ "$path" == *:* ]]; then
       aftercolon="${path#*:}"
       localpath="$HOME/mount/$aftercolon"
       if [[ "$localpath" == *.zip ]]; then
-        unzip -l "$localpath" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name}' > "$cache/$h.txt"
+        unzip -l "$localpath" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
         # Mounted listing came back empty (IA intermittently errors on the rclone
         # mount for large restricted zips) -> read the ZIP central directory
         # directly over authenticated HTTP so the platform page is never silently empty.
@@ -79,7 +80,7 @@ while IFS= read -r path; do
         if [ "$zipcount" -eq 1 ] && [ "$othercount" -eq 0 ]; then
           # single bundled zip — list its contents
           zipfile=$(find "$localpath" -maxdepth 1 -name "*.zip" 2>/dev/null | head -1)
-          unzip -l "$zipfile" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name}' > "$cache/$h.txt"
+          unzip -l "$zipfile" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
           echo "$path/$(basename "$zipfile")" > "$cache/$h.path"
         else
           # directory of files (each file = one ROM, even if many .zip files),
@@ -93,10 +94,17 @@ while IFS= read -r path; do
           # language folders). A folder can be a game (a CHD set's), so only
           # these by name; ls -p marks folders with a slash
           ls -p "$localpath" 2>/dev/null | grep -viE '^__ia_thumb\.jpg$|_(files|meta|reviews)\.xml$|_meta\.sqlite$|_archive\.torrent$|\.(jpe?g|png|gif)$| BIOS\.zip$|^(media|history|launchbox|![a-z]+)/$' | sed 's|/$||' > "$cache/$h.txt"
+          # the size of each: a file's from the listing, a folder's (a CHD
+          # set's entry, an Atari VCS package) summed by du
+          find "$localpath" -mindepth 1 -maxdepth 1 -type f -printf '%f\t%s\n' 2>/dev/null >> "$cache/$h.size"
+          while IFS= read -r d; do
+            [[ -d "$localpath/$d" ]] && printf '%s\t%s\n' "$d" "$(du -sb "$localpath/$d" 2>/dev/null | cut -f1)" >> "$cache/$h.size"
+          done < "$cache/$h.txt"
         fi
       fi
     else
       ls "$HOME/$path" 2>/dev/null > "$cache/$h.txt" || true
+      find "$HOME/$path" -mindepth 1 -maxdepth 1 -type f -printf '%f\t%s\n' 2>/dev/null > "$cache/$h.size" || true
     fi
   ) &
   ((jobs_running++))
@@ -450,6 +458,17 @@ buildbot_platform ChaiLove ChaiLove chailove_libretro 'chailove|chai' '^(Launche
 buildbot_platform VaporSpec VaporSpec vaporspec_libretro 'vaporbin' '^$' vaporspec
 
 # Main ROM loop - file descriptors for HTML and XML, no string buffering
+# A game's size, shown under its name: "|"-separated in the order of
+# fileNames (fileSizes, platform.js), from the listing's sizes ($cache/<h>.size)
+sizes_tmp=$(mktemp)
+human_size() {
+  local b=$1 u=(B KB MB GB TB) i=0 d=1 t
+  while (( b >= d * 1024 && i < 4 )); do ((d *= 1024, i++)); done
+  if (( i == 0 )); then REPLY="$b B"; return; fi
+  t=$(( (b * 10 + d / 2) / d ))
+  if (( t >= 1000 )); then REPLY="$(( (b + d / 2) / d )) ${u[i]}"; else REPLY="$((t / 10)).$((t % 10)) ${u[i]}"; fi
+}
+declare -A game_size
 declare -A gamelist_started
 html_fd=3; xml_fd=4
 IFS=";"; for each in "${roms[@]}"; do
@@ -457,7 +476,7 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ "$rom3" != "${rom[0]}" ]]; then
     # Close previous platform fds and finalize
     if [ -n "$rom3" ]; then
-      echo ']; generateFileLinks("'"$prev_romfolder"'", "'"${prev_imagepath}"'");</script>' >&$html_fd
+      echo ']; fileSizes = "'"$(<"$sizes_tmp")"'"; generateFileLinks("'"$prev_romfolder"'", "'"${prev_imagepath}"'");</script>' >&$html_fd
       echo "<script src=\"script.js\"></script>" >&$html_fd
       exec {html_fd}>&- {xml_fd}>&-
       echo ${rom[6]}
@@ -471,7 +490,7 @@ IFS=";"; for each in "${roms[@]}"; do
     exec {html_fd}>> ~/gameflix/${rom[0]}.html
   else
     # Close section, keep fds open for same platform
-    echo ']; generateFileLinks("'"$prev_romfolder"'", "'"${prev_imagepath}"'");</script>' >&$html_fd
+    echo ']; fileSizes = "'"$(<"$sizes_tmp")"'"; generateFileLinks("'"$prev_romfolder"'", "'"${prev_imagepath}"'");</script>' >&$html_fd
   fi
   rom3="${rom[0]}"; rom6="${rom[6]}"
   mkdir -p ~/mount/${rom[0]} ~/gamelists/${rom[0]}; romfolder="${rom[1]}"; emufolder="${rom[1]}"
@@ -484,6 +503,10 @@ IFS=";"; for each in "${roms[@]}"; do
   fi
   cachehash=$(echo -n "${rom[1]}" | md5sum | cut -d' ' -f1)
   cachefile="$cache/$cachehash.txt"
+  game_size=(); : > "$sizes_tmp"
+  if [[ -s "$cache/$cachehash.size" ]]; then
+    while IFS=$'\t' read -r sn sb; do [[ -n "$sn" && "$sb" =~ ^[0-9]+$ ]] && game_size[$sn]=$sb; done < "$cache/$cachehash.size"
+  fi
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
@@ -603,6 +626,8 @@ IFS=";"; for each in "${roms[@]}"; do
     else
       echo "\"${js_line}\"," >&$html_fd
     fi
+    REPLY=""; [[ -n "${game_size[$line]}" ]] && human_size "${game_size[$line]}"
+    printf '%s|' "$REPLY" >> "$sizes_tmp"
     ((pocet++)); ((total++))
     if [[ "$line2" == *")"* ]]; then thumb="${line2%%)*})"; else thumb="$line2"; fi
     [[ -n "$thumbname" ]] && thumb="$thumbname"
@@ -640,7 +665,7 @@ IFS=";"; for each in "${roms[@]}"; do
   echo "<folder><path>./$foldername</path><name>$foldername</name><image>~/../thumb/${rom[0]}.png</image></folder>" >&$xml_fd
 done
 # Flush last platform
-echo ']; generateFileLinks("'"$prev_romfolder"'", "'"${prev_imagepath}"'");</script>' >&$html_fd
+echo ']; fileSizes = "'"$(<"$sizes_tmp")"'"; generateFileLinks("'"$prev_romfolder"'", "'"${prev_imagepath}"'");</script>' >&$html_fd
 echo "<script src=\"script.js\"></script>" >&$html_fd
 exec {html_fd}>&- {xml_fd}>&-
 echo "<figure><a href='${rom3}.html'><img src='https://raw.githubusercontent.com/WizzardSK/gameflix/master/art/thumbs/${rom3}.jpg'><figcaption>${rom6}</figcaption></a>$pocet</figure>" >> ~/gameflix/main.html; ((platforms++))
