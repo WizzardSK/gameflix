@@ -801,6 +801,46 @@ if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
   fi
 fi
 
+# The files a cue sheet or an .m3u playlist names (a game's .bin tracks, the
+# discs of a PSX game) and a PSX disc's subchannel data (Game.sbi): the page
+# lists only the sheet, the playlist or the disc (generate.sh, cue_merge), so
+# they come from the same folder of the item too, the ones a playlist names
+# with what they name in turn.
+gameflix_part_refs() {
+  case "${1,,}" in
+    *.cue) grep -i '^[[:space:]]*FILE[[:space:]]' "$1" | tr -d '\r' |
+             sed -e 's/^[[:space:]]*[Ff][Ii][Ll][Ee][[:space:]]*"\([^"]*\)".*/\1/;t' -e 's/^[[:space:]]*[Ff][Ii][Ll][Ee][[:space:]]*\([^ ]*\).*/\1/' ;;
+    *.m3u) tr -d '\r' < "$1" | grep -v '^[[:space:]]*#' | grep -v '^[[:space:]]*$' ;;
+  esac
+}
+if [[ -n "$src" && -f "$1" ]]; then
+  # (defined in the download above only when the game itself was fetched)
+  declare -F urlenc >/dev/null || urlenc() { local LC_ALL=C s="$1" i c e=""; for ((i=0;i<${#s};i++)); do c="${s:i:1}"; case "$c" in [/a-zA-Z0-9._~-]) e+="$c";; *) printf -v c '%d' "'$c"; printf -v c '%%%02X' $((c & 255)); e+="$c";; esac; done; printf '%s' "$e"; }
+  relpath="${1#$HOME/share/roms/}"
+  inner="${relpath#*/}"; inner="${inner#*/}"
+  idir=""; [[ "$inner" == */* ]] && idir="${inner%/*}/"
+  ldir="${1%/*}"
+  parts=("$1"); n=0
+  while (( n < ${#parts[@]} && n < 64 )); do
+    f="${parts[n]}"; ((n++))
+    while IFS= read -r ref; do
+      ref="${ref//\\//}"
+      [[ -z "$ref" || "$ref" == /* || "$ref" == *..* || "$ref" == *:* ]] && continue
+      if [[ ! -e "$ldir/$ref" ]]; then
+        gameflix_ia_auth
+        mkdir -p "$(dirname "$ldir/$ref")"
+        echo "Fetching $ref ..." >&2
+        gameflix_fetch "${src}$(urlenc "$idir$ref")" "$ldir/$ref" || echo "Download failed: $ref" >&2
+      fi
+      [[ -f "$ldir/$ref" ]] && parts+=("$ldir/$ref")
+    done < <(gameflix_part_refs "$f")
+    if [[ "$relpath" == psx/* && "${f,,}" =~ \.(chd|cue|bin|iso|img|pbp)$ ]]; then
+      sbi="${f%.*}.sbi"; sbi="${sbi##*/}"
+      [[ -e "$ldir/$sbi" ]] || { gameflix_ia_auth; gameflix_fetch "${src}$(urlenc "$idir$sbi")" "$ldir/$sbi"; }
+    fi
+  done
+fi
+
 # Sega Hikaru (odin_libretro): a clone's set holds only what differs from its
 # parent (airtrixo, sgnascaro), and Odin reads the parent's zip beside it, so
 # that comes from the same folder of the item too.

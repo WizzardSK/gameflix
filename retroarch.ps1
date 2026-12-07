@@ -230,6 +230,60 @@ if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and
   }
 }
 
+# The files a cue sheet or an .m3u playlist names (a game's .bin tracks, the
+# discs of a PSX game) and a PSX disc's subchannel data (Game.sbi): the page
+# lists only the sheet, the playlist or the disc (generate.sh, cue_merge), so
+# they come from the same folder of the item too, the ones a playlist names
+# with what they name in turn.
+if ($src -and (Test-Path -LiteralPath $local -PathType Leaf)) {
+  $parts = $relUrl.Split('/')
+  $inner = if ($parts.Count -gt 2) { ($parts[2..($parts.Count-1)] -join '/') } else { $parts[-1] }
+  $idir  = if ($inner.Contains('/')) { $inner.Substring(0, $inner.LastIndexOf('/') + 1) } else { '' }
+  $ldir  = Split-Path -Parent $local
+  $curl  = Get-Command curl.exe -ErrorAction SilentlyContinue
+  $auth  = Get-IaAuth
+  $fetchPart = {
+    param($rel, $quiet)
+    $to = Join-Path $ldir ($rel -replace '/', '\')
+    if (Test-Path -LiteralPath $to) { return $to }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
+    if (-not $quiet) { Write-Host "Fetching $rel ..." }
+    $u = $src + (Url-Enc ($idir + $rel))
+    if ($curl) {
+      $cargs = @('-sfL', '--location-trusted', '-o', $to, $u)
+      if ($auth) { $cargs = @('-H', "Authorization: $auth") + $cargs }
+      & $curl.Source @cargs
+      if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $to -Force -ErrorAction SilentlyContinue }
+    } else {
+      $headers = @{}; if ($auth) { $headers['Authorization'] = $auth }
+      try { Invoke-WebRequest -UseBasicParsing -Uri $u -Headers $headers -OutFile $to } catch { Remove-Item -LiteralPath $to -Force -ErrorAction SilentlyContinue }
+    }
+    if (Test-Path -LiteralPath $to) { return $to }
+    if (-not $quiet) { Write-Host "Download failed: $rel" }
+    return $null
+  }
+  $queue = [System.Collections.Generic.List[string]]::new(); $queue.Add($local)
+  for ($n = 0; $n -lt $queue.Count -and $n -lt 64; $n++) {
+    $f = $queue[$n]
+    $refs = @()
+    if ($f -match '\.cue$') {
+      $refs = Get-Content -LiteralPath $f | ForEach-Object {
+        if ($_ -match '^\s*FILE\s+"([^"]+)"') { $Matches[1] } elseif ($_ -match '^\s*FILE\s+(\S+)') { $Matches[1] } }
+    } elseif ($f -match '\.m3u$') {
+      $refs = Get-Content -LiteralPath $f | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') } | ForEach-Object { $_.Trim() }
+    }
+    foreach ($ref in $refs) {
+      $ref = $ref -replace '\\', '/'
+      if (-not $ref -or $ref.StartsWith('/') -or $ref.Contains('..') -or $ref.Contains(':')) { continue }
+      $got = & $fetchPart $ref $false
+      if ($got) { $queue.Add($got) }
+    }
+    if ($relUrl -like 'psx/*' -and $f -match '\.(chd|cue|bin|iso|img|pbp)$') {
+      [void](& $fetchPart ([IO.Path]::GetFileNameWithoutExtension($f) + '.sbi') $true)
+    }
+  }
+}
+
 # Sega Hikaru (odin_libretro): a clone's set holds only what differs from its
 # parent (airtrixo, sgnascaro), and Odin reads the parent's zip beside it, so
 # that comes from the same folder of the item too.

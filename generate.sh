@@ -476,28 +476,51 @@ human_size() {
 }
 declare -A game_size
 declare -A gamelist_started
-# The .bin tracks of the .cue sheets in a listing: cue_hidden[track]=1, and
-# each sheet's game_size grows by its tracks'. A track belongs to a sheet in
-# its folder named like it, "Game.bin" or "Game (Track N).bin" for
-# "Game.cue" (Redump and TOSEC); a .bin no sheet claims stays a game.
+# The files of a listing that are part of another game, not shown: a .cue
+# sheet's .bin tracks ("Game.bin", "Game (Track N).bin" beside "Game.cue",
+# Redump and TOSEC), an .m3u playlist's discs ("Game - CD1.chd",
+# "Game (Disc 1).chd" beside "Game.m3u", PSX) and a disc's subchannel data
+# ("Game.sbi" beside "Game.chd"). cue_hidden[file]=1, and the game's
+# game_size grows by theirs. Only names in the same folder count: a .bin
+# that no sheet claims stays a game.
 declare -A cue_hidden
 cue_merge() {
-  local l b t
-  local -A cue_of=()
+  local l lo b t
+  local -A cue_of=() m3u_of=() disc_of=()
   cue_hidden=(); cue_hidden_n=0
   while IFS= read -r l; do
-    [[ "${l,,}" == *.cue ]] && cue_of[${l%.*}]="$l"
+    lo="${l,,}"
+    case "$lo" in
+      *.cue) cue_of[${l%.*}]="$l" ;;
+      *.m3u) m3u_of[${l%.*}]="$l" ;;
+      *.chd|*.iso|*.bin|*.img|*.pbp) disc_of[${l%.*}]="$l" ;;
+    esac
   done < "$1"
-  (( ${#cue_of[@]} )) || return 0
+  (( ${#cue_of[@]} + ${#m3u_of[@]} )) || grep -qi '\.sbi$' "$1" || return 0
+  # a part of a game: hidden, its size the game's
+  part_of() {
+    cue_hidden[$1]=1; ((cue_hidden_n++))
+    [[ -n "${game_size[$1]}" ]] && game_size[$2]=$(( ${game_size[$2]:-0} + ${game_size[$1]} ))
+  }
   while IFS= read -r l; do
     [[ "${l,,}" == *.bin ]] || continue
     b="${l%.*}"; t="${b% (Track [0-9]*)}"
     [[ -n "${cue_of[$b]}" ]] && t="$b"
-    [[ -n "${cue_of[$t]}" ]] || continue
-    cue_hidden[$l]=1; ((cue_hidden_n++))
-    if [[ -n "${game_size[$l]}" ]]; then
-      game_size[${cue_of[$t]}]=$(( ${game_size[${cue_of[$t]}]:-0} + ${game_size[$l]} ))
-    fi
+    [[ -n "${cue_of[$t]}" ]] && part_of "$l" "${cue_of[$t]}"
+  done < "$1"
+  while IFS= read -r l; do
+    lo="${l,,}"
+    [[ "$lo" == *.chd || "$lo" == *.cue || "$lo" == *.iso || "$lo" == *.pbp || "$lo" == *.img ]] || continue
+    [[ -n "${cue_hidden[$l]}" ]] && continue
+    b="${l%.*}"
+    [[ "$b" =~ ^(.*)(\ -\ CD\ ?[0-9]+|\ \((Disc|CD)\ ?[0-9]+\))$ ]] || continue
+    t="${BASH_REMATCH[1]}"
+    [[ -n "${m3u_of[$t]}" ]] && part_of "$l" "${m3u_of[$t]}"
+  done < "$1"
+  while IFS= read -r l; do
+    [[ "${l,,}" == *.sbi ]] || continue
+    b="${l%.*}"
+    [[ -n "${disc_of[$b]}" ]] && part_of "$l" "${disc_of[$b]}"
   done < "$1"
 }
 html_fd=3; xml_fd=4
