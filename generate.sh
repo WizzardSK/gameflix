@@ -476,6 +476,30 @@ human_size() {
 }
 declare -A game_size
 declare -A gamelist_started
+# The .bin tracks of the .cue sheets in a listing: cue_hidden[track]=1, and
+# each sheet's game_size grows by its tracks'. A track belongs to a sheet in
+# its folder named like it, "Game.bin" or "Game (Track N).bin" for
+# "Game.cue" (Redump and TOSEC); a .bin no sheet claims stays a game.
+declare -A cue_hidden
+cue_merge() {
+  local l b t
+  local -A cue_of=()
+  cue_hidden=(); cue_hidden_n=0
+  while IFS= read -r l; do
+    [[ "${l,,}" == *.cue ]] && cue_of[${l%.*}]="$l"
+  done < "$1"
+  (( ${#cue_of[@]} )) || return 0
+  while IFS= read -r l; do
+    [[ "${l,,}" == *.bin ]] || continue
+    b="${l%.*}"; t="${b% (Track [0-9]*)}"
+    [[ -n "${cue_of[$b]}" ]] && t="$b"
+    [[ -n "${cue_of[$t]}" ]] || continue
+    cue_hidden[$l]=1; ((cue_hidden_n++))
+    if [[ -n "${game_size[$l]}" ]]; then
+      game_size[${cue_of[$t]}]=$(( ${game_size[${cue_of[$t]}]:-0} + ${game_size[$l]} ))
+    fi
+  done < "$1"
+}
 html_fd=3; xml_fd=4
 IFS=";"; for each in "${roms[@]}"; do
   read -ra rom < <(printf '%s' "$each");
@@ -513,7 +537,11 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ -s "$cache/$cachehash.size" ]]; then
     while IFS=$'\t' read -r sn sb; do [[ -n "$sn" && "$sb" =~ ^[0-9]+$ ]] && game_size[$sn]=$sb; done < "$cache/$cachehash.size"
   fi
+  # A cue sheet's tracks ("Game.bin", "Game (Track 2).bin" beside
+  # "Game.cue") are not shown: the game is its .cue, with their sizes added
+  cue_merge "$cachefile"
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
+  (( catcount -= cue_hidden_n ))
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -535,6 +563,7 @@ IFS=";"; for each in "${roms[@]}"; do
   esac
   while IFS= read -r line; do
     [[ -z "$line" ]] && continue
+    [[ -n "${cue_hidden[$line]}" ]] && continue
     line2="${line%.*}"
     # MAME 0.106's set is one zip with its folders inside: the games are
     # roms/<set>.zip, beside the samples, a CHD folder per game, the dat and
