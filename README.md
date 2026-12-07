@@ -157,12 +157,6 @@ Thumbnails are downloaded on-demand when a game is selected in EmulationStation 
 
 AMD64 version also supports zipped libraries for fantasy platforms.
 
-## Recalbox (unmaintained)
-
-For Recalbox, copy [custom.sh](recalbox/share/system/custom.sh) to your system folder in the shared drive. It runs automatically at boot. Supports armv7l, aarch64, x86_64, and i386 architectures.
-
-Recalbox version is no longer maintained as I no longer use it.
-
 ## Project structure
 
 ```
@@ -189,14 +183,11 @@ gameflix/
 │   ├── voxatron.sh       # Voxatron scraper
 │   ├── wasm4.sh          # WASM-4 scraper
 │   └── lowresnx.sh       # LowresNX scraper
-├── batocera/             # Batocera-specific files
-│   ├── custom.sh         # Boot script
-│   ├── game.sh           # On-demand thumbnail downloader
-│   ├── messSystems.csv   # MAME MESS system configs
-│   └── ...               # Pre-compiled binaries and ES configs
-└── recalbox/             # Recalbox-specific files (unmaintained)
+└── batocera/             # Batocera-specific files
     ├── custom.sh         # Boot script
-    └── ...               # Binaries and configs
+    ├── game.sh           # On-demand thumbnail downloader
+    ├── messSystems.csv   # MAME MESS system configs
+    └── ...               # Pre-compiled binaries and ES configs
 ```
 
 ## Resources
