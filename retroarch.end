@@ -1496,7 +1496,6 @@ if [[ "$core" == *libretro* ]]; then
     flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
     eka2l1_libretro) corerel="https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download" ;;
     csp_libretro) corerel="https://github.com/WizzardSK/csp-libretro/releases/latest/download" ;;
-    shadps4_libretro) corerel="https://github.com/WizzardSK/shadps4-libretro/releases/download/libretro-test" ;;
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X, until libretro/dosbox-libretro#158 puts it on the buildbot
