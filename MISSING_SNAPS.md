@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-11. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,813** of **331,321** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,804** of **331,321** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -98,7 +98,6 @@ Games on the site without a snap, per platform page, as of 2026-12-11. Regenerat
 | Tiki 100 | tiki100 | 35 | 82 | 57 % | Tiki_-_Tiki_100 |
 | Nuova Elettronica Z80-NE | z80ne | 35 | 61 | 43 % | Nuova_Elettronica_-_Z80-NE |
 | Namco System 246/256 | namco2x6 | 32 | 57 | 44 % | MAME |
-| Dick Smith Super-80 | super80 | 31 | 137 | 77 % | Dick_Smith_-_Super-80 |
 | Nintendo Virtual Boy | virtualboy | 30 | 256 | 88 % | Nintendo_-_Virtual_Boy |
 | Apple Lisa | lisa | 29 | 39 | 26 % | Apple_-_Lisa |
 | Atari 2600 | atari2600 | 27 | 4,197 | 99 % | Atari_-_2600 |
@@ -109,6 +108,7 @@ Games on the site without a snap, per platform page, as of 2026-12-11. Regenerat
 | Microsoft MSX TurboR | msxturbor | 25 | 83 | 70 % | Microsoft_-_MSX2 |
 | Sord M5 | m5 | 22 | 67 | 67 % | Sord_-_M5 |
 | Tesla PMD 85 | pmd85 | 22 | 57 | 61 % | Tesla_-_PMD_85 |
+| Dick Smith Super-80 | super80 | 22 | 137 | 84 % | Dick_Smith_-_Super-80 |
 | Mikrosha | mikrosha | 21 | 55 | 62 % | Mikrosha |
 | Galaksija | galaxy | 20 | 61 | 67 % | Galaksija |
 | Orao | orao | 20 | 55 | 64 % | PEL_-_Orao |
