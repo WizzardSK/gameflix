@@ -8,6 +8,7 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | Atari VCS | Atari VCS (2021) store games | [WizzardSK/atarivcs-libretro](https://github.com/WizzardSK/atarivcs-libretro) | no |
 | Cemu | Nintendo Wii U | [WizzardSK/cemu-libretro](https://github.com/WizzardSK/cemu-libretro) | [yes](https://git.libretro.com/libretro/cemu-libretro) |
 | CSP | Takeda Common Source Code Project (128 machines) | [WizzardSK/csp-libretro](https://github.com/WizzardSK/csp-libretro) | no |
+| DOSBox Staging | MS-DOS | [WizzardSK/dosboxstaging-libretro](https://github.com/WizzardSK/dosboxstaging-libretro) | no |
 | EKA2L1 | Symbian, Nokia N-Gage | [WizzardSK/eka2l1-libretro](https://github.com/WizzardSK/eka2l1-libretro) | no |
 | FlashEm | VTech V.Flash | [WizzardSK/flashem-libretro](https://github.com/WizzardSK/flashem-libretro) | [yes](https://git.libretro.com/libretro/flashem-libretro) |
 | GSplus | Apple IIgs | [WizzardSK/gsplus-libretro](https://github.com/WizzardSK/gsplus-libretro) | no |
@@ -24,4 +25,4 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
 | Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) (as xenia-edge-libretro) |
 
-On GitLab: 12 of 19. Not there: 86Box, Atari VCS, CSP, EKA2L1, GSplus, LisaEm, Oricutron.
+On GitLab: 12 of 20. Not there: 86Box, Atari VCS, CSP, DOSBox Staging, EKA2L1, GSplus, LisaEm, Oricutron.
