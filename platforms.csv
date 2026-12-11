@@ -1085,7 +1085,7 @@ alice,archive:mame-sl/mame-sl/alice32.zip,A32 MAME,mame_libretro alice32 -autobo
 alice,archive:mame-sl/mame-sl/alice90.zip,A90 MAME,mame_libretro alice90 -autoboot_command 'CLOAD\nRUN\n' -autoboot_delay 3 -cass,
 tiki100,archive:mame-sl/mame-sl/tiki100.zip,MAME,mame_libretro tiki100 -flop1,
 pencil2,archive:mame-sl/mame-sl/pencil2.zip,MAME,mame_libretro pencil2 -cart,
-super80,archive:mame-sl/mame-sl/super80_cass.zip,Cass MAME,mame_libretro super80m -gameflix_compat 'M=super80m,V=super80v,R=super80r,D=super80d,DEF=super80d,E=super80e' -gameflix_lua s80run -cass,
+super80,archive:mame-sl/mame-sl/super80_cass.zip,Cass MAME,"mame_libretro super80m -gameflix_compat 'M=super80m,V=super80v,R=super80r,D=super80d,DEF=super80d,E=super80e' -gameflix_lua s80run -cass",
 super80,archive:mame-sl/mame-sl/super80_flop.zip,Flop MAME,mame_libretro super80r -flop1,
 kc85,archive:mame-sl/mame-sl/kc_cass.zip,Cass MAME,"mame_libretro kc85_4 -gameflix_tape 'BASIC\n\n\n\n\n\n\nCLOAD""""\n|RUN\n|8||0.5' -cass",
 kc85,archive:mame-sl/mame-sl/kc_cart.zip,Cart MAME,mame_libretro kc85_4 -cart,
