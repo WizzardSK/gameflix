@@ -1,6 +1,6 @@
 # My libretro cores
 
-Libretro cores I made where none existed before, from scratch or from a standalone emulator. "libretro GitLab" says whether the core is mirrored on [git.libretro.com](https://git.libretro.com/libretro), which is what the buildbot builds for RetroArch's Online Updater (as of 2026-12-03).
+Libretro cores I made where none existed before, from scratch or from a standalone emulator. "libretro GitLab" says whether the core is mirrored on [git.libretro.com](https://git.libretro.com/libretro), which is what the buildbot builds for RetroArch's Online Updater (as of 2026-12-11).
 
 | Core | System | Source | libretro GitLab |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | CSP | Takeda Common Source Code Project (128 machines) | [WizzardSK/csp-libretro](https://github.com/WizzardSK/csp-libretro) | no |
 | EKA2L1 | Symbian, Nokia N-Gage | [WizzardSK/eka2l1-libretro](https://github.com/WizzardSK/eka2l1-libretro) | no |
 | FlashEm | VTech V.Flash | [WizzardSK/flashem-libretro](https://github.com/WizzardSK/flashem-libretro) | [yes](https://git.libretro.com/libretro/flashem-libretro) |
+| GSplus | Apple IIgs | [WizzardSK/gsplus-libretro](https://github.com/WizzardSK/gsplus-libretro) | no |
 | LinuxLoader | Sega Lindbergh | [WizzardSK/linuxloader-libretro](https://github.com/WizzardSK/linuxloader-libretro) | [yes](https://git.libretro.com/libretro/linuxloader-libretro) |
 | LisaEm | Apple Lisa | [WizzardSK/lisaem-libretro](https://github.com/WizzardSK/lisaem-libretro) | no |
 | Odin | Sega Hikaru | [WizzardSK/odin-libretro](https://github.com/WizzardSK/odin-libretro) | [yes](https://git.libretro.com/libretro/odin-libretro) |
@@ -17,10 +18,10 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | Oricutron | Oric-1, Atmos, Telestrat | [WizzardSK/oricutron-libretro](https://github.com/WizzardSK/oricutron-libretro) | no |
 | PCEE2 | Sony PlayStation 2 | [WizzardSK/pcee2-libretro](https://github.com/WizzardSK/pcee2-libretro) | [yes](https://git.libretro.com/libretro/pcee2-libretro) |
 | RPCS3 | Sony PlayStation 3 | [WizzardSK/rpcs3-libretro](https://github.com/WizzardSK/rpcs3-libretro) | [yes](https://git.libretro.com/libretro/rpcs3-libretro) |
-| shadPS4 | Sony PlayStation 4 | [WizzardSK/shadps4-libretro](https://github.com/WizzardSK/shadps4-libretro) | no |
+| shadPS4 | Sony PlayStation 4 | [WizzardSK/shadps4-libretro](https://github.com/WizzardSK/shadps4-libretro) | [yes](https://git.libretro.com/libretro/shadps4-libretro) |
 | Vita3K | Sony PlayStation Vita | [WizzardSK/vita3k-libretro](https://github.com/WizzardSK/vita3k-libretro) | [yes](https://git.libretro.com/libretro/vita3k-libretro) |
 | X16emu | Commander X16 | [WizzardSK/x16emu-libretro](https://github.com/WizzardSK/x16emu-libretro) | [yes](https://git.libretro.com/libretro/x16emu-libretro) |
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
 | Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) (as xenia-edge-libretro) |
 
-On GitLab: 11 of 18. Not there: 86Box, Atari VCS, CSP, EKA2L1, LisaEm, Oricutron, shadPS4.
+On GitLab: 12 of 19. Not there: 86Box, Atari VCS, CSP, EKA2L1, GSplus, LisaEm, Oricutron.
