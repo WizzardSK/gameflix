@@ -643,7 +643,18 @@ $CoresDir = if ($env:GAMEFLIX_CORES) { $env:GAMEFLIX_CORES }
 function Resolve-LibretroCore([string]$name) {
   if (-not $RetroArch) { throw "retroarch.exe not found. Install RetroArch, add it to PATH, or set the GAMEFLIX_RETROARCH environment variable." }
   $dll = Join-Path $CoresDir "$name.dll"
-  # Cores the buildbot does not build come from the releases of their forks
+  # Cores the buildbot did not build come from the releases of their forks.
+  # Once the buildbot has one, its build is taken instead (fetched or, for a
+  # fork's copy already here, at the daily check below), except DOSBox-X: the
+  # buildbot's dosbox_libretro is another core.
+  # The buildbot only ships x86 and x86_64 Windows cores; on ARM64 RetroArch
+  # itself runs x86_64 under emulation, so the x86_64 core is the right one.
+  $barch = if ($env:PROCESSOR_ARCHITECTURE -eq 'x86') { 'x86' } else { 'x86_64' }
+  $bbzip = "https://buildbot.libretro.com/nightly/windows/$barch/latest/$name.dll.zip"
+  $onBuildbot = {
+    if ($name -eq 'dosbox_libretro') { return $false }
+    try { Invoke-WebRequest -UseBasicParsing -Method Head -Uri $bbzip -TimeoutSec 30 | Out-Null; $true } catch { $false }
+  }
   $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
@@ -656,6 +667,22 @@ function Resolve-LibretroCore([string]$name) {
         $tmp = "$dll.new"
         try {
           $since = (Get-Item $dll).LastWriteTimeUtc.ToString('r')
+          if (& $onBuildbot) {
+            # The buildbot's build, when it is newer than the copy here (a
+            # fork's copy is replaced by it the first time)
+            $zip = Join-Path $env:TEMP "$name.dll.zip"
+            $unz = Join-Path $env:TEMP "gameflix-core-$name"
+            try {
+              Invoke-WebRequest -UseBasicParsing -Uri $bbzip -OutFile $zip -TimeoutSec 600 -Headers @{ 'If-Modified-Since' = $since }
+              Expand-Archive -LiteralPath $zip -DestinationPath $unz -Force
+              Move-Item -LiteralPath (Join-Path $unz "$name.dll") -Destination $dll -Force
+              Write-Host "Updated core $name from the libretro buildbot"
+            } catch { } finally {
+              Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+              Remove-Item -LiteralPath $unz -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            return $dll
+          }
           Invoke-WebRequest -UseBasicParsing -Uri "$rel/${name}_windows-x86_64.dll" -OutFile $tmp -TimeoutSec 600 -Headers @{ 'If-Modified-Since' = $since }
           if ((Test-Path $tmp) -and (Get-Item $tmp).Length -gt 0) {
             Move-Item -LiteralPath $tmp -Destination $dll -Force
@@ -667,10 +694,7 @@ function Resolve-LibretroCore([string]$name) {
     }
     return $dll
   }
-  # The buildbot only ships x86 and x86_64 Windows cores; on ARM64 RetroArch
-  # itself runs x86_64 under emulation, so the x86_64 core is the right one.
-  $barch = if ($env:PROCESSOR_ARCHITECTURE -eq 'x86') { 'x86' } else { 'x86_64' }
-  if ($rel) {
+  if ($rel -and -not (& $onBuildbot)) {
     Write-Host "Fetching core $name from $rel ..."
     try {
       New-Item -ItemType Directory -Force -Path $CoresDir | Out-Null
@@ -684,7 +708,7 @@ function Resolve-LibretroCore([string]$name) {
   $zip = Join-Path $env:TEMP "$name.dll.zip"
   try {
     New-Item -ItemType Directory -Force -Path $CoresDir | Out-Null
-    Invoke-WebRequest -UseBasicParsing -Uri "https://buildbot.libretro.com/nightly/windows/$barch/latest/$name.dll.zip" -OutFile $zip -TimeoutSec 600
+    Invoke-WebRequest -UseBasicParsing -Uri $bbzip -OutFile $zip -TimeoutSec 600
     Expand-Archive -LiteralPath $zip -DestinationPath $CoresDir -Force
   } catch {
     Write-Host "Buildbot download failed: $_"

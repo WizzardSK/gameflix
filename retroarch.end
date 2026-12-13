@@ -1490,8 +1490,11 @@ if [[ "$core" == *libretro* ]]; then
     armv7l|armv6l) barch="armhf";;
     *) barch="";;
   esac
-  # Cores the buildbot does not build come from the releases of their forks
-  corerel=""
+  # Cores the buildbot did not build come from the releases of their forks.
+  # Once the buildbot has one, its build is taken instead (fetched or, for a
+  # fork's copy already here, at the daily check below), unless forkonly: the
+  # buildbot's core of that name is another one.
+  corerel=""; forkonly=""
   case "$corebin" in
     flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
     eka2l1_libretro) corerel="https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download" ;;
@@ -1499,8 +1502,10 @@ if [[ "$core" == *libretro* ]]; then
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X, until libretro/dosbox-libretro#158 puts it on the buildbot
-    dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
+    dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest"; forkonly=1 ;;
   esac
+  bbzip="https://buildbot.libretro.com/nightly/linux/${barch}/latest/${corebin}.so.zip"
+  gameflix_on_buildbot() { [[ -z "$forkonly" && -n "$barch" ]] && curl -sfI --max-time 30 "$bbzip" >/dev/null; }
   corepath=""
   for d in "${coredirs[@]}"; do
     [[ -e "$d/$corebin.so" ]] || continue
@@ -1515,7 +1520,17 @@ if [[ "$core" == *libretro* ]]; then
     if [[ ! -e "$stamp" || -n "$(find "$stamp" -mmin +1440 2>/dev/null)" ]]; then
       mkdir -p "${stamp%/*}" && touch "$stamp"
       tmpz=$(mktemp)
-      if [[ $(curl -sL --max-time 600 -z "$corepath" -o "$tmpz" -w '%{http_code}' "$corerel/${corebin}_linux-${barch}.so") == 200 ]] &&
+      if gameflix_on_buildbot; then
+        # The buildbot's build, when it is newer than the copy here (a fork's
+        # copy is replaced by it the first time)
+        bbdir=$(mktemp -d)
+        if [[ $(curl -sL --max-time 600 -z "$corepath" -o "$tmpz" -w '%{http_code}' "$bbzip") == 200 ]] &&
+           unzip -oq "$tmpz" -d "$bbdir" && gameflix_core_arch_ok "$bbdir/$corebin.so" &&
+           cp "$bbdir/$corebin.so" "$corepath" && chmod 755 "$corepath"; then
+          echo "Updated core $corebin from the libretro buildbot" >&2
+        fi
+        rm -rf "$bbdir"
+      elif [[ $(curl -sL --max-time 600 -z "$corepath" -o "$tmpz" -w '%{http_code}' "$corerel/${corebin}_linux-${barch}.so") == 200 ]] &&
          [[ -s "$tmpz" ]] && gameflix_core_arch_ok "$tmpz" && cp "$tmpz" "$corepath" && chmod 755 "$corepath"; then
         echo "Updated core $corebin from $corerel" >&2
         curl -sfL --max-time 60 "$corerel/$corebin.info" -o "$tmpz" && cp "$tmpz" "${corepath%.so}.info" && chmod 644 "${corepath%.so}.info"
@@ -1529,14 +1544,14 @@ if [[ "$core" == *libretro* ]]; then
       dl="${coredirs[0]}"
       mkdir -p "$dl"
       tmpz=$(mktemp)
-      if [[ -n "$corerel" ]]; then
+      if [[ -n "$corerel" ]] && ! gameflix_on_buildbot; then
         echo "Fetching core $corebin ($barch) from $corerel ..." >&2
         if curl -sfL --max-time 600 "$corerel/${corebin}_linux-${barch}.so" -o "$tmpz" &&
            cp "$tmpz" "$dl/$corebin.so" && chmod 755 "$dl/$corebin.so"; then
           curl -sfL --max-time 60 "$corerel/$corebin.info" -o "$dl/$corebin.info" || rm -f "$dl/$corebin.info"
           if gameflix_core_arch_ok "$dl/$corebin.so"; then corepath="$dl/$corebin.so"; else rm -f "$dl/$corebin.so"; fi
         fi
-      elif curl -sfL "https://buildbot.libretro.com/nightly/linux/${barch}/latest/${corebin}.so.zip" -o "$tmpz" && unzip -oq "$tmpz" -d "$dl"; then
+      elif curl -sfL "$bbzip" -o "$tmpz" && unzip -oq "$tmpz" -d "$dl"; then
         if gameflix_core_arch_ok "$dl/$corebin.so"; then
           corepath="$dl/$corebin.so"
         else
