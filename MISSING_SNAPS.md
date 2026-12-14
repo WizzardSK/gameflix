@@ -1,8 +1,18 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-13. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-14. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,731** of **331,321** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,448** of **331,321** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+
+## Capture queue
+
+Batches waiting on the capture machine, in the order they run, and how many of their games still have no snap.
+
+| Batch | Snap repo | Games | Still missing | State |
+|---|---|---:|---:|---|
+| exolp | DOS | 105 | 105 | running |
+
+## Per platform
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -10,7 +20,6 @@ Games on the site without a snap, per platform page, as of 2026-12-13. Regenerat
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
 | Commodore 64 | c64 | 736 | 63,862 | 99 % | Commodore_-_64 |
-| Microsoft DOS | dos | 700 | 8,626 | 92 % | DOS |
 | Fujitsu FM Towns | fmtowns | 634 | 1,789 | 65 % | Fujitsu_-_FM_Towns |
 | Atari 800 | atari800 | 617 | 6,419 | 90 % | Atari_-_8-bit |
 | Coleco Adam | adam | 598 | 1,183 | 49 % | Coleco_-_Adam |
@@ -20,6 +29,7 @@ Games on the site without a snap, per platform page, as of 2026-12-13. Regenerat
 | Nintendo Game Boy Advance | gba | 440 | 5,746 | 92 % | Nintendo_-_Game_Boy_Advance |
 | VGMPlay | vgmplay | 436 | 3,857 | 89 % | MAME |
 | Acorn BBC | bbcmicro | 418 | 2,686 | 84 % | Acorn_-_BBC |
+| Microsoft DOS | dos | 417 | 8,626 | 95 % | DOS |
 | Bally Astrocade | astrocade | 376 | 559 | 33 % | Bally_-_Astrocade |
 | Apple IIGS | apple2gs | 332 | 1,392 | 76 % | Apple_-_IIGS |
 | SAM Coupé | samcoupe | 321 | 870 | 63 % | MGT_-_Sam_Coupe |
