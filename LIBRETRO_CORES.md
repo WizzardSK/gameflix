@@ -1,6 +1,6 @@
 # My libretro cores
 
-Libretro cores I made where none existed before, from scratch or from a standalone emulator. "libretro GitLab" says whether the core is mirrored on [git.libretro.com](https://git.libretro.com/libretro), which is what the buildbot builds for RetroArch's Online Updater (as of 2026-12-11).
+Libretro cores I made where none existed before, from scratch or from a standalone emulator. "libretro GitLab" says whether the core is mirrored on [git.libretro.com](https://git.libretro.com/libretro), which is what the buildbot builds for RetroArch's Online Updater (as of 2026-12-14).
 
 | Core | System | Source | libretro GitLab |
 |---|---|---|---|
@@ -9,7 +9,8 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | Cemu | Nintendo Wii U | [WizzardSK/cemu-libretro](https://github.com/WizzardSK/cemu-libretro) | [yes](https://git.libretro.com/libretro/cemu-libretro) |
 | CSP | Takeda Common Source Code Project (128 machines) | [WizzardSK/csp-libretro](https://github.com/WizzardSK/csp-libretro) | no |
 | DOSBox Staging | MS-DOS | [WizzardSK/dosboxstaging-libretro](https://github.com/WizzardSK/dosboxstaging-libretro) | no |
-| EKA2L1 | Symbian, Nokia N-Gage | [WizzardSK/eka2l1-libretro](https://github.com/WizzardSK/eka2l1-libretro) | no |
+| DOSBox-X | MS-DOS, Windows 9x, NEC PC-98 | [WizzardSK/dosboxx-libretro](https://github.com/WizzardSK/dosboxx-libretro) | [yes](https://git.libretro.com/libretro/dosbox-libretro) (as dosbox-libretro, replacing the old DOSBox core) |
+| EKA2L1 | Symbian, Nokia N-Gage | [WizzardSK/eka2l1-libretro](https://github.com/WizzardSK/eka2l1-libretro) | [yes](https://git.libretro.com/libretro/eka2l1-libretro) |
 | FlashEm | VTech V.Flash | [WizzardSK/flashem-libretro](https://github.com/WizzardSK/flashem-libretro) | [yes](https://git.libretro.com/libretro/flashem-libretro) |
 | GSplus | Apple IIgs | [WizzardSK/gsplus-libretro](https://github.com/WizzardSK/gsplus-libretro) | no |
 | LinuxLoader | Sega Lindbergh | [WizzardSK/linuxloader-libretro](https://github.com/WizzardSK/linuxloader-libretro) | [yes](https://git.libretro.com/libretro/linuxloader-libretro) |
@@ -25,4 +26,4 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
 | Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) (as xenia-edge-libretro) |
 
-On GitLab: 12 of 20. Not there: 86Box, Atari VCS, CSP, DOSBox Staging, EKA2L1, GSplus, LisaEm, Oricutron.
+On GitLab: 14 of 21. Not there: 86Box, Atari VCS, CSP, DOSBox Staging, GSplus, LisaEm, Oricutron.
