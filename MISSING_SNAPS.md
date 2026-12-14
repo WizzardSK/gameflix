@@ -2,17 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-14. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,448** of **331,321** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
-
-## Capture queue
-
-Batches waiting on the capture machine, in the order they run, and how many of their games still have no snap.
-
-| Batch | Snap repo | Games | Still missing | State |
-|---|---|---:|---:|---|
-| exolp | DOS | 105 | 105 | running |
-
-## Per platform
+**20,391** of **331,321** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -29,8 +19,8 @@ Batches waiting on the capture machine, in the order they run, and how many of t
 | Nintendo Game Boy Advance | gba | 440 | 5,746 | 92 % | Nintendo_-_Game_Boy_Advance |
 | VGMPlay | vgmplay | 436 | 3,857 | 89 % | MAME |
 | Acorn BBC | bbcmicro | 418 | 2,686 | 84 % | Acorn_-_BBC |
-| Microsoft DOS | dos | 417 | 8,626 | 95 % | DOS |
 | Bally Astrocade | astrocade | 376 | 559 | 33 % | Bally_-_Astrocade |
+| Microsoft DOS | dos | 360 | 8,626 | 96 % | DOS |
 | Apple IIGS | apple2gs | 332 | 1,392 | 76 % | Apple_-_IIGS |
 | SAM Coupé | samcoupe | 321 | 870 | 63 % | MGT_-_Sam_Coupe |
 | Tandy TRS-80 | trs80 | 318 | 590 | 46 % | Tandy_-_TRS-80 |
