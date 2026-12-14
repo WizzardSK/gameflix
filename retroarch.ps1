@@ -645,14 +645,13 @@ function Resolve-LibretroCore([string]$name) {
   $dll = Join-Path $CoresDir "$name.dll"
   # Cores the buildbot did not build come from the releases of their forks.
   # Once the buildbot has one, its build is taken instead (fetched or, for a
-  # fork's copy already here, at the daily check below), except DOSBox-X: the
-  # buildbot's dosbox_libretro is another core.
+  # fork's copy already here, at the daily check below). DOSBox-X
+  # (dosbox_libretro) is on the buildbot since libretro/dosbox-libretro#158.
   # The buildbot only ships x86 and x86_64 Windows cores; on ARM64 RetroArch
   # itself runs x86_64 under emulation, so the x86_64 core is the right one.
   $barch = if ($env:PROCESSOR_ARCHITECTURE -eq 'x86') { 'x86' } else { 'x86_64' }
   $bbzip = "https://buildbot.libretro.com/nightly/windows/$barch/latest/$name.dll.zip"
   $onBuildbot = {
-    if ($name -eq 'dosbox_libretro') { return $false }
     try { Invoke-WebRequest -UseBasicParsing -Method Head -Uri $bbzip -TimeoutSec 30 | Out-Null; $true } catch { $false }
   }
   $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }

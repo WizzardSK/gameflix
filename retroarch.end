@@ -1492,20 +1492,20 @@ if [[ "$core" == *libretro* ]]; then
   esac
   # Cores the buildbot did not build come from the releases of their forks.
   # Once the buildbot has one, its build is taken instead (fetched or, for a
-  # fork's copy already here, at the daily check below), unless forkonly: the
-  # buildbot's core of that name is another one.
-  corerel=""; forkonly=""
+  # fork's copy already here, at the daily check below).
+  corerel=""
   case "$corebin" in
     flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
     eka2l1_libretro) corerel="https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download" ;;
     csp_libretro) corerel="https://github.com/WizzardSK/csp-libretro/releases/latest/download" ;;
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
-    # DOSBox-X, until libretro/dosbox-libretro#158 puts it on the buildbot
-    dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest"; forkonly=1 ;;
+    # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the
+    # fork's release only where the buildbot has no build of it (armhf)
+    dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
   esac
   bbzip="https://buildbot.libretro.com/nightly/linux/${barch}/latest/${corebin}.so.zip"
-  gameflix_on_buildbot() { [[ -z "$forkonly" && -n "$barch" ]] && curl -sfI --max-time 30 "$bbzip" >/dev/null; }
+  gameflix_on_buildbot() { [[ -n "$barch" ]] && curl -sfI --max-time 30 "$bbzip" >/dev/null; }
   corepath=""
   for d in "${coredirs[@]}"; do
     [[ -e "$d/$corebin.so" ]] || continue
