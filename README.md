@@ -20,7 +20,7 @@ I made this project for my own personal needs, to have the same setup on all my 
 | 7z or bsdtar | Unpacking `.rar` / `.7z` when neither can mount them | Optional |
 | curl / wget | Bootstrap fetch, ROM, core and firmware downloads | Yes |
 | unzip / zip | Archive extraction at launch | Yes |
-| [RetroArch](https://www.retroarch.com/) | Main emulation frontend | Yes |
+| [RetroArch](https://www.retroarch.com/) | Main emulation frontend | Yes (downloaded as the libretro nightly when missing) |
 
 ## Quick start
 
@@ -43,7 +43,7 @@ Open <https://wizzardsk.github.io/> in your browser and click a game thumbnail t
 3. Bootstrap fetches the full launcher from <https://wizzardsk.github.io/retroarch.sh>
 4. Launcher downloads the ROM into `~/share/roms/` with curl, using the Internet Archive S3 keys from `rclone.conf` for restricted items (NoIntro / MAME-SL / TOSEC)
 5. Launcher fetches the core if it is not installed, and then any firmware that core needs and the system directory does not have (see [Firmware](#firmware))
-6. ROM launches via the matching RetroArch core or standalone emulator
+6. ROM launches via the matching RetroArch core or standalone emulator. Without a RetroArch (on `PATH` or the flatpak), the libretro buildbot's nightly is installed into `~/.local/share/gameflix/retroarch` (x86_64 and aarch64) and refreshed once a day
 
 ### Firmware
 
@@ -65,7 +65,7 @@ Windows uses [retroarch.ps1](retroarch.ps1) (launcher) and [webflix.ps1](webflix
 
 #### 1. Install an emulator
 
-- [RetroArch](https://www.retroarch.com/) — required. After installing, open **Online Updater → Core Downloader** and grab the cores for the systems you want to play (e.g. `Nestopia` for NES, `Snes9x` for SNES). The launcher finds `retroarch.exe` automatically if it's on your `PATH` or in a common location (portable `C:\RetroArch-Win64`, Program Files, Steam, `%LOCALAPPDATA%\Programs\RetroArch`).
+- [RetroArch](https://www.retroarch.com/) — required. The launcher finds `retroarch.exe` automatically if it's on your `PATH` or in a common location (portable `C:\RetroArch-Win64`, Program Files, Steam, `%LOCALAPPDATA%\Programs\RetroArch`). When there is none, the first game that needs it downloads the libretro buildbot's nightly into `%LOCALAPPDATA%\Programs\RetroArch` and keeps that copy up to date (checked once a day). Cores are fetched from the buildbot as games need them.
 
 #### 2. Register the `play://` handler
 
