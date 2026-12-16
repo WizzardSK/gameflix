@@ -23,6 +23,6 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | Vita3K | Sony PlayStation Vita | [WizzardSK/vita3k-libretro](https://github.com/WizzardSK/vita3k-libretro) | [yes](https://git.libretro.com/libretro/vita3k-libretro) |
 | X16emu | Commander X16 | [WizzardSK/x16emu-libretro](https://github.com/WizzardSK/x16emu-libretro) | [yes](https://git.libretro.com/libretro/x16emu-libretro) |
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
-| Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) (as xenia-edge-libretro) |
+| Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) |
 
 On GitLab: 13 of 20. Not there: 86Box, Atari VCS, CSP, DOSBox Staging, GSplus, LisaEm, Oricutron.
