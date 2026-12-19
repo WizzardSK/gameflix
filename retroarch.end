@@ -964,13 +964,13 @@ gameflix_open_archive() {
     # the cache of fuse-archive goes to disk, not to /tmp, which is often in
     # RAM and too small for a Wii U title
     fa=$(gameflix_fuse_archive) && mkdir -p "$cache/tmp" &&
-      TMPDIR="$cache/tmp" "$fa" $mode "$1" ~/iso && return
+      TMPDIR="$cache/tmp" "$fa" $mode ${gameflix_notrim:+-o notrim} "$1" ~/iso && return
     command -v ratarmount >/dev/null && ratarmount "$1" ~/iso && return
   else
     command -v mount-zip >/dev/null && mount-zip "$1" ~/iso && return
     # a zip compresses each file on its own: lazycache unpacks only what is read
     fa=$(gameflix_fuse_archive) && mkdir -p "$cache/tmp" &&
-      TMPDIR="$cache/tmp" "$fa" -o lazycache "$1" ~/iso && return
+      TMPDIR="$cache/tmp" "$fa" -o lazycache ${gameflix_notrim:+-o notrim} "$1" ~/iso && return
   fi
   # never into a mount point that failed to come off
   mountpoint -q ~/iso 2>/dev/null && { echo "$HOME/iso is still mounted" >&2; return 1; }
@@ -1322,7 +1322,9 @@ gameflix_exowin3x() {
   local zip="$1" game="${1%.zip}" top conf line pre path post root real ov
   root="$game"   # an earlier launcher's unpacked folder: <game>/<top>/WINDOWS
   if [[ -z $(find "$game" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]]; then
-    gameflix_open_archive "$zip" || exit 1
+    # the zip's one folder is the game's eXo name: fuse-archive must keep it
+    # (Microsoft Encarta '95's MSEncart was trimmed away, leaving Apps)
+    gameflix_notrim=1 gameflix_open_archive "$zip" || exit 1
     root="$isodir"
     mkdir -p "$game"
   fi
@@ -1422,7 +1424,7 @@ gameflix_exowin9x() {
   conf="$game/gameflix-dosbox.conf"
   root="$game"   # an earlier launcher's unpacked folder: <game>/<top>/<game>.vhd
   if [[ -z $(find "$game" -mindepth 2 -maxdepth 2 -iname '*.vhd' 2>/dev/null | head -n 1) ]]; then
-    gameflix_open_archive "$zip" || exit 1
+    gameflix_notrim=1 gameflix_open_archive "$zip" || exit 1   # keep its folder
     root="$isodir"
     mkdir -p "$game"
   fi
