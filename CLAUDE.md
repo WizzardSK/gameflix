@@ -398,10 +398,7 @@
 
 ## Sony PlayStation 4 - `ps4`
 
-- Source: "PS4 FPKG Collection [English]" (6.12.2026), items `ps4-fpkg-collection-english-a` … `-z`, one list per letter (A-Z), 874 fake PKGs (`Title - [US] [EN] [1.04].pkg`), about 16 TB. Most letters are access-restricted (answer 401 without a session): the launchers download them with the Internet Archive S3 keys from `rclone.conf` like other restricted items; J, Q, V, W, X, Z are open. `-english-0-9` has no PKGs, `-english-fpkgi` only the FPKGi app and the collection's `GAMES.json` (URL -> title_id, region, version, size, cover_url) and `DLC.json`.
-- Core: `shadps4_libretro` (WizzardSK/shadps4-libretro), from the libretro buildbot (Linux x86_64 and aarch64, Windows) like the other cores; the fork has no release any more (10.12.2026). The core plays a game straight from its PKG (PKG Content = Run from PKG). Linux aarch64 is the FEX build (slow).
-- Snaps: `generate.sh` names a PKG's thumbnail after the title alone (the name before ` - [`), so every region and version shares it. WizzardSK/Sony_-_PlayStation_4 (a fork of libretro-thumbnails) has `Named_Boxarts` from the collection's icons (`ps4-fpkg-collection-english-icons/<title_id>.png`, 512x512, the cover_url of `GAMES.json`), named so (813; about 50 icons failed, archive.org throttled). `Named_Snaps`: 758 screenshots from the LaunchBox Games Database (`Metadata.zip`, `~/.cache/lbdb/ps4lb.py` + `match.py`: title matched on letters and digits to the PS4 entry, else the game on PS5/Windows/Xbox One/Switch; gameplay screenshot, else title screen), scaled to 640 wide.
-- Art from fabricecaruso/es-theme-carbon (background, console, logo).
+- Removed 20.12.2026: archive.org darkened all 26 items of the "PS4 FPKG Collection [English]" (`ps4-fpkg-collection-english-a` … `-z`, `is_dark`, 404), so the lists came out empty; no lawful replacement (PS4 homebrew on GitHub is tools and ports needing the original game). The snap repo WizzardSK/Sony_-_PlayStation_4 is left as it is.
 
 ## Apple IIGS - eXoAppleIIGS (`apple2gs`, list eXo)
 
