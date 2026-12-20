@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-14. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-20. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,391** of **331,321** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,271** of **330,453** games have no snap (93.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -50,7 +50,6 @@ Games on the site without a snap, per platform page, as of 2026-12-14. Regenerat
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
-| Sony PlayStation 4 | ps4 | 110 | 868 | 87 % | Sony_-_PlayStation_4 |
 | Nintendo Wii | wii | 101 | 346 | 71 % | Nintendo_-_Wii |
 | APF MP-1000 | apfm1000 | 99 | 142 | 30 % | APF_-_MP-1000 |
 | Microsoft MSX2 | msx2 | 97 | 1,467 | 93 % | Microsoft_-_MSX2 |
@@ -143,7 +142,6 @@ Games on the site without a snap, per platform page, as of 2026-12-14. Regenerat
 | Sharp MZ-2000 | mz2000 | 10 | 19 | 47 % | Sharp_-_MZ-2000 |
 | Sega SG-1000 | sg1000 | 10 | 458 | 98 % | Sega_-_SG-1000 |
 | GCE Vectrex | vectrex | 10 | 325 | 97 % | GCE_-_Vectrex |
-| Vircon32 | vircon32 | 10 | 66 | 85 % | Vircon32 |
 | Magnavox Odyssey² | odyssey2 | 9 | 353 | 97 % | Magnavox_-_Odyssey2 |
 | Sony Pocket Station | pockstat | 9 | 109 | 92 % | Sony_-_Pocket_Station |
 | Luxor ABC 80 | abc80 | 8 | 15 | 47 % | Luxor_-_ABC_80 |
@@ -210,7 +208,7 @@ Games on the site without a snap, per platform page, as of 2026-12-14. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (65)
+## Complete (66)
 
 | | | | | |
 |---|---|---|---|---|
@@ -226,4 +224,5 @@ Games on the site without a snap, per platform page, as of 2026-12-14. Regenerat
 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii | Super Acan |
 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing | TimeTop GameKing 3 | Tomy Tutor |
 | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System | VideoArt |
-| VideoBrain FamilyComputer | VM Labs Nuon | VTech Socrates | VTech V.Flash | VTech V.Smile Baby |
+| VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates | VTech V.Flash |
+| VTech V.Smile Baby |  |  |  |  |
