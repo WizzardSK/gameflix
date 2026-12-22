@@ -120,6 +120,8 @@ gameflix_fetch_firmware() {
     path="${line#*= \"}"; path="${path%\"}"
     [[ -z "$path" || "$path" == "$line" ]] && continue
     [[ -e "$sysdir/$path" ]] && continue
+    # The same ROM as MAME's four chip dumps, which gameflix_pippin_rom fetched
+    [[ "$path" == livadix/pippin.rom && -s "$sysdir/livadix/341s0254.u4" ]] && continue
     wanted+=("$path")
   done < <(grep -E '^firmware[0-9]+_path[[:space:]]*=' "$infofile")
   [[ ${#wanted[@]} -eq 0 ]] && return 0
