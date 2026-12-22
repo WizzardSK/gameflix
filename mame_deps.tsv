@@ -98,6 +98,7 @@ lynx	lynx	lynx
 lynx128k	lynx128k lynx48k	camplynx_cass camplynx_flop
 lynx48k	lynx48k	camplynx_cass
 m5	m5	m5_cart m5_cass m5_flop
+macqd605	macqd605 cuda	mac_hdd mac_cdrom mac_flop_orig mac_flop_clcracked mac_flop mac_hdflop
 macse	macse adbmodem	mac_flop_orig mac_flop_clcracked mac_flop mac_hdd mac_cdrom
 mbee	mbee	mbee_cass mbee_quik mbee_cart
 mbeepp	mbeepp mbee	mbee_flop

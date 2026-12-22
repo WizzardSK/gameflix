@@ -206,6 +206,13 @@
 - Art: Commons "Pippin-Atmark-Console-Set.png" (Evan-Amos, public domain), the background on a dark red gradient. Logo: Commons "PIPPIN.svg" (public domain).
 - Snaps: WizzardSK/Bandai_-_Pippin (22.12.2026), our own, taken with the Livadix core (100 s per disc, a few clicks); the CHD list's entries have copies under their short names. None for: Gundam 0079 and L-Zone (stop at the flash storage prompt), Internet Kit Ver. 2.0 (out of memory), TV Works Ver. 2.1 / WebViewer / Atmark Town 1.0 (blank screen), Key Assign Software (a floppy), Racing Days (no such disc in the Redump lists).
 
+## Apple Macintosh CDs - `macintosh`, list Redump CD
+
+- Source: `REDUMP_Apple_-_Macintosh` (1236 discs, zstd zips with cue/bin). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Livadix (Power Macintosh) could take those later.
+- `mame_libretro macqd605 -ramsize 32M -hard mac755 -cdrm`: a Quadra 605 with the MAME list's ready System 7.5.5 disk (fetched into `~/share/bios/mac_hdd`). It starts in 256 colours, the CD is on the desktop and usually opens its window; the user double-clicks the game. All CDs share one hard disk (MAME's `diff/mac755.dif`), so an installed game stays.
+- Not the Quadra 700: MAME 0.289 masks its RAM by size - 1, so 20M/36M stay black, with 8M System 7.5.5 did not find the CD, and it starts in black and white.
+- Tested 22.12.2026: the desktop with the CD in RetroArch on the Chromebook through the bash launcher (about 70 % speed); on the VCS in MAME 0.264 (Quadra 700) SimCity 2000, the Rebel Assault demo and Putt-Putt start from the CD, Marathon 2 asks for a serial number. The row in `mame_deps.tsv` was added by hand. PowerShell untested.
+
 ## Nokia N-Gage - `ngage`
 
 - Core `eka2l1_libretro` (WizzardSK/eka2l1-libretro), not on the buildbot:
