@@ -208,8 +208,9 @@
 
 ## Apple Macintosh CDs - `macintosh`, list Redump CD
 
-- Source: `REDUMP_Apple_-_Macintosh` (1236 discs, zstd zips with cue/bin). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Those go through the two Livadix lists below.
-- `mame_libretro macqd605 -ramsize 32M -hard mac755 -cdrm`: a Quadra 605 with the MAME list's ready System 7.5.5 disk (fetched into `~/share/bios/mac_hdd`). It starts in 256 colours, the CD is on the desktop and usually opens its window; the user double-clicks the game. All CDs share one hard disk (MAME's `diff/mac755.dif`), so an installed game stays.
+- Source: `REDUMP_Apple_-_Macintosh` (1236 discs, zstd zips with cue/bin). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Those go through the two PowerPC lists below.
+- Since 22.12.2026 `livadix_libretro macintosh_quadra`: Livadix's Quadra 605 (full speed on the Chromebook, MAME about 70 %), ROM `ff7439ee.bin` from the MAME set `macqd605` as `system/livadix/ff7439ee.rom`, the System 7.5.5 disk shared with the 6100 below.
+- Before that `mame_libretro macqd605 -ramsize 32M -hard mac755 -cdrm`: a Quadra 605 with the MAME list's ready System 7.5.5 disk (fetched into `~/share/bios/mac_hdd`). It starts in 256 colours, the CD is on the desktop and usually opens its window; the user double-clicks the game. All CDs share one hard disk (MAME's `diff/mac755.dif`), so an installed game stays.
 - Not the Quadra 700: MAME 0.289 masks its RAM by size - 1, so 20M/36M stay black, with 8M System 7.5.5 did not find the CD, and it starts in black and white.
 - Tested 22.12.2026: the desktop with the CD in RetroArch on the Chromebook through the bash launcher (about 70 % speed); on the VCS in MAME 0.264 (Quadra 700) SimCity 2000, the Rebel Assault demo and Putt-Putt start from the CD, Marathon 2 asks for a serial number. The row in `mame_deps.tsv` was added by hand. PowerShell untested.
 

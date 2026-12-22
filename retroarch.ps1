@@ -956,7 +956,7 @@ function Install-PippinRom {
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
-# Macintosh CDs (livadix_libretro macintosh | macintosh_g3), as
+# Macintosh CDs (livadix_libretro macintosh_quadra | macintosh | macintosh_g3), as
 # gameflix_livadix_mac in retroarch.end. $false when something is missing.
 function Set-LivadixMac([string]$machine, [string]$rom) {
   $sys = Get-RetroArchSystemDir
@@ -979,15 +979,17 @@ function Set-LivadixMac([string]$machine, [string]$rom) {
         $ok = $false
       }
     } else {
-      $r61 = Join-Path $dir '9feb69b3.rom'
+      $quadra = $machine -eq 'macintosh_quadra'
+      $romName = if ($quadra) { 'ff7439ee.rom' } else { '9feb69b3.rom' }
+      $r61 = Join-Path $dir $romName
       if (-not (Test-Path -LiteralPath $r61)) {
-        Write-Host "Fetching the Power Macintosh 6100 ROM ..."
+        Write-Host "Fetching the Macintosh's ROM ..."
         $zip = Join-Path $tmp 'r.zip'
         try {
-          Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl 'pmac6100') -OutFile $zip -TimeoutSec 300
+          Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl $(if ($quadra) { 'macqd605' } else { 'pmac6100' })) -OutFile $zip -TimeoutSec 300
           Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
-          Copy-Item -Force (Get-ChildItem -LiteralPath $tmp -Recurse -Filter '9feb69b3.rom' | Select-Object -First 1).FullName $r61
-        } catch { Write-Host "Could not fetch the ROM - put 9feb69b3.rom in $dir yourself"; $ok = $false }
+          Copy-Item -Force (Get-ChildItem -LiteralPath $tmp -Recurse -Filter $(if ($quadra) { 'ff7439ee.bin' } else { '9feb69b3.rom' }) | Select-Object -First 1).FullName $r61
+        } catch { Write-Host "Could not fetch the ROM - put $romName in $dir yourself"; $ok = $false }
       }
       $chd = Join-Path $dir 'macintosh.chd'
       if (-not (Test-Path -LiteralPath (Join-Path $dir 'macintosh.img')) -and -not (Test-Path -LiteralPath $chd)) {

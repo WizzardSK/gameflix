@@ -245,7 +245,7 @@ gameflix_pippin_rom() {
   return 1
 }
 
-# Macintosh CDs (livadix_libretro macintosh | macintosh_g3): the Mac's ROM and
+# Macintosh CDs (livadix_libretro macintosh_quadra | macintosh | macintosh_g3): the Mac's ROM and
 # start-up disk in system/livadix, and the machine in the disc's own options.
 # The 6100's disk is MAME's System 7.5.5 (a .chd the core unpacks once); there
 # is no ready Mac OS 9 disk to fetch for the G3, so that one is the user's.
@@ -268,7 +268,17 @@ gameflix_livadix_mac() {
       rc=1
     fi
   else
-    if [[ ! -s "$dir/9feb69b3.rom" ]]; then
+    if [[ "$machine" == macintosh_quadra ]]; then
+      if [[ ! -s "$dir/ff7439ee.rom" ]]; then
+        echo "Fetching the Quadra 605 ROM ..." >&2
+        if curl -sfL --retry 3 --max-time 300 -o "$tmp/r.zip" "$(gameflix_mame_sys_url macqd605)" &&
+           unzip -p "$tmp/r.zip" '*ff7439ee.bin' > "$tmp/rom" && [[ -s "$tmp/rom" ]]; then
+          mv "$tmp/rom" "$dir/ff7439ee.rom"
+        else
+          echo "Could not fetch the ROM - put ff7439ee.rom in $dir yourself" >&2; rc=1
+        fi
+      fi
+    elif [[ ! -s "$dir/9feb69b3.rom" ]]; then
       echo "Fetching the Power Macintosh 6100 ROM ..." >&2
       if curl -sfL --retry 3 --max-time 300 -o "$tmp/r.zip" "$(gameflix_mame_sys_url pmac6100)" &&
          unzip -p "$tmp/r.zip" '*9feb69b3.rom' > "$tmp/rom" && [[ -s "$tmp/rom" ]]; then
