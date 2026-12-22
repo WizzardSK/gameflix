@@ -204,7 +204,7 @@
 - MAME 0.289, the core's version, starts no game: its driver (MACHINE_NOT_WORKING) has a CD drive that is on no SCSI bus, and no controller. MAME master after 0.289 has the drive on the MESH SCSI bus and the AppleJack pad, and no longer marks the machine as not working; the lists should start once libretro/mame is synced to it (22.12.2026, read from the sources, not run).
 - Sets: `pippin`, `cuda` (in `mame_deps.tsv`, added by hand; the next regeneration writes the row itself). The default BIOS is the retail Kinka 1.3, which starts Apple-signed discs only; `-bios vgm` is the development ROM.
 - Art: Commons "Pippin-Atmark-Console-Set.png" (Evan-Amos, public domain), the background on a dark red gradient. Logo: Commons "PIPPIN.svg" (public domain).
-- No snap repo yet (systems.csv names `Bandai - Pippin`).
+- Snaps: WizzardSK/Bandai_-_Pippin (22.12.2026), our own, taken with the Livadix core (100 s per disc, a few clicks); the CHD list's entries have copies under their short names. None for: Gundam 0079 and L-Zone (stop at the flash storage prompt), Internet Kit Ver. 2.0 (out of memory), TV Works Ver. 2.1 / WebViewer / Atmark Town 1.0 (blank screen), Key Assign Software (a floppy), Racing Days (no such disc in the Redump lists).
 
 ## Nokia N-Gage - `ngage`
 

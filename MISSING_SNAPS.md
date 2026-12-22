@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-20. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-22. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,271** of **330,453** games have no snap (93.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,288** of **330,640** games have no snap (93.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -116,6 +116,7 @@ Games on the site without a snap, per platform page, as of 2026-12-20. Regenerat
 | Magnavox Odyssey³ | videopacplus | 19 | 83 | 77 % | Philips_-_Videopac |
 | Nintendo Family Computer | famicom | 17 | 27 | 37 % | Nintendo_-_Nintendo_Entertainment_System |
 | Memotech MTX | mtx | 17 | 61 | 72 % | Memotech_-_MTX512 |
+| Bandai Pippin | pippin | 17 | 187 | 91 % | Bandai_-_Pippin |
 | Sony PlayStation Portable | psp | 17 | 2,833 | 99 % | Sony_-_PlayStation_Portable |
 | Canon X-07 | x07 | 17 | 88 | 81 % | Canon_-_X-07 |
 | Apple I | apple1 | 16 | 80 | 80 % | Apple_-_I |
