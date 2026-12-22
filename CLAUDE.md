@@ -208,10 +208,17 @@
 
 ## Apple Macintosh CDs - `macintosh`, list Redump CD
 
-- Source: `REDUMP_Apple_-_Macintosh` (1236 discs, zstd zips with cue/bin). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Livadix (Power Macintosh) could take those later.
+- Source: `REDUMP_Apple_-_Macintosh` (1236 discs, zstd zips with cue/bin). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Those go through the two Livadix lists below.
 - `mame_libretro macqd605 -ramsize 32M -hard mac755 -cdrm`: a Quadra 605 with the MAME list's ready System 7.5.5 disk (fetched into `~/share/bios/mac_hdd`). It starts in 256 colours, the CD is on the desktop and usually opens its window; the user double-clicks the game. All CDs share one hard disk (MAME's `diff/mac755.dif`), so an installed game stays.
 - Not the Quadra 700: MAME 0.289 masks its RAM by size - 1, so 20M/36M stay black, with 8M System 7.5.5 did not find the CD, and it starts in black and white.
 - Tested 22.12.2026: the desktop with the CD in RetroArch on the Chromebook through the bash launcher (about 70 % speed); on the VCS in MAME 0.264 (Quadra 700) SimCity 2000, the Rebel Assault demo and Putt-Putt start from the CD, Marathon 2 asks for a serial number. The row in `mame_deps.tsv` was added by hand. PowerShell untested.
+
+### Redump CD (PowerPC), Redump CD (G3)
+
+- The same 1236 discs in `livadix_libretro macintosh` (Power Macintosh 6100) and `livadix_libretro macintosh_g3` (Power Macintosh G3). The launchers (gameflix_livadix_mac / Set-LivadixMac) put the ROM and the disk into `system/livadix` and write `livadix_machine` into the disc's own options (`config/Livadix/<disc>.opt`, seeded from `Livadix.opt`; its other lines stay).
+- 6100: `9feb69b3.rom` from the MAME set `pmac6100`, System 7.5.5 = MAME's `mac755.chd` as `macintosh.chd`, which the core unpacks into `macintosh.img` once (needs the core from 7354ece on).
+- G3: ROM `78f57389.rom` from archive.org `macroms`. No ready Mac OS 9 disk exists to fetch: without `macintosh-g3.img` (or `.chd`) in `system/livadix` the launcher says so and stops. No 3D card, no Mac OS X.
+- Tested 22.12.2026 on the Chromebook through the bash launcher in RetroArch: Ultimate Doom's CD on the desktop of both machines (the game itself not started). PowerShell untested.
 
 ## Nokia N-Gage - `ngage`
 

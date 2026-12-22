@@ -956,6 +956,57 @@ function Install-PippinRom {
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
+# Macintosh CDs (livadix_libretro macintosh | macintosh_g3), as
+# gameflix_livadix_mac in retroarch.end. $false when something is missing.
+function Set-LivadixMac([string]$machine, [string]$rom) {
+  $sys = Get-RetroArchSystemDir
+  $dir = Join-Path $sys 'livadix'
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  $ok = $true
+  $tmp = Join-Path $env:TEMP ('gameflix-mac-' + [guid]::NewGuid())
+  New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+  try {
+    if ($machine -eq 'macintosh_g3') {
+      $g3 = Join-Path $dir '78f57389.rom'
+      if (-not (Test-Path -LiteralPath $g3)) {
+        Write-Host "Fetching the Power Macintosh G3 ROM ..."
+        $f = Join-Path $tmp 'g3.rom'
+        if ((Get-IaFile 'https://archive.org/download/macroms/Mac_ROMs.zip/Mac_ROMs%2FPowerPC%2FOld%20World%2FPower%20Macintosh%20G3%2F1997-11%20-%2078F57389%20-%20Power%20Mac%20G3%20%28v3%29.ROM' $f) -and (Get-Item -LiteralPath $f).Length -eq 4194304) { Move-Item -Force -LiteralPath $f $g3 }
+        else { Write-Host "Could not fetch the ROM - put 78f57389.rom in $dir yourself"; $ok = $false }
+      }
+      if (-not (Test-Path -LiteralPath (Join-Path $dir 'macintosh-g3.img')) -and -not (Test-Path -LiteralPath (Join-Path $dir 'macintosh-g3.chd'))) {
+        Write-Host "The Power Macintosh G3 needs a hard disk with Mac OS 8 to 9.2: put a raw image as macintosh-g3.img in $dir"
+        $ok = $false
+      }
+    } else {
+      $r61 = Join-Path $dir '9feb69b3.rom'
+      if (-not (Test-Path -LiteralPath $r61)) {
+        Write-Host "Fetching the Power Macintosh 6100 ROM ..."
+        $zip = Join-Path $tmp 'r.zip'
+        try {
+          Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl 'pmac6100') -OutFile $zip -TimeoutSec 300
+          Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+          Copy-Item -Force (Get-ChildItem -LiteralPath $tmp -Recurse -Filter '9feb69b3.rom' | Select-Object -First 1).FullName $r61
+        } catch { Write-Host "Could not fetch the ROM - put 9feb69b3.rom in $dir yourself"; $ok = $false }
+      }
+      $chd = Join-Path $dir 'macintosh.chd'
+      if (-not (Test-Path -LiteralPath (Join-Path $dir 'macintosh.img')) -and -not (Test-Path -LiteralPath $chd)) {
+        Write-Host "Fetching the System 7.5.5 hard disk ..."
+        if (Get-IaFile 'https://archive.org/download/mame-software-list-chds-2/mac_hdd/mac755/mac755.chd' "$chd.part") { Move-Item -Force -LiteralPath "$chd.part" $chd }
+        else { Write-Host "Could not fetch the hard disk - put a raw image with a System as macintosh.img in $dir yourself"; $ok = $false }
+      }
+    }
+  } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+  # the disc's own options: those it has, else the core's, with this machine
+  $optDir = Join-Path (Split-Path -Parent $sys) 'config\Livadix'
+  New-Item -ItemType Directory -Force -Path $optDir | Out-Null
+  $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
+  $from = if (Test-Path -LiteralPath $opt) { $opt } else { Join-Path $optDir 'Livadix.opt' }
+  $lines = @(if (Test-Path -LiteralPath $from) { Get-Content -LiteralPath $from | Where-Object { $_ -notmatch '^livadix_machine\s*=' } })
+  Set-Content -LiteralPath $opt -Encoding ASCII -Value ($lines + "livadix_machine = `"$machine`"")
+  return $ok
+}
+
 function Install-VFlashBios {
   $dir = Join-Path (Get-RetroArchSystemDir) 'flashem'
   if ((Test-Path (Join-Path $dir '70004.bin')) -or (Test-Path (Join-Path $dir 'vflash_us.bin'))) { return }
@@ -1541,7 +1592,10 @@ try {
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
     if ($coreName -eq 'eka2l1_libretro') { Install-NGageFirmware }
-    if ($coreName -eq 'livadix_libretro') {
+    if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {
+      if (-not (Set-LivadixMac $coreTokens[1] $rom)) { throw 'The Macintosh is missing a file, see above.' }
+    }
+    elseif ($coreName -eq 'livadix_libretro') {
       Install-PippinRom
       # The CHD list's entry is a folder (MAME's software list): the disc in it
       if (Test-Path -LiteralPath $rom -PathType Container) {
