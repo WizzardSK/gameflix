@@ -1,6 +1,6 @@
 # My libretro cores
 
-Libretro cores I made where none existed before, from scratch or from a standalone emulator. "libretro GitLab" says whether the core is mirrored on [git.libretro.com](https://git.libretro.com/libretro), which is what the buildbot builds for RetroArch's Online Updater (as of 2026-12-14).
+Libretro cores I made where none existed before, from scratch or from a standalone emulator. "libretro GitLab" says whether the core is mirrored on [git.libretro.com](https://git.libretro.com/libretro), which is what the buildbot builds for RetroArch's Online Updater (as of 2026-12-22).
 
 | Core | System | Source | libretro GitLab |
 |---|---|---|---|
