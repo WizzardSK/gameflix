@@ -197,6 +197,14 @@
 - Entry names have no extension and use `_ ` for a colon. `generate.sh` writes
   them out with an explicit display name.
 
+## Bandai Pippin - `pippin`
+
+- `mame_libretro pippin -cdrm`. Lists: MAME's CHD list, Redump and NonRedump (zips with cue/bin).
+- MAME 0.289, the core's version, starts no game: its driver (MACHINE_NOT_WORKING) has a CD drive that is on no SCSI bus, and no controller. MAME master after 0.289 has the drive on the MESH SCSI bus and the AppleJack pad, and no longer marks the machine as not working; the lists should start once libretro/mame is synced to it (22.12.2026, read from the sources, not run).
+- Sets: `pippin`, `cuda` (in `mame_deps.tsv`, added by hand; the next regeneration writes the row itself). The default BIOS is the retail Kinka 1.3, which starts Apple-signed discs only; `-bios vgm` is the development ROM.
+- Art: Commons "Pippin-Atmark-Console-Set.png" (Evan-Amos, public domain), the background on a dark red gradient. Logo: Commons "PIPPIN.svg" (public domain).
+- No snap repo yet (systems.csv names `Bandai - Pippin`).
+
 ## Nokia N-Gage - `ngage`
 
 - Core `eka2l1_libretro` (WizzardSK/eka2l1-libretro), not on the buildbot:
