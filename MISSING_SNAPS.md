@@ -2,13 +2,14 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-22. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,288** of **330,640** games have no snap (93.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,885** of **331,580** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
 | Commodore Amiga | amiga500 | 1,619 | 29,213 | 94 % | Commodore_-_Amiga |
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
+| Apple Macintosh | macintosh | 781 | 1,265 | 38 % | Apple_-_Macintosh |
 | Commodore 64 | c64 | 736 | 63,862 | 99 % | Commodore_-_64 |
 | Fujitsu FM Towns | fmtowns | 634 | 1,789 | 65 % | Fujitsu_-_FM_Towns |
 | Atari 800 | atari800 | 617 | 6,419 | 90 % | Atari_-_8-bit |
@@ -37,7 +38,6 @@ Games on the site without a snap, per platform page, as of 2026-12-22. Regenerat
 | Acorn Electron | electron | 223 | 865 | 74 % | Acorn_-_Electron |
 | Sony PlayStation 3 | ps3 | 194 | 4,093 | 95 % | Sony_-_PlayStation_3 |
 | Nintendo Game Boy Color | gbc | 185 | 4,961 | 96 % | Nintendo_-_Game_Boy_Color |
-| Apple Macintosh | macintosh | 184 | 325 | 43 % | Apple_-_Macintosh |
 | Nintendo Super NES | snes | 181 | 5,898 | 97 % | Nintendo_-_Super_Nintendo_Entertainment_System |
 | Videoton TV Computer | tvc | 174 | 952 | 82 % | Enterprise_-_Enterprise |
 | Jupiter Ace | jupace | 161 | 266 | 39 % | Jupiter_Cantab_-_Jupiter_Ace |
