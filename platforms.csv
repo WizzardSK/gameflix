@@ -430,7 +430,7 @@ vis,archive:tosec-iso-memorex/Video Information System/Educational,Edu,mame_libr
 vis,archive:tosec-iso-memorex/Video Information System/Games,Games,mame_libretro vis -cdrm,cue
 vis,archive:tosec-iso-memorex/Video Information System/Multimedia,Multimedia,mame_libretro vis -cdrm,cue
 playdia,archive:bandai_playdia_quick_interactive_system,Redump,playdiaemu_libretro,
-pippin,archive:mame-software-list-chds-2/pippin,CHD,mame_libretro pippin -cdrm,
+pippin,archive:mame-software-list-chds-2/pippin,CHD,livadix_libretro,
 pippin,archive:REDUMP_Apple_-_Pippin,Redump,livadix_libretro,cue
 pippin,archive:non-redump_apple-bandai_pippin,NonRedump,livadix_libretro,cue
 atom,archive:tosec-main/Acorn/Atom/Compilations/Games/Acorn Atom - Compilations - Games (TOSEC-v2018-03-08).zip,TOSEC,mame_libretro atom -cass,

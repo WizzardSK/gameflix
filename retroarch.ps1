@@ -1541,7 +1541,14 @@ try {
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
     if ($coreName -eq 'eka2l1_libretro') { Install-NGageFirmware }
-    if ($coreName -eq 'livadix_libretro') { Install-PippinRom }
+    if ($coreName -eq 'livadix_libretro') {
+      Install-PippinRom
+      # The CHD list's entry is a folder (MAME's software list): the disc in it
+      if (Test-Path -LiteralPath $rom -PathType Container) {
+        $chd = Get-ChildItem -LiteralPath $rom -Filter *.chd -File | Sort-Object Name | Select-Object -First 1
+        if ($chd) { $rom = $chd.FullName }
+      }
+    }
     if ($coreName -eq 'csp_libretro' -and $coreTokens.Count -gt 1) {
       Install-CspRoms $coreTokens[1]
       $rom = Set-CspGame $coreTokens[1] $rom

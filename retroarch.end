@@ -1946,6 +1946,13 @@ if [[ "$core" == melondsds_libretro && "$adresar/" == *"/dsi/"* ]]; then
   printf 'melonds_console_mode = "dsi"\n' > "$radir/config/melonDS DS/$dsi_name.opt"
 fi
 
+# Bandai Pippin's CHD list: the entry is a folder (MAME's software list), and
+# the core takes the disc in it.
+if [[ "$core" == livadix_libretro && -d "$rom" ]]; then
+  pippin_chd=$(find "$rom" -maxdepth 1 -name '*.chd' | sort | head -n 1)
+  [[ -n "$pippin_chd" ]] && rom="$pippin_chd"
+fi
+
 if [[ "$core" == *"libretro"* ]]; then
   "${ra_cmd[@]}" -L "$corepath" "${rom}"
 else
