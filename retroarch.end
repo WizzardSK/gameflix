@@ -222,6 +222,27 @@ gameflix_vflash_bios() {
   return 1
 }
 
+# Bandai Pippin (livadix_libretro): the console's ROM in system/livadix, known
+# to the core by its content. It takes the retail ROM 1.0 as the four chip
+# dumps of MAME's set and the development ROM (1.2 and 1.3 it does not).
+gameflix_pippin_rom() {
+  local dir="$sysdir/livadix" tmp
+  [[ -s "$dir/pippin-dev.rom" && ( -s "$dir/pippin.rom" || -s "$dir/341s0254.u4" ) ]] && return 0
+  mkdir -p "$dir"
+  tmp=$(mktemp -d)
+  echo "Fetching the Pippin ROMs ..." >&2
+  if curl -sfL --retry 3 --max-time 300 -o "$tmp/r.zip" "$(gameflix_mame_sys_url pippin)" &&
+     unzip -ojq "$tmp/r.zip" '341s025[1-4].u?' -d "$dir" &&
+     unzip -p "$tmp/r.zip" '*gm flash*.rom' > "$tmp/dev.rom" && [[ -s "$tmp/dev.rom" ]]; then
+    mv "$tmp/dev.rom" "$dir/pippin-dev.rom"
+    rm -rf "$tmp"
+    return 0
+  fi
+  rm -rf "$tmp"
+  echo "Could not fetch the Pippin ROMs - put pippin.rom (Kinka 1.0) or pippin-dev.rom in $dir yourself" >&2
+  return 1
+}
+
 # Nokia N-Gage (eka2l1_libretro): the core runs on a device installed under
 # system/eka2l1 (devices.yml, drives/z, roms). The N-Gage QD firmware on
 # archive.org is laid out as exactly that ("N-GageROM/Data", with its
@@ -1597,6 +1618,7 @@ if [[ "$core" == *libretro* ]]; then
     csp_libretro) corerel="https://github.com/WizzardSK/csp-libretro/releases/latest/download" ;;
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
+    livadix_libretro) corerel="https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the
     # fork's release only where the buildbot has no build of it (armhf)
     dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
@@ -1678,7 +1700,7 @@ if [[ "$core" == *libretro* ]]; then
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the
   # near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */eka2l1_libretro.so) gameflix_ngage_firmware ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */eka2l1_libretro.so) gameflix_ngage_firmware ;; */livadix_libretro.so) gameflix_pippin_rom ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi

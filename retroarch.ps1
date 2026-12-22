@@ -713,7 +713,7 @@ function Resolve-LibretroCore([string]$name) {
   $onBuildbot = {
     try { Invoke-WebRequest -UseBasicParsing -Method Head -Uri $bbzip -TimeoutSec 30 | Out-Null; $true } catch { $false }
   }
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers
@@ -934,6 +934,26 @@ function Set-CspGame([string]$machine, [string]$rom) {
   Remove-Item -LiteralPath "$rom.autotype" -Force -ErrorAction SilentlyContinue
   if ($type.Count) { Set-Content -LiteralPath "$rom.autotype" -Encoding ASCII -Value $type }
   return $rom
+}
+
+# Bandai Pippin (livadix_libretro): the console's ROMs in system\livadix, as
+# gameflix_pippin_rom in retroarch.end: the retail 1.0 as MAME's four chip
+# dumps (the core joins them) and the development ROM.
+function Install-PippinRom {
+  $dir = Join-Path (Get-RetroArchSystemDir) 'livadix'
+  if ((Test-Path (Join-Path $dir 'pippin-dev.rom')) -and ((Test-Path (Join-Path $dir 'pippin.rom')) -or (Test-Path (Join-Path $dir '341s0254.u4')))) { return }
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  Write-Host "Fetching the Pippin ROMs ..."
+  $tmp = Join-Path $env:TEMP ('gameflix-pippin-' + [guid]::NewGuid())
+  try {
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    $zip = Join-Path $tmp 'r.zip'
+    Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl 'pippin') -OutFile $zip -TimeoutSec 300
+    Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+    Copy-Item -Force (Join-Path $tmp '341s025?.u?') $dir
+    Copy-Item -Force (Get-ChildItem -LiteralPath $tmp -Filter '*gm flash*.rom' | Select-Object -First 1).FullName (Join-Path $dir 'pippin-dev.rom')
+  } catch { Write-Host "Could not fetch the Pippin ROMs - put pippin.rom (Kinka 1.0) or pippin-dev.rom in $dir yourself" }
+  finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
 function Install-VFlashBios {
@@ -1521,6 +1541,7 @@ try {
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
     if ($coreName -eq 'eka2l1_libretro') { Install-NGageFirmware }
+    if ($coreName -eq 'livadix_libretro') { Install-PippinRom }
     if ($coreName -eq 'csp_libretro' -and $coreTokens.Count -gt 1) {
       Install-CspRoms $coreTokens[1]
       $rom = Set-CspGame $coreTokens[1] $rom

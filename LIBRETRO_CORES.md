@@ -14,6 +14,7 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | GSplus | Apple IIgs | [WizzardSK/gsplus-libretro](https://github.com/WizzardSK/gsplus-libretro) | no |
 | LinuxLoader | Sega Lindbergh | [WizzardSK/linuxloader-libretro](https://github.com/WizzardSK/linuxloader-libretro) | [yes](https://git.libretro.com/libretro/linuxloader-libretro) |
 | LisaEm | Apple Lisa | [WizzardSK/lisaem-libretro](https://github.com/WizzardSK/lisaem-libretro) | no |
+| Livadix | Bandai Pippin | [WizzardSK/livadix-libretro](https://github.com/WizzardSK/livadix-libretro) | no |
 | Odin | Sega Hikaru | [WizzardSK/odin-libretro](https://github.com/WizzardSK/odin-libretro) | [yes](https://git.libretro.com/libretro/odin-libretro) |
 | openMSX | MSX | [WizzardSK/openmsx-libretro](https://github.com/WizzardSK/openmsx-libretro) | [yes](https://git.libretro.com/libretro/openmsx-libretro) |
 | Oricutron | Oric-1, Atmos, Telestrat | [WizzardSK/oricutron-libretro](https://github.com/WizzardSK/oricutron-libretro) | no |
@@ -25,4 +26,4 @@ Libretro cores I made where none existed before, from scratch or from a standalo
 | xemu | Microsoft Xbox | [WizzardSK/xemu-libretro](https://github.com/WizzardSK/xemu-libretro) | [yes](https://git.libretro.com/libretro/xemu-libretro) |
 | Xenia | Microsoft Xbox 360 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro) | [yes](https://git.libretro.com/libretro/xenia-edge-libretro) |
 
-On GitLab: 13 of 20. Not there: 86Box, Atari VCS, CSP, DOSBox Staging, GSplus, LisaEm, Oricutron.
+On GitLab: 13 of 21. Not there: 86Box, Atari VCS, CSP, DOSBox Staging, GSplus, LisaEm, Livadix, Oricutron.

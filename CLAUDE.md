@@ -199,7 +199,8 @@
 
 ## Bandai Pippin - `pippin`
 
-- `mame_libretro pippin -cdrm`. Lists: MAME's CHD list, Redump and NonRedump (zips with cue/bin).
+- Redump and NonRedump (zips with cue/bin): `livadix_libretro` (WizzardSK/livadix-libretro, release `libretro-latest`, Linux x86_64/aarch64 + Windows), fetched like GSplus. The launchers (gameflix_pippin_rom / Install-PippinRom) put MAME's four Kinka 1.0 chip dumps and the development ROM into `system/livadix`; the core takes no other ROM version. The bash ROM fetch is tested, PowerShell is not (no pwsh here).
+- MAME's CHD list stays on `mame_libretro pippin -cdrm`: the core reads no CHD yet.
 - MAME 0.289, the core's version, starts no game: its driver (MACHINE_NOT_WORKING) has a CD drive that is on no SCSI bus, and no controller. MAME master after 0.289 has the drive on the MESH SCSI bus and the AppleJack pad, and no longer marks the machine as not working; the lists should start once libretro/mame is synced to it (22.12.2026, read from the sources, not run).
 - Sets: `pippin`, `cuda` (in `mame_deps.tsv`, added by hand; the next regeneration writes the row itself). The default BIOS is the retail Kinka 1.3, which starts Apple-signed discs only; `-bios vgm` is the development ROM.
 - Art: Commons "Pippin-Atmark-Console-Set.png" (Evan-Amos, public domain), the background on a dark red gradient. Logo: Commons "PIPPIN.svg" (public domain).
