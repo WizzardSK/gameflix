@@ -208,7 +208,7 @@
 
 ## Apple Macintosh CDs - `macintosh`, list Redump CD
 
-- Source: `REDUMP_Apple_-_Macintosh` (1236 discs, zstd zips with cue/bin). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Those go through the two PowerPC lists below.
+- Source: `apple-macintosh-redump-2` (Redump dat of 13.11.2026, 1347 discs, zips with cue/bin), since 23.12.2026; before it `REDUMP_Apple_-_Macintosh` (1236 discs): 1230 of them are in the new item under the same names with the same images (only the zips differ), 6 were renamed by Redump (Batman - Arkham Asylum (France) is now the Europe release, MDK (Europe) -> MDK (USA, Europe), Sam & Max Hit the Road (USA) (Alt) -> (USA, Japan), and two spelling fixes). Many are for PowerPC or Mac OS X and do not run on a 68k Mac; the Redump set does not tell them apart. Those go through the two PowerPC lists below.
 - Since 22.12.2026 `livadix_libretro macintosh_quadra`: Livadix's Quadra 605 (full speed on the Chromebook, MAME about 70 %), ROM `ff7439ee.bin` from the MAME set `macqd605` as `system/livadix/ff7439ee.rom`, the System 7.5.5 disk shared with the 6100 below.
 - Before that `mame_libretro macqd605 -ramsize 32M -hard mac755 -cdrm`: a Quadra 605 with the MAME list's ready System 7.5.5 disk (fetched into `~/share/bios/mac_hdd`). It starts in 256 colours, the CD is on the desktop and usually opens its window; the user double-clicks the game. All CDs share one hard disk (MAME's `diff/mac755.dif`), so an installed game stays.
 - Not the Quadra 700: MAME 0.289 masks its RAM by size - 1, so 20M/36M stay black, with 8M System 7.5.5 did not find the CD, and it starts in black and white.
@@ -216,7 +216,7 @@
 
 ### Redump CD (PowerPC), Redump CD (G3)
 
-- The same 1236 discs in `livadix_libretro macintosh` (Power Macintosh 6100) and `livadix_libretro macintosh_g3` (Power Macintosh G3). The launchers (gameflix_livadix_mac / Set-LivadixMac) put the ROM and the disk into `system/livadix` and write `livadix_machine` into the disc's own options (`config/Livadix/<disc>.opt`, seeded from `Livadix.opt`; its other lines stay).
+- The same 1347 discs in `livadix_libretro macintosh` (Power Macintosh 6100) and `livadix_libretro macintosh_g3` (Power Macintosh G3). The launchers (gameflix_livadix_mac / Set-LivadixMac) put the ROM and the disk into `system/livadix` and write `livadix_machine` into the disc's own options (`config/Livadix/<disc>.opt`, seeded from `Livadix.opt`; its other lines stay).
 - 6100: `9feb69b3.rom` from the MAME set `pmac6100`, System 7.5.5 = MAME's `mac755.chd` as `macintosh.chd`, which the core unpacks into `macintosh.img` once (needs the core from 7354ece on).
 - G3: ROM `78f57389.rom` from archive.org `macroms`. No ready Mac OS 9 disk exists to fetch: without `macintosh-g3.img` (or `.chd`) in `system/livadix` the launcher says so and stops. No 3D card, no Mac OS X.
 - Tested 22.12.2026 on the Chromebook through the bash launcher in RetroArch: Ultimate Doom's CD on the desktop of both machines (the game itself not started). PowerShell untested.
