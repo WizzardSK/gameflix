@@ -19,7 +19,7 @@ if [[ -n "$CI" ]]; then
     mkdir -p ~/mount/"$item"
     rclone mount "archive:$item/" ~/mount/"$item" --daemon --no-checksum --no-modtime --attr-timeout 1000h --dir-cache-time 1000h --poll-interval 1000h --vfs-cache-mode minimal --allow-non-empty 2>/dev/null &
     sleep 2
-  done < <(cut -d',' -f2 platforms.csv | sort -u | grep '^archive:' | cut -d':' -f2 | cut -d'/' -f1 | sort -u)
+  done < <(awk -F',' -v k="$ONLY" 'k == "" || $1 == k' platforms.csv | cut -d',' -f2 | sort -u | grep '^archive:' | cut -d':' -f2 | cut -d'/' -f1 | sort -u)
   sleep 10
 else
   bash ./webflix.sh
@@ -28,7 +28,8 @@ fi
 # Fantasy console lists (fantasy/*.txt, read by generate.sh). The carts of
 # WASM-4 and LowresNX are kept in the site's wasm4.zip and lowresnx.zip, so
 # only new ones are downloaded; the scrapers write the zips anew.
-for z in wasm4 lowresnx; do curl -sfL -o fantasy/$z.zip https://wizzardsk.github.io/$z.zip; done
-for s in wasm4 voxatron pico8 lowresnx; do GITHUB_WORKSPACE="$PWD" bash ./fantasy/$s.sh; done
+# (not in the single-platform mode, ONLY=<platform>: update.sh deploys no fantasy page then)
+[[ -z "$ONLY" ]] && for z in wasm4 lowresnx; do curl -sfL -o fantasy/$z.zip https://wizzardsk.github.io/$z.zip; done
+[[ -z "$ONLY" ]] && for s in wasm4 voxatron pico8 lowresnx; do GITHUB_WORKSPACE="$PWD" bash ./fantasy/$s.sh; done
 
 bash ./generate.sh || exit 1

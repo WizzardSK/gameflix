@@ -4,10 +4,18 @@ shopt -s nocasematch;
 # pattern is kept in a variable: written out in [[ =~ ]], bash broke the
 # bracket expression [^]] and every test failed (invalid regex), hiding all.
 hidden_re='\[(bios|a[0-9]{0,2}|b[0-9]{0,2}|c|f|h [^]]*|o ?.*|p ?.*|t ?.*|cr ?.*)\]|\((demo( [0-9]+)?|beta( [0-9]+)?|alpha( [0-9]+)?|(disk|side)( [2-9B-Z]).*|pre-release|aftermarket|alt|alternate|unl|channel|system|dlc)\)'
+# ONLY=<platform> (update.sh's single-platform mode): only that platform's
+# sources are mounted and listed. The other pages, the menu and the launcher
+# lines of the other platforms come out empty or wrong here; update.sh
+# deploys only the platform's own page, gamelist and launcher lines.
+platform_rows() { if [[ -n "$ONLY" ]]; then awk -F',' -v k="$ONLY" 'NR > 1 && $1 == k' platforms.csv; else tail -n +2 platforms.csv; fi; }
+if [[ -n "$ONLY" ]] && ! awk -F',' -v k="$ONLY" 'NR > 1 && $1 == k {f=1} END {exit !f}' platforms.csv; then
+  echo "generate.sh: no platform '$ONLY' in platforms.csv" >&2; exit 1
+fi
 urlenc() { local s="$1" out="" i c; for ((i=0;i<${#s};i++)); do c="${s:i:1}"; case "$c" in [a-zA-Z0-9._~/-]) out+="$c";; *) printf -v c '%%%02X' "'$c"; out+="$c";; esac; done; printf '%s' "$out"; }
 declare -A sys thumb separator; sysorder=(); needsep=0; while IFS=',' read -r k v t; do if [[ -z "$k" ]]; then needsep=1; sepname="$v"; continue; fi; sys[$k]="$v"; thumb[$k]="$t"; sysorder+=("$k"); if [[ $needsep -eq 1 ]]; then separator[$k]="$sepname"; needsep=0; fi; done < <(tail -n +2 systems.csv)
 declare -A sysroms; while IFS=';' read -r k rest; do [[ -z "$k" ]] && continue; sysroms[$k]+="$k;$rest;${thumb[$k]};${sys[$k]}"$'\n'; done < <(awk '{o="";i=1;n=length($0);while(i<=n){c=substr($0,i,1);if(c==","){o=o";";i++}else if(c=="\""){i++;while(i<=n){c=substr($0,i,1);if(c=="\""){if(substr($0,i+1,1)=="\""){o=o"\"";i+=2}else{i++;break}}else{o=o c;i++}}}else{o=o c;i++}};print o}' <(tail -n +2 platforms.csv ))
-roms=(); for k in "${sysorder[@]}"; do while IFS= read -r line; do [[ -n "$line" ]] && roms+=("$line"); done <<< "${sysroms[$k]}"; done
+roms=(); for k in "${sysorder[@]}"; do [[ -n "$ONLY" && "$k" != "$ONLY" ]] && continue; while IFS= read -r line; do [[ -n "$line" ]] && roms+=("$line"); done <<< "${sysroms[$k]}"; done
 mkdir -p ~/{gameflix,rom,gamelists,zip,zips,mount} ~/gamelists/{tic80,wasm4,lowresnx,pico8,voxatron,lutro,chailove,vaporspec,switch}
 echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="filterBar"><input type="text" id="filterInput" placeholder="Filter..." style="width:100%;box-sizing:border-box"></div>' > ~/gameflix/systems.html
 echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"><div id="navlinks"></div></div>' > ~/gameflix/main.html
@@ -39,7 +47,7 @@ while IFS= read -r path; do
     echo "$item" >> "$mounted_file"
     if ((item_count % 20 == 0)); then echo "Mounted $item_count items..."; fi
   fi
-done < <(awk '{o="";i=1;n=length($0);while(i<=n){c=substr($0,i,1);if(c==","){o=o";";i++}else if(c=="\""){i++;while(i<=n){c=substr($0,i,1);if(c=="\""){if(substr($0,i+1,1)=="\""){o=o"\"";i+=2}else{i++;break}}else{o=o c;i++}}}else{o=o c;i++}};print o}' <(tail -n +2 platforms.csv) | cut -d';' -f2 | sort -u)
+done < <(awk '{o="";i=1;n=length($0);while(i<=n){c=substr($0,i,1);if(c==","){o=o";";i++}else if(c=="\""){i++;while(i<=n){c=substr($0,i,1);if(c=="\""){if(substr($0,i+1,1)=="\""){o=o"\"";i+=2}else{i++;break}}else{o=o c;i++}}}else{o=o c;i++}};print o}' <(platform_rows) | cut -d';' -f2 | sort -u)
 sleep 10
 mount_end=$(date +%s)
 echo "=== MOUNTING DONE: $item_count items in $((mount_end - mount_start))s ==="
@@ -117,7 +125,7 @@ while IFS= read -r path; do
   ((path_count++))
   if ((path_count % 50 == 0)); then echo "Processing path $path_count..."; fi
   if ((jobs_running >= 20)); then wait -n; ((jobs_running--)); fi
-done < <(awk '{o="";i=1;n=length($0);while(i<=n){c=substr($0,i,1);if(c==","){o=o";";i++}else if(c=="\""){i++;while(i<=n){c=substr($0,i,1);if(c=="\""){if(substr($0,i+1,1)=="\""){o=o"\"";i+=2}else{i++;break}}else{o=o c;i++}}}else{o=o c;i++}};print o}' <(tail -n +2 platforms.csv) | cut -d';' -f2 | sort -u)
+done < <(awk '{o="";i=1;n=length($0);while(i<=n){c=substr($0,i,1);if(c==","){o=o";";i++}else if(c=="\""){i++;while(i<=n){c=substr($0,i,1);if(c=="\""){if(substr($0,i+1,1)=="\""){o=o"\"";i+=2}else{i++;break}}else{o=o c;i++}}}else{o=o c;i++}};print o}' <(platform_rows) | cut -d';' -f2 | sort -u)
 wait
 prefetch_end=$(date +%s)
 echo "=== PRE-FETCH DONE: $path_count paths in $((prefetch_end - prefetch_start))s ==="
@@ -159,7 +167,7 @@ while IFS= read -r softlist; do
   ) &
   ((mame_jobs++))
   if ((mame_jobs >= 20)); then wait -n; ((mame_jobs--)); fi
-done < <(awk -F',' '$2 ~ /^archive:mame-sl\// || $2 ~ /^archive:mame-software-list-chds-2\// { n=$2; sub(/.*\//, "", n); sub(/\.zip$/, "", n); print n }' platforms.csv | sort -u)
+done < <(awk -F',' -v k="$ONLY" '(k == "" || $1 == k) && ($2 ~ /^archive:mame-sl\// || $2 ~ /^archive:mame-software-list-chds-2\//) { n=$2; sub(/.*\//, "", n); sub(/\.zip$/, "", n); print n }' platforms.csv | sort -u)
 
 # Fetch MAME arcade listxml (~19 MB zip → 322 MB XML, 50k <machine> entries)
 arcade_mame_cache="$mame_names_dir/arcade-mame.tsv"
