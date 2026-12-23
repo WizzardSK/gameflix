@@ -13,6 +13,14 @@
   rebuilds only `main.html`, `systems.html` and `index.html` (`menu.sh`, with
   the deployed menu's game counts), in seconds. `menu.sh` copies the markup of
   `generate.sh`: change both together.
+- `gh workflow run update.yml -R WizzardSK/wizzardsk.github.io -f platform=<key>`
+  (23.12.2026) rebuilds one platform of `platforms.csv`: `generate.sh` with
+  `ONLY=<key>` mounts and lists only its sources, `scripts/deploy_platform.py`
+  copies its page and swaps its lines in the deployed `retroarch.sh`,
+  `urls.sh` and `launch.tsv` (fails for a platform not deployed yet: that
+  needs a full run), `menu.sh` rebuilds the front page with its new count, and
+  its folder in `gamelist.zip` is replaced. Changes to `retroarch.end`,
+  `platform.js` and the other shared files still need a full run.
 
 ## How a click on the site starts a game
 
