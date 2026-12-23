@@ -205,6 +205,8 @@ unichamp	unichamp gic	unichamp
 uzebox	uzebox	uzebox
 vboy	vboy	vboy
 vc4000	vc4000	vc4000
+database	database	database
+cx3000tc	cx3000tc vc4000	cx3000tc
 vector06	vector06	vector06_flop vector06_cart
 vectrex	vectrex	vectrex
 vg5k	vg5k	vg5k

@@ -383,6 +383,8 @@ supracan,archive:tosec-main/Funtech/Super A'can/Games/Funtech Super A'can - Game
 supracan,archive:mame-sl/mame-sl/supracan.zip,MAME,mame_libretro supracan -cart,
 vc4000,archive:ni-roms/roms/Interton - VC 4000.zip,NoIntro,mame_libretro vc4000 -cart,
 vc4000,archive:mame-sl/mame-sl/vc4000.zip,MAME,mame_libretro vc4000 -cart,
+database,archive:mame-sl/mame-sl/database.zip,MAME,mame_libretro database -cart,
+cx3000tc,archive:mame-sl/mame-sl/cx3000tc.zip,MAME,mame_libretro cx3000tc -cart,
 multivision,archive:tosec-main/Tsukuda Original/Othello Multivision/Games/Tsukuda Original Othello Multivision - Games (TOSEC-v2021-02-12).zip,Othello Multivision,gearsystem_libretro,
 cgenie,archive:tosec-main/EACA/EG2000 Colour Genie/Compilations/Games/[CGD]/EACA EG2000 Colour Genie - Compilations - Games - [CGD] (TOSEC-v2020-10-26).zip,TOSEC,mame_libretro cgenie -autoboot_command 'CLOAD\nRUN\n' -autoboot_delay 2 -cass,
 cgenie,archive:tosec-main/EACA/EG2000 Colour Genie/Demos/EACA EG2000 Colour Genie - Demos (TOSEC-v2021-02-12).zip,Demo,mame_libretro cgenie -ramsize 32k -gameflix_lua cgrun -gameflix_nomedia,
