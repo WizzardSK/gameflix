@@ -956,8 +956,10 @@ function Install-PippinRom {
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
-# Macintosh CDs (livadix_libretro macintosh_quadra | macintosh | macintosh_g3), as
-# gameflix_livadix_mac in retroarch.end. $false when something is missing.
+# Macintosh CDs (livadix_libretro macintosh_auto), as gameflix_livadix_mac in
+# retroarch.end: the ROMs of the Quadra 605, 6100 and G3 and the System 7.5.5
+# disk; the core picks the machine. $false when the 6100's ROM or the disk
+# is missing.
 function Set-LivadixMac([string]$machine, [string]$rom) {
   $sys = Get-RetroArchSystemDir
   $dir = Join-Path $sys 'livadix'
@@ -966,46 +968,46 @@ function Set-LivadixMac([string]$machine, [string]$rom) {
   $tmp = Join-Path $env:TEMP ('gameflix-mac-' + [guid]::NewGuid())
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
   try {
-    if ($machine -eq 'macintosh_g3') {
-      $g3 = Join-Path $dir '78f57389.rom'
-      if (-not (Test-Path -LiteralPath $g3)) {
-        Write-Host "Fetching the Power Macintosh G3 ROM ..."
-        $f = Join-Path $tmp 'g3.rom'
-        if ((Get-IaFile 'https://archive.org/download/macroms/Mac_ROMs.zip/Mac_ROMs%2FPowerPC%2FOld%20World%2FPower%20Macintosh%20G3%2F1997-11%20-%2078F57389%20-%20Power%20Mac%20G3%20%28v3%29.ROM' $f) -and (Get-Item -LiteralPath $f).Length -eq 4194304) { Move-Item -Force -LiteralPath $f $g3 }
-        else { Write-Host "Could not fetch the ROM - put 78f57389.rom in $dir yourself"; $ok = $false }
-      }
-      if (-not (Test-Path -LiteralPath (Join-Path $dir 'macintosh-g3.img')) -and -not (Test-Path -LiteralPath (Join-Path $dir 'macintosh-g3.chd'))) {
-        Write-Host "The Power Macintosh G3 needs a hard disk with Mac OS 8 to 9.2: put a raw image as macintosh-g3.img in $dir"
-        $ok = $false
-      }
-    } else {
-      $quadra = $machine -eq 'macintosh_quadra'
-      $romName = if ($quadra) { 'ff7439ee.rom' } else { '9feb69b3.rom' }
-      $r61 = Join-Path $dir $romName
-      if (-not (Test-Path -LiteralPath $r61)) {
-        Write-Host "Fetching the Macintosh's ROM ..."
-        $zip = Join-Path $tmp 'r.zip'
-        try {
-          Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl $(if ($quadra) { 'macqd605' } else { 'pmac6100' })) -OutFile $zip -TimeoutSec 300
-          Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
-          Copy-Item -Force (Get-ChildItem -LiteralPath $tmp -Recurse -Filter $(if ($quadra) { 'ff7439ee.bin' } else { '9feb69b3.rom' }) | Select-Object -First 1).FullName $r61
-        } catch { Write-Host "Could not fetch the ROM - put $romName in $dir yourself"; $ok = $false }
-      }
-      $chd = Join-Path $dir 'macintosh.chd'
-      if (-not (Test-Path -LiteralPath (Join-Path $dir 'macintosh.img')) -and -not (Test-Path -LiteralPath $chd)) {
-        Write-Host "Fetching the System 7.5.5 hard disk ..."
-        if (Get-IaFile 'https://archive.org/download/mame-software-list-chds-2/mac_hdd/mac755/mac755.chd' "$chd.part") { Move-Item -Force -LiteralPath "$chd.part" $chd }
-        else { Write-Host "Could not fetch the hard disk - put a raw image with a System as macintosh.img in $dir yourself"; $ok = $false }
+    foreach ($m in @(@('ff7439ee.rom', 'macqd605', 'ff7439ee.bin', 'Quadra 605', $false), @('9feb69b3.rom', 'pmac6100', '9feb69b3.rom', 'Power Macintosh 6100', $true))) {
+      $target = Join-Path $dir $m[0]
+      if (Test-Path -LiteralPath $target) { continue }
+      Write-Host "Fetching the $($m[3]) ROM ..."
+      $zip = Join-Path $tmp 'r.zip'
+      try {
+        Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl $m[1]) -OutFile $zip -TimeoutSec 300
+        $x = Join-Path $tmp $m[1]
+        Expand-Archive -LiteralPath $zip -DestinationPath $x -Force
+        Copy-Item -Force (Get-ChildItem -LiteralPath $x -Recurse -Filter $m[2] | Select-Object -First 1).FullName $target
+      } catch {
+        Write-Host "Could not fetch the ROM - put $($m[0]) in $dir yourself"
+        if ($m[4]) { $ok = $false }
       }
     }
+    $g3 = Join-Path $dir '78f57389.rom'
+    if (-not (Test-Path -LiteralPath $g3)) {
+      Write-Host "Fetching the Power Macintosh G3 ROM ..."
+      $f = Join-Path $tmp 'g3.rom'
+      if ((Get-IaFile 'https://archive.org/download/macroms/Mac_ROMs.zip/Mac_ROMs%2FPowerPC%2FOld%20World%2FPower%20Macintosh%20G3%2F1997-11%20-%2078F57389%20-%20Power%20Mac%20G3%20%28v3%29.ROM' $f) -and (Get-Item -LiteralPath $f).Length -eq 4194304) { Move-Item -Force -LiteralPath $f $g3 }
+    }
+    $chd = Join-Path $dir 'macintosh.chd'
+    if (-not (Test-Path -LiteralPath (Join-Path $dir 'macintosh.img')) -and -not (Test-Path -LiteralPath $chd)) {
+      Write-Host "Fetching the System 7.5.5 hard disk ..."
+      if (Get-IaFile 'https://archive.org/download/mame-software-list-chds-2/mac_hdd/mac755/mac755.chd' "$chd.part") { Move-Item -Force -LiteralPath "$chd.part" $chd }
+      else { Write-Host "Could not fetch the hard disk - put a raw image with a System as macintosh.img in $dir yourself"; $ok = $false }
+    }
   } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
-  # the disc's own options: those it has, else the core's, with this machine
+  # the disc's own options: made from the core's with the automatic machine;
+  # one that names a machine already (the user's pick) keeps it
   $optDir = Join-Path (Split-Path -Parent $sys) 'config\Livadix'
   New-Item -ItemType Directory -Force -Path $optDir | Out-Null
   $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
-  $from = if (Test-Path -LiteralPath $opt) { $opt } else { Join-Path $optDir 'Livadix.opt' }
-  $lines = @(if (Test-Path -LiteralPath $from) { Get-Content -LiteralPath $from | Where-Object { $_ -notmatch '^livadix_machine\s*=' } })
-  Set-Content -LiteralPath $opt -Encoding ASCII -Value ($lines + "livadix_machine = `"$machine`"")
+  if (Test-Path -LiteralPath $opt) { $lines = @(Get-Content -LiteralPath $opt) }
+  else {
+    $from = Join-Path $optDir 'Livadix.opt'
+    $lines = @(if (Test-Path -LiteralPath $from) { Get-Content -LiteralPath $from | Where-Object { $_ -notmatch '^livadix_machine\s*=' } })
+  }
+  if (-not ($lines | Where-Object { $_ -match '^livadix_machine\s*=' })) { $lines += 'livadix_machine = "macintosh_auto"' }
+  Set-Content -LiteralPath $opt -Encoding ASCII -Value $lines
   return $ok
 }
 
