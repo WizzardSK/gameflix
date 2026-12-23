@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-23. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,551** of **331,580** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,545** of **331,672** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -16,7 +16,7 @@ Games on the site without a snap, per platform page, as of 2026-12-23. Regenerat
 | NEC PC-9800 | pc98 | 568 | 2,673 | 79 % | NEC_-_PC-98 |
 | Sinclair ZX Spectrum | zxspectrum | 506 | 13,216 | 96 % | Sinclair_-_ZX_Spectrum |
 | IBM PC/AT 5170 | ibm5170 | 447 | 879 | 49 % | DOS |
-| Apple Macintosh | macintosh | 447 | 1,265 | 65 % | Apple_-_Macintosh |
+| Apple Macintosh | macintosh | 441 | 1,357 | 68 % | Apple_-_Macintosh |
 | Nintendo Game Boy Advance | gba | 440 | 5,746 | 92 % | Nintendo_-_Game_Boy_Advance |
 | VGMPlay | vgmplay | 436 | 3,857 | 89 % | MAME |
 | Acorn BBC | bbcmicro | 418 | 2,686 | 84 % | Acorn_-_BBC |
