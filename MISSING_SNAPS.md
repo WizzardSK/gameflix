@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-23. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-24. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,479** of **331,695** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,639** of **332,042** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -41,6 +41,7 @@ Games on the site without a snap, per platform page, as of 2026-12-23. Regenerat
 | Nintendo Super NES | snes | 181 | 5,898 | 97 % | Nintendo_-_Super_Nintendo_Entertainment_System |
 | Videoton TV Computer | tvc | 174 | 952 | 82 % | Enterprise_-_Enterprise |
 | Jupiter Ace | jupace | 161 | 266 | 39 % | Jupiter_Cantab_-_Jupiter_Ace |
+| Nokia Symbian^3 | symbian | 160 | 347 | 54 % | Nokia_-_Symbian |
 | IBM PC 5150 | ibm5150 | 155 | 700 | 78 % | DOS |
 | Compucolor II | compclr2 | 126 | 220 | 43 % | Compucolor_-_Compucolor_II |
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
