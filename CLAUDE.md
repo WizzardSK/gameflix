@@ -244,6 +244,13 @@
   (Evan-Amos, CC0), the background on a dark gradient. Logo: Commons
   "N-Gage console logo.svg" (public domain).
 
+## Nokia Symbian^3 - `symbian`
+
+- Source: `symbian-games` (353 `.sisx`, S60v3/v5/Symbian^3 packages). `generate.sh` leaves its "GPSP [BIOS].zip" and "The Adventures of Tintin [Cache].zip" out of the list.
+- Core `eka2l1_libretro`, as the N-Gage. The phone is a Nokia C7-00 (Symbian^3): its firmware (`C7.rom` + `C7.RPKG`, 116 MB 7z in archive.org `images-1_202601`, member of `Symbian OS rom.zip`) goes in `system/eka2l1/firmware/C7-00` (gameflix_symbian_firmware / Install-SymbianFirmware; 7z, bsdtar or fuse-archive). The core (libretro 1afc5f9d4, 24.12.2026) installs every dump in `firmware/` and its folders once as a device of its own, beside the N-Gage (`installed.txt` there lists them), and Device Automatic picks the C7 for a package whose SISX names S60 5th edition or Symbian^3. The launcher fetches nothing once `installed.txt` lists `C7.rom`.
+- Tested 23.12.2026 on the VCS with the core's Linux build: Angry Birds, Cut the Rope and Tetris HD reach their menus; Doodle God needs Nokia In-App Purchase (iapclientapi.dll), which the firmware lacks. The launchers' firmware fetch is untested.
+- Art: Commons "Nokia N8 (front view).jpg" and "Nokia N8 (double-sided view).jpg" (public domain; Commons has no free picture of the C7), the background on a dark blue gradient. Logo: Commons "Symbian logo.svg" (public domain).
+
 ## VTech V.Flash - `vflash`
 
 - Core `flashem_libretro` (WizzardSK/flashem-libretro), not on the buildbot:

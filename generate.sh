@@ -96,12 +96,13 @@ while IFS= read -r path; do
           # (<item>_files.xml, _meta.xml, _meta.sqlite, _reviews.xml,
           # _archive.torrent), the tile __ia_thumb.jpg and the uploader's
           # pictures with their _thumb.jpg derivatives, and a BIOS zip kept
-          # beside the games (ChihiroNetboot's "Chihiro BIOS.zip"); and the
+          # beside the games (ChihiroNetboot's "Chihiro BIOS.zip", symbian-games'
+          # "GPSP [BIOS].zip" and a game's "[Cache].zip" data); and the
           # folders beside the games that are none (Vircon32's media, the Wii
           # set's history, PS Vita's Launchbox, eXoDOS's !german and other
           # language folders). A folder can be a game (a CHD set's), so only
           # these by name; ls -p marks folders with a slash
-          ls -p "$localpath" 2>/dev/null | grep -viE '^__ia_thumb\.jpg$|_(files|meta|reviews)\.xml$|_meta\.sqlite$|_archive\.torrent$|\.(jpe?g|png|gif)$| BIOS\.zip$|^(media|history|launchbox|![a-z]+)/$' | sed 's|/$||' > "$cache/$h.txt"
+          ls -p "$localpath" 2>/dev/null | grep -viE '^__ia_thumb\.jpg$|_(files|meta|reviews)\.xml$|_meta\.sqlite$|_archive\.torrent$|\.(jpe?g|png|gif)$| BIOS\.zip$| \[(BIOS|Cache)\]\.zip$|^(media|history|launchbox|![a-z]+)/$' | sed 's|/$||' > "$cache/$h.txt"
           # the size of each: a file's from the listing, a folder's (a CHD
           # set's entry, an Atari VCS package) summed by du
           find "$localpath" -mindepth 1 -maxdepth 1 -type f -printf '%f\t%s\n' 2>/dev/null >> "$cache/$h.size"

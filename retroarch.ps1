@@ -822,6 +822,34 @@ function Install-NGageFirmware {
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
+# Nokia Symbian^3 (eka2l1_libretro): the Nokia C7-00's firmware (ROM + RPKG,
+# from the EKA2L1 ROM collection on archive.org) in
+# system\eka2l1\firmware\C7-00, where the core installs it as a device beside
+# the N-Gage and picks it for Symbian^3 packages. As retroarch.end.
+function Install-SymbianFirmware {
+  $fw = Join-Path (Join-Path (Get-RetroArchSystemDir) 'eka2l1') 'firmware'
+  $dir = Join-Path $fw 'C7-00'
+  if ((Test-Path (Join-Path $dir 'C7.rom')) -and (Test-Path (Join-Path $dir 'C7.RPKG'))) { return }
+  $list = Join-Path $fw 'installed.txt'
+  if ((Test-Path $list) -and (Select-String -Path $list -Pattern '^C7\.rom ' -Quiet)) { return }
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  Write-Host "Fetching the Nokia C7-00 firmware (116 MB) ..."
+  $tmp = Join-Path $env:TEMP ('gameflix-c7-' + [guid]::NewGuid())
+  try {
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    $arc = Join-Path $tmp 'c7.7z'
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 1800 -OutFile $arc -Uri 'https://archive.org/download/images-1_202601/Symbian%20OS%20rom.zip/Symbian%20OS%20rom%20dump%20%28for%20eka2l1%20emulator%29%2FSymbian%5E3%20Anna%20Belle%2FC7-00%20%28Symbian%5E3%29.7z'
+    $sz = Get-SevenZip
+    if (-not $sz) { throw 'no 7-Zip' }
+    & $sz.Source e -y -bd "-o$dir" $arc 'C7-00 (Symbian^3)\C7.rom' 'C7-00 (Symbian^3)\C7.RPKG' | Out-Null
+    if (-not (Test-Path (Join-Path $dir 'C7.RPKG'))) { throw 'not unpacked' }
+  } catch {
+    Remove-Item -Force (Join-Path $dir 'C7.rom'), (Join-Path $dir 'C7.RPKG') -ErrorAction SilentlyContinue
+    Write-Host "Could not fetch the Nokia C7-00 firmware - put C7.rom and C7.RPKG into $dir yourself"
+  }
+  finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
 # Common Source Code Project (csp_libretro <machine>): the machine's ROMs in
 # system\csp\<machine> under CSP's names; the machine picked through the game's
 # own core options file (config\<core name>\<content name>.opt); the commands
@@ -1595,7 +1623,7 @@ try {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
-    if ($coreName -eq 'eka2l1_libretro') { Install-NGageFirmware }
+    if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-SymbianFirmware } else { Install-NGageFirmware } }
     if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {
       if (-not (Set-LivadixMac $coreTokens[1] $rom)) { throw 'The Macintosh is missing a file, see above.' }
     }
