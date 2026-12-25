@@ -577,6 +577,8 @@ IFS=";"; for each in "${roms[@]}"; do
   cue_merge "$cachefile"
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
   (( catcount -= cue_hidden_n ))
+  # the openhandhelds zip lists the whole site: count only the games kept below
+  [[ "${rom[0]}" == gp2x ]] && catcount=$(grep -cE '^dl\.openhandhelds\.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/[^/]+/[^/]+\.zip$' "$cachefile")
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
