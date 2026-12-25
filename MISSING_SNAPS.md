@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-24. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-25. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,639** of **332,042** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,733** of **332,206** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -14,7 +14,7 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Atari 800 | atari800 | 617 | 6,419 | 90 % | Atari_-_8-bit |
 | Coleco Adam | adam | 598 | 1,183 | 49 % | Coleco_-_Adam |
 | NEC PC-9800 | pc98 | 568 | 2,673 | 79 % | NEC_-_PC-98 |
-| Sinclair ZX Spectrum | zxspectrum | 506 | 13,216 | 96 % | Sinclair_-_ZX_Spectrum |
+| Sinclair ZX Spectrum | zxspectrum | 508 | 13,230 | 96 % | Sinclair_-_ZX_Spectrum |
 | IBM PC/AT 5170 | ibm5170 | 447 | 879 | 49 % | DOS |
 | Nintendo Game Boy Advance | gba | 440 | 5,746 | 92 % | Nintendo_-_Game_Boy_Advance |
 | VGMPlay | vgmplay | 436 | 3,857 | 89 % | MAME |
@@ -70,13 +70,13 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Lviv PK-01 | lviv | 63 | 252 | 75 % | Lviv_-_PK-01 |
 | Sony PlayStation 2 | ps2 | 63 | 2,082 | 97 % | Sony_-_PlayStation_2 |
 | Commodore 128 | c128 | 62 | 100 | 38 % | Commodore_-_128 |
+| VTech Laser | laser310 | 62 | 435 | 86 % | VTech_-_Laser_310 |
 | Sega Mega Drive | megadrive | 62 | 6,036 | 99 % | Sega_-_Mega_Drive_-_Genesis |
 | Tandy MC-10 | mc10 | 60 | 182 | 67 % | Tandy_-_MC-10 |
 | Nintendo Entertainment System | nes | 60 | 12,159 | 100 % | Nintendo_-_Nintendo_Entertainment_System |
 | Exidy Sorcerer | sorcerer | 60 | 129 | 53 % | Exidy_-_Sorcerer |
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
-| VTech Laser | laser310 | 58 | 431 | 87 % | VTech_-_Laser_310 |
 | Microsoft Windows 9x | win9x | 56 | 664 | 92 % | Microsoft_-_Windows_9x |
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
 | Tatung Einstein | einstein | 52 | 113 | 54 % | Tatung_-_Einstein |
@@ -106,6 +106,7 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Commodore Plus-4 | cplus4 | 25 | 1,162 | 98 % | Commodore_-_Plus-4 |
 | Sega Game Gear | gamegear | 25 | 1,694 | 99 % | Sega_-_Game_Gear |
 | Microsoft MSX TurboR | msxturbor | 25 | 83 | 70 % | Microsoft_-_MSX2 |
+| Nintendo Family Computer | famicom | 22 | 64 | 66 % | Nintendo_-_Nintendo_Entertainment_System |
 | Sord M5 | m5 | 22 | 67 | 67 % | Sord_-_M5 |
 | Tesla PMD 85 | pmd85 | 22 | 57 | 61 % | Tesla_-_PMD_85 |
 | Dick Smith Super-80 | super80 | 22 | 137 | 84 % | Dick_Smith_-_Super-80 |
@@ -115,7 +116,6 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Partner-01.01 | partner | 20 | 75 | 73 % | Partner_-_01.01 |
 | Sega Master System | mastersystem | 19 | 1,885 | 99 % | Sega_-_Master_System_-_Mark_III |
 | Magnavox Odyssey³ | videopacplus | 19 | 83 | 77 % | Philips_-_Videopac |
-| Nintendo Family Computer | famicom | 17 | 27 | 37 % | Nintendo_-_Nintendo_Entertainment_System |
 | Memotech MTX | mtx | 17 | 61 | 72 % | Memotech_-_MTX512 |
 | Bandai Pippin | pippin | 17 | 187 | 91 % | Bandai_-_Pippin |
 | Sony PlayStation Portable | psp | 17 | 2,833 | 99 % | Sony_-_PlayStation_Portable |
@@ -129,7 +129,11 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
 | Microsoft MSX2+ | msx2+ | 14 | 59 | 76 % | Microsoft_-_MSX2 |
+| Fisher-Price I Can Play Piano | icanpian | 13 | 13 | 0 % | Fisher-Price_-_I_Can_Play_Piano |
+| Sanyo MBC-55x | mbc55x | 13 | 15 | 13 % | Sanyo_-_MBC-55x |
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
+| Texas Instruments Speak & Spell | snspell | 13 | 13 | 0 % | Texas_Instruments_-_Speak_and_Spell |
+| Fukutake StudyBox | studybox | 13 | 13 | 0 % | Fukutake_Publishing_-_StudyBox |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
@@ -146,9 +150,12 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | GCE Vectrex | vectrex | 10 | 325 | 97 % | GCE_-_Vectrex |
 | Magnavox Odyssey² | odyssey2 | 9 | 353 | 97 % | Magnavox_-_Odyssey2 |
 | Sony Pocket Station | pockstat | 9 | 109 | 92 % | Sony_-_Pocket_Station |
+| Tandy 1000 | t1000 | 9 | 11 | 18 % | Tandy_-_1000 |
 | Luxor ABC 80 | abc80 | 8 | 15 | 47 % | Luxor_-_ABC_80 |
+| Texas Instruments Speak & Read | snread | 8 | 8 | 0 % | Texas_Instruments_-_Speak_and_Read |
 | RCA Studio II | studio2 | 8 | 30 | 73 % | RCA_-_Studio_II |
 | Atari 7800 | atari7800 | 7 | 429 | 98 % | Atari_-_7800 |
+| DAI Personal Computer | dai | 7 | 9 | 22 % | Data_Applications_International_-_DAI_Personal_Computer |
 | Kaypro | kaypro | 7 | 16 | 56 % | Kaypro_-_Kaypro |
 | CCE MC-1000 | mc1000 | 7 | 34 | 79 % | CCE_-_MC-1000 |
 | Sega CD | megacd | 7 | 411 | 98 % | Sega_-_Mega-CD_-_Sega_CD |
@@ -172,6 +179,7 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Arduboy | arduboy | 5 | 392 | 99 % | Arduboy_Inc_-_Arduboy |
 | Nintendo Gamecube | gamecube | 5 | 590 | 99 % | Nintendo_-_GameCube |
 | Korvet | korvet | 5 | 16 | 69 % | Korvet |
+| Texas Instruments Language Translator | lantrans | 5 | 5 | 0 % | Texas_Instruments_-_Language_Translator |
 | NEC PC Engine CD | pcenginecd | 5 | 1,297 | 100 % | NEC_-_PC_Engine_CD_-_TurboGrafx-CD |
 | Sinclair QL | ql | 5 | 27 | 81 % | Sinclair_-_QL |
 | Sega Visual Memory Unit | svmu | 5 | 131 | 96 % | Sega_-_Visual_Memory_Unit |
@@ -192,6 +200,7 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Adventure Vision | advision | 2 | 14 | 86 % | Entex_-_Adventure_Vision |
 | Coleco Colecovision | colecovision | 2 | 728 | 100 % | Coleco_-_ColecoVision |
 | Commander X16 | commanderx16 | 2 | 9 | 78 % | Commander_-_X16 |
+| Yamaha Copera | copera | 2 | 8 | 75 % | Yamaha_-_Copera |
 | e-kara | ekara | 2 | 215 | 99 % | Takara_-_e-kara |
 | Casio FP-1100 | fp1100 | 2 | 4 | 50 % | Casio_-_FP-1100 |
 | DEC PDP-1 | pdp1 | 2 | 3 | 33 % | PDP-1 |
@@ -211,7 +220,7 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (67)
+## Complete (68)
 
 | | | | | |
 |---|---|---|---|---|
@@ -225,7 +234,7 @@ Games on the site without a snap, per platform page, as of 2026-12-24. Regenerat
 | Sega Hikaru | Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 |
 | Sega MSU-MD | Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V |
 | Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii |
-| Super Acan | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing | TimeTop GameKing 3 |
-| Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System |
-| VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates |
-| VTech V.Flash | VTech V.Smile Baby |  |  |  |
+| Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing |
+| TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
+| Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
+| VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
