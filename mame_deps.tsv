@@ -238,3 +238,8 @@ snspell	snspell	snspell
 snread	snread	snread
 lantrans	lantrans	lantrans
 icanpian	icanpian	icanpian
+dai	dai	dai_cass
+mt65	mt65 tanbus_tanex microtan_kbd_mt009	mt65_rom mt65_cass mt65_snap
+t1000	t1000 ibm5150 tandy_1000_graphics	t1000 ibm5150
+mbc55x	mbc55x	mbc55x
+laser500	laser500 laser350	vtech2_cass

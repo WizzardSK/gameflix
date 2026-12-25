@@ -138,6 +138,7 @@ radio86,Radio-86RK,Radio-86RK
 mikrosha,Mikrosha,Mikrosha
 partner,Partner-01.01,Partner - 01.01
 korvet,Korvet,Korvet
+microtan,Tangerine Microtan 65,Tangerine - Microtan 65
 ,Computers up to 8 colors,
 atom,Acorn Atom,Acorn - Atom
 interact,Interact Family Computer,Interact - Family Computer
@@ -160,6 +161,7 @@ mc1000,CCE MC-1000,CCE - MC-1000
 pecom64,Ei Pecom 64,Pecom - 64
 spc1500,Samsung SPC-1500,Samsung - SPC-1500
 orion128,Orion 128,Orion - 128
+mbc55x,Sanyo MBC-55x,Sanyo - MBC-55x
 ,Computers with 16 colors,
 videobrain,VideoBrain FamilyComputer,VideoBrain - FamilyComputer
 super80,Dick Smith Super-80,Dick Smith - Super-80
@@ -177,6 +179,8 @@ compclr2,Compucolor II,Compucolor - Compucolor II
 einstein,Tatung Einstein,Tatung - Einstein
 kc85,Robotron KC 85,Robotron - KC 85
 tvc,Videoton TV Computer,Enterprise - Enterprise
+dai,DAI Personal Computer,Data Applications International - DAI Personal Computer
+t1000,Tandy 1000,Tandy - 1000
 ,Computers with extended palette,
 coco,Tandy TRS-80 Color Computer,Tandy - TRS-80 Color Computer
 samcoupe,SAM Coupé,MGT - Sam Coupe

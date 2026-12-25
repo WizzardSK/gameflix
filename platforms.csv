@@ -300,6 +300,8 @@ zxspectrum,archive:mame-sl/mame-sl/spectrum_betadisc_flop.zip,Beta Disc MAME,mam
 zxspectrum,archive:mame-sl/mame-sl/spectrum_flop_opus.zip,Opus Flop MAME,mame_libretro spec128 -exp opus -flop1,
 zxspectrum,archive:mame-sl/mame-sl/spectrum_cart.zip,Cart MAME,mame_libretro specpls3 -cart,
 zxspectrum,archive:mame-sl/mame-sl/spectrum_mgt_flop.zip,MGT Flop MAME,mame_libretro spec128 -exp plusd -flop1,
+zxspectrum,archive:mame-sl/mame-sl/timex_dock.zip,TS-2068 Dock MAME,mame_libretro ts2068 -cart,
+zxspectrum,archive:mame-sl/mame-sl/pentagon_cass.zip,Pentagon Cass MAME,mame_libretro pentagon -gameflix_tape '\n||3' -cass,
 ql,archive:tosec-main/Sinclair/QL/Demos/[BAS]/Sinclair QL - Demos - [BAS] (TOSEC-v2024-07-03).zip,Demos MDV,mame_libretro ql -gameflix_lua qlrun -gameflix_nomedia,bas
 ql,archive:tosec-main/Sinclair/QL/Demos/[MDV]/Sinclair QL - Demos - [MDV] (TOSEC-v2024-07-03).zip,Demo [MDV],mame_libretro ql -gameflix_lua qlrun -utap1,mdv
 ql,archive:mame-sl/mame-sl/ql_cass.zip,Cass MAME,mame_libretro ql -autoboot_command 'BOOT\n' -autoboot_delay 5 -utap1,
@@ -357,6 +359,7 @@ laser310,archive:tosec-main/VTech/Laser 200/Demos/[CVZ]/VTech Laser 200 - Demos 
 laser310,archive:tosec-main/VTech/Laser 200/Demos/[VZ]/VTech Laser 200 - Demos - [VZ] (TOSEC-v2014-07-30).zip,Demo [VZ],mame_libretro laser310 -mem laser_64k -autoboot_command 'RUN\n' -autoboot_delay 3 -dump,
 laser310,archive:mame-sl/mame-sl/vz_snap.zip,MAME,mame_libretro laser310 -mem laser_64k -autoboot_command 'RUN\n' -autoboot_delay 3 -dump,
 laser310,archive:mame-sl/mame-sl/vz_cass.zip,Cass MAME,mame_libretro laser310 -mem laser_64k -autoboot_command 'CLOAD\nRUN\n' -autoboot_delay 2 -cass,
+laser310,archive:mame-sl/mame-sl/vtech2_cass.zip,350/500/700 Cass MAME,mame_libretro laser500 -gameflix_tape 'CLOAD\n|RUN\n|8' -cass,
 socrates,archive:mame-sl/mame-sl/socrates.zip,VTech Socrates,mame_libretro socrates -cart,
 chip8,archive:mame-sl/mame-sl/chip8_quik.zip,MAME,mame_libretro d6800 -quik,
 osborne1,archive:mame-sl/mame-sl/osborne1.zip,MAME,mame_libretro osborne1 -gameflix_tape '\r||15|1' -flop1,
@@ -1034,6 +1037,10 @@ mikrosha,archive:mame-sl/mame-sl/mikrosha_cart.zip,Cart MAME,mame_libretro mikro
 orion128,archive:mame-sl/mame-sl/orion_flop.zip,MAME,mame_libretro orion128 -flop1,
 orion128,archive:mame-sl/mame-sl/orion_cass.zip,Cass MAME,mame_libretro orion128 -cart romdisk -gameflix_lua orion -cass,
 orion128,archive:mame-sl/mame-sl/orion_cart.zip,Cart MAME,mame_libretro orion128 -cart,
+dai,archive:mame-sl/mame-sl/dai_cass.zip,MAME,mame_libretro dai -gameflix_tape '\nLOAD\n|RUN\n|4' -cass,
+microtan,archive:mame-sl/mame-sl/mt65_snap.zip,MAME,mame_libretro mt65 -snapshot,
+t1000,archive:mame-sl/mame-sl/t1000.zip,MAME,mame_libretro t1000 -flop1,
+mbc55x,archive:mame-sl/mame-sl/mbc55x.zip,MAME,mame_libretro mbc55x -autoboot_command '\n\nDIR\n' -autoboot_delay 20 -flop1,
 vector06,archive:mame-sl/mame-sl/vector06_flop.zip,MAME,mame_libretro vector06 -gameflix_lua vec06t -flop1,
 vector06,archive:mame-sl/mame-sl/vector06_cart.zip,Cart MAME,mame_libretro vector06 -cart,
 lviv,archive:mame-sl/mame-sl/lviv.zip,MAME,"mame_libretro lviv -gameflix_tape 'CLOAD""""\n|RUN\n|10||||usage' -cass",
