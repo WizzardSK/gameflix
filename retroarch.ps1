@@ -964,22 +964,36 @@ function Set-CspGame([string]$machine, [string]$rom) {
   return $rom
 }
 
-# GP2X (magiceyes_libretro): GPH's F100 4.0.0 firmware zip in
-# system\magiceyes\firmware, as gameflix_gp2x_firmware in retroarch.end; the
-# core unpacks it into system\magiceyes\rootfs for dynamically linked games.
-function Install-Gp2xFirmware {
-  $sys = Join-Path (Get-RetroArchSystemDir) 'magiceyes'
-  $dir = Join-Path $sys 'firmware'
-  $zip = Join-Path $dir 'F100_4.0.0_080307.zip'
-  if ((Test-Path (Join-Path $sys 'rootfs\lib\ld-linux.so.2')) -or (Test-Path $zip)) { return }
+# GP2X, Wiz and Caanoo (magiceyes_libretro): GPH's firmware zip in
+# system\magiceyes\firmware, and for Wiz and Caanoo the EABI runtime from the
+# core's release in system\magiceyes\rootfs-eabi, as gameflix_gph_firmware in
+# retroarch.end; the core unpacks the firmware at its next start.
+function Install-GphFirmware([string]$local) {
+  $base = Join-Path (Get-RetroArchSystemDir) 'magiceyes'
+  $dir = Join-Path $base 'firmware'
+  if ($local -match '\\wiz\\') { $name = 'Wiz 1.1.0'; $f = 'Wiz_1.1.0_090617.zip'; $have = Join-Path $dir 'fw\wiz\lib'; $path = "wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f"; $eabi = $true }
+  elseif ($local -match '\\caanoo\\') { $name = 'Caanoo 1.6.1'; $f = 'v1.6.1_rev167_caanoo.zip'; $have = Join-Path $dir 'fw\caanoo\lib'; $path = "caanoo%2Fuploads%2FHome%2FCaanoo%20-%20Firmwares%2F$f"; $eabi = $true }
+  else { $name = 'GP2X F100 4.0.0'; $f = 'F100_4.0.0_080307.zip'; $have = Join-Path $base 'rootfs\lib\ld-linux.so.2'; $path = "gp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2F$f"; $eabi = $false }
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  Write-Host "Fetching the GP2X firmware (F100 4.0.0) ..."
-  try {
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2FF100_4.0.0_080307.zip' -OutFile "$zip.part" -TimeoutSec 600
-    Move-Item -Force "$zip.part" $zip
-  } catch {
-    Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue
-    Write-Host "Could not fetch the GP2X firmware - dynamically linked games need $zip"
+  $zip = Join-Path $dir $f
+  if (-not (Test-Path $have) -and -not (Test-Path $zip)) {
+    Write-Host "Fetching the $name firmware ..."
+    try {
+      Invoke-WebRequest -UseBasicParsing -Uri "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" -OutFile "$zip.part" -TimeoutSec 900
+      Move-Item -Force "$zip.part" $zip
+    } catch {
+      Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue
+      Write-Host "Could not fetch the $name firmware - dynamically linked games need $zip"
+    }
+  }
+  if ($eabi -and -not (Test-Path (Join-Path $base 'rootfs-eabi\lib\ld-linux.so.3'))) {
+    Write-Host "Fetching the EABI runtime for $name games ..."
+    $tmp = Join-Path $env:TEMP ('gameflix-eabi-' + [guid]::NewGuid() + '.zip')
+    try {
+      Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest/magiceyes_rootfs-eabi.zip' -OutFile $tmp -TimeoutSec 600
+      Expand-Archive -LiteralPath $tmp -DestinationPath $base -Force
+    } catch { Write-Host "Could not fetch the EABI runtime - Caanoo games need $base\rootfs-eabi" }
+    finally { Remove-Item -Force $tmp -ErrorAction SilentlyContinue }
   }
 }
 
@@ -1682,7 +1696,7 @@ try {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
-    if ($coreName -eq 'magiceyes_libretro') { Install-Gp2xFirmware }
+    if ($coreName -eq 'magiceyes_libretro') { Install-GphFirmware $local }
     if ($coreName -eq 'mesen2_libretro' -and $local -match '\\studybox\\') { Install-StudyBoxBios }
     if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-SymbianFirmware } else { Install-NGageFirmware } }
     if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {

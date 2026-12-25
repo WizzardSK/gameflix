@@ -205,25 +205,51 @@ gameflix_x16_rom() {
   return 1
 }
 
-# GP2X (magiceyes_libretro): dynamically linked games run on the firmware's
-# glibc and libraries. GPH's F100 4.0.0 firmware zip (gp2xfs.tar.gz inside),
-# from the openhandhelds mirror, goes in system/magiceyes/firmware; the core
-# unpacks it into system/magiceyes/rootfs at its next start. Static games
-# do without, so a failed fetch only warns.
-gameflix_gp2x_firmware() {
-  local dir="$sysdir/magiceyes/firmware" f="F100_4.0.0_080307.zip"
-  [[ -e "$sysdir/magiceyes/rootfs/lib/ld-linux.so.2" || -s "$dir/$f" ]] && return 0
+# GP2X, Wiz and Caanoo (magiceyes_libretro): dynamically linked games run on
+# the device's firmware libraries. GPH's firmware zips, from the openhandhelds
+# mirror, go in system/magiceyes/firmware and the core unpacks them at its
+# next start (the GP2X's into rootfs, the Wiz's and Caanoo's into
+# firmware/fw/<device>). Caanoo games and EABI Wiz homebrew also need the EABI
+# runtime (Debian armel + magiceyes' SDL shim), a zip of the core's release
+# unpacked into system/magiceyes/rootfs-eabi. Static games do without, so a
+# failed fetch only warns.
+gameflix_gph_firmware() {
+  local base="$sysdir/magiceyes" dir="$sysdir/magiceyes/firmware" f have path name
+  case "$1" in
+    */wiz/*) name="Wiz 1.1.0"; f="Wiz_1.1.0_090617.zip"; have="$dir/fw/wiz/lib"
+             path="wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f" ;;
+    */caanoo/*) name="Caanoo 1.6.1"; f="v1.6.1_rev167_caanoo.zip"; have="$dir/fw/caanoo/lib"
+                path="caanoo%2Fuploads%2FHome%2FCaanoo%20-%20Firmwares%2F$f" ;;
+    *) name="GP2X F100 4.0.0"; f="F100_4.0.0_080307.zip"; have="$base/rootfs/lib/ld-linux.so.2"
+       path="gp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2F$f" ;;
+  esac
   mkdir -p "$dir"
-  echo "Fetching the GP2X firmware (F100 4.0.0) ..." >&2
-  if curl -sfL --retry 3 --max-time 600 -o "$dir/$f.part" \
-       "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2FF100_4.0.0_080307.zip" &&
-     unzip -l "$dir/$f.part" gp2xfs.tar.gz >/dev/null 2>&1; then
-    mv "$dir/$f.part" "$dir/$f"
-    return 0
+  if [[ ! -e "$have" && ! -s "$dir/$f" ]]; then
+    echo "Fetching the $name firmware ..." >&2
+    if curl -sfL --retry 3 --max-time 900 -o "$dir/$f.part" \
+         "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" &&
+       unzip -l "$dir/$f.part" >/dev/null 2>&1; then
+      mv "$dir/$f.part" "$dir/$f"
+    else
+      rm -f "$dir/$f.part"
+      echo "Could not fetch the $name firmware - dynamically linked games need $dir/$f" >&2
+    fi
   fi
-  rm -f "$dir/$f.part"
-  echo "Could not fetch the GP2X firmware - dynamically linked games need $dir/$f" >&2
-  return 1
+  case "$1" in
+    */wiz/*|*/caanoo/*)
+      if [[ ! -e "$base/rootfs-eabi/lib/ld-linux.so.3" ]]; then
+        local tmpz; tmpz=$(mktemp)
+        echo "Fetching the EABI runtime for $name games ..." >&2
+        if curl -sfL --retry 3 --max-time 600 -o "$tmpz" \
+             "https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest/magiceyes_rootfs-eabi.zip" &&
+           unzip -oq "$tmpz" -d "$base"; then :
+        else
+          echo "Could not fetch the EABI runtime - Caanoo games need $base/rootfs-eabi" >&2
+        fi
+        rm -f "$tmpz"
+      fi ;;
+  esac
+  return 0
 }
 
 # VTech V.Flash (flashem_libretro): the core wants a boot ROM in
@@ -1833,7 +1859,7 @@ if [[ "$core" == *libretro* ]]; then
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the
   # near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */magiceyes_libretro.so) gameflix_gp2x_firmware ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */magiceyes_libretro.so) gameflix_gph_firmware "$1" ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi

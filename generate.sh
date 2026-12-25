@@ -309,6 +309,24 @@ mame_snap_of() {
 # in that system's repo or the MAME set's (scripts/vgmplay_snaps.py)
 declare -A vgm_snap
 while IFS=$'\t' read -r vn vs; do [[ -n "$vs" ]] && vgm_snap["$vn"]="$vs"; done < vgmplay_snaps.tsv
+# GPH handhelds from the openhandhelds mirror (one zip of the whole site): the
+# games are the zips under each device's freeware categories. Zips that show
+# nothing in magiceyes_libretro (a port that wants the original game's data,
+# a broken upload) are left out: openhandhelds_skip.tsv, platform and zip name.
+declare -A oh_games=(
+  [gp2x]='dl.openhandhelds.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/'
+  [wiz]='dl.openhandhelds.org/wiz/uploads/Home/WIZ - Games/Games - Freeware/'
+  [caanoo]='dl.openhandhelds.org/caanoo/uploads/Home/Caanoo - Games/Games - Freeware/'
+)
+declare -A oh_skip
+while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv
+# 0 when $2 (a line of the listing) is one of platform $1's games
+oh_game() {
+  local pre="${oh_games[$1]}" rest
+  [[ "$2" == "$pre"* ]] || return 1
+  rest="${2#"$pre"}"
+  [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ && -z "${oh_skip[$1/${2##*/}]}" ]]
+}
 mame_fetch_end=$(date +%s)
 echo "=== MAME SOFTLIST NAMES DONE: ${#mame_name[@]} entries in $((mame_fetch_end - mame_fetch_start))s ==="
 
@@ -578,7 +596,10 @@ IFS=";"; for each in "${roms[@]}"; do
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
   (( catcount -= cue_hidden_n ))
   # the openhandhelds zip lists the whole site: count only the games kept below
-  [[ "${rom[0]}" == gp2x ]] && catcount=$(grep -cE '^dl\.openhandhelds\.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/[^/]+/[^/]+\.zip$' "$cachefile")
+  if [[ -n "${oh_games[${rom[0]}]}" ]]; then
+    catcount=0
+    while IFS= read -r gl; do oh_game "${rom[0]}" "$gl" && ((catcount++)); done < "$cachefile"
+  fi
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -611,12 +632,11 @@ IFS=";"; for each in "${roms[@]}"; do
       [[ "$line" =~ ^[^/]+/roms/[^/]+\.zip$ ]] || continue
       set2="${line2##*/}"
     fi
-    # the openhandhelds mirror is one zip of the whole site: the GP2X games are
-    # the zips under its freeware categories (Arcade, Puzzle and Board Games,
-    # ...), each as it was published, with its .gpe and data; the launcher
-    # fetches the one zip and the core starts the .gpe in it
-    if [[ "${rom[0]}" == gp2x ]]; then
-      [[ "$line" =~ ^dl\.openhandhelds\.org/gp2x/uploads/Home/gp2x\ -\ Games/Games\ -\ Freeware/[^/]+/[^/]+\.zip$ ]] || continue
+    # GP2X, Wiz and Caanoo games (oh_games): each zip as it was published,
+    # with its .gpe and data; the launcher fetches the one zip and the core
+    # starts the .gpe in it
+    if [[ -n "${oh_games[${rom[0]}]}" ]]; then
+      oh_game "${rom[0]}" "$line" || continue
       set2="${line2##*/}"
     fi
     [[ -n "$arcade_src" && -n "${mame_nogame[$set2]}" ]] && continue
