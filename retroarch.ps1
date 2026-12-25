@@ -964,14 +964,16 @@ function Set-CspGame([string]$machine, [string]$rom) {
   return $rom
 }
 
-# GP2X, Wiz and Caanoo (magiceyes_libretro): GPH's firmware zip in
+# GP2X, Wiz, Caanoo and OpenPandora (magiceyes_libretro): the firmware zip in
 # system\magiceyes\firmware, and for Wiz and Caanoo the EABI runtime from the
 # core's release in system\magiceyes\rootfs-eabi, as gameflix_gph_firmware in
 # retroarch.end; the core unpacks the firmware at its next start.
 function Install-GphFirmware([string]$local) {
   $base = Join-Path (Get-RetroArchSystemDir) 'magiceyes'
   $dir = Join-Path $base 'firmware'
-  if ($local -match '\\wiz\\') { $name = 'Wiz 1.1.0'; $f = 'Wiz_1.1.0_090617.zip'; $have = Join-Path $dir 'fw\wiz\lib'; $path = "wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f"; $eabi = $true }
+  $url = $null; $eabiFile = 'rootfs-eabi\lib\ld-linux.so.3'
+  if ($local -match '\\pandora\\') { $name = 'OpenPandora SuperZaxxon 1.76'; $f = 'SuperZaxxon176.zip'; $have = Join-Path $dir 'fw\pandora\usr\lib'; $url = "https://archive.org/download/openpandora-superzaxxon-firmware/$f"; $eabi = $true; $eabiFile = 'rootfs-eabi\pandora\libSDL-1.2.so.0' }
+  elseif ($local -match '\\wiz\\') { $name = 'Wiz 1.1.0'; $f = 'Wiz_1.1.0_090617.zip'; $have = Join-Path $dir 'fw\wiz\lib'; $path = "wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f"; $eabi = $true }
   elseif ($local -match '\\caanoo\\') { $name = 'Caanoo 1.6.1'; $f = 'v1.6.1_rev167_caanoo.zip'; $have = Join-Path $dir 'fw\caanoo\lib'; $path = "caanoo%2Fuploads%2FHome%2FCaanoo%20-%20Firmwares%2F$f"; $eabi = $true }
   else { $name = 'GP2X F100 4.0.0'; $f = 'F100_4.0.0_080307.zip'; $have = Join-Path $base 'rootfs\lib\ld-linux.so.2'; $path = "gp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2F$f"; $eabi = $false }
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -979,20 +981,21 @@ function Install-GphFirmware([string]$local) {
   if (-not (Test-Path $have) -and -not (Test-Path $zip)) {
     Write-Host "Fetching the $name firmware ..."
     try {
-      Invoke-WebRequest -UseBasicParsing -Uri "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" -OutFile "$zip.part" -TimeoutSec 900
+      if (-not $url) { $url = "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" }
+      Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$zip.part" -TimeoutSec 1800
       Move-Item -Force "$zip.part" $zip
     } catch {
       Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue
       Write-Host "Could not fetch the $name firmware - dynamically linked games need $zip"
     }
   }
-  if ($eabi -and -not (Test-Path (Join-Path $base 'rootfs-eabi\lib\ld-linux.so.3'))) {
+  if ($eabi -and -not (Test-Path (Join-Path $base $eabiFile))) {
     Write-Host "Fetching the EABI runtime for $name games ..."
     $tmp = Join-Path $env:TEMP ('gameflix-eabi-' + [guid]::NewGuid() + '.zip')
     try {
       Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest/magiceyes_rootfs-eabi.zip' -OutFile $tmp -TimeoutSec 600
       Expand-Archive -LiteralPath $tmp -DestinationPath $base -Force
-    } catch { Write-Host "Could not fetch the EABI runtime - Caanoo games need $base\rootfs-eabi" }
+    } catch { Write-Host "Could not fetch the EABI runtime - $name games need $base\rootfs-eabi" }
     finally { Remove-Item -Force $tmp -ErrorAction SilentlyContinue }
   }
 }

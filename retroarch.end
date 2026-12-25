@@ -205,17 +205,22 @@ gameflix_x16_rom() {
   return 1
 }
 
-# GP2X, Wiz and Caanoo (magiceyes_libretro): dynamically linked games run on
-# the device's firmware libraries. GPH's firmware zips, from the openhandhelds
-# mirror, go in system/magiceyes/firmware and the core unpacks them at its
-# next start (the GP2X's into rootfs, the Wiz's and Caanoo's into
-# firmware/fw/<device>). Caanoo games and EABI Wiz homebrew also need the EABI
-# runtime (Debian armel + magiceyes' SDL shim), a zip of the core's release
-# unpacked into system/magiceyes/rootfs-eabi. Static games do without, so a
-# failed fetch only warns.
+# GP2X, Wiz, Caanoo and OpenPandora (magiceyes_libretro): dynamically linked
+# games run on the device's firmware libraries. GPH's firmware zips, from the
+# openhandhelds mirror, and the Pandora's SuperZaxxon 1.76 go in
+# system/magiceyes/firmware and the core unpacks them at its next start (the
+# GP2X's into rootfs, the Wiz's and Caanoo's into firmware/fw/<device>, the
+# Pandora's libraries into firmware/fw/pandora). Caanoo, Pandora and EABI Wiz
+# games also need the EABI runtime (Debian armel + magiceyes' SDL shims), a
+# zip of the core's release unpacked into system/magiceyes/rootfs-eabi; its
+# pandora/ dir came later, so an older copy is fetched again for Pandora.
+# Static games do without, so a failed fetch only warns.
 gameflix_gph_firmware() {
-  local base="$sysdir/magiceyes" dir="$sysdir/magiceyes/firmware" f have path name
+  local base="$sysdir/magiceyes" dir="$sysdir/magiceyes/firmware" f have path name url eabi="$base/rootfs-eabi/lib/ld-linux.so.3"
   case "$1" in
+    */pandora/*) name="OpenPandora SuperZaxxon 1.76"; f="SuperZaxxon176.zip"; have="$dir/fw/pandora/usr/lib"
+                 url="https://archive.org/download/openpandora-superzaxxon-firmware/$f"
+                 eabi="$base/rootfs-eabi/pandora/libSDL-1.2.so.0" ;;
     */wiz/*) name="Wiz 1.1.0"; f="Wiz_1.1.0_090617.zip"; have="$dir/fw/wiz/lib"
              path="wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f" ;;
     */caanoo/*) name="Caanoo 1.6.1"; f="v1.6.1_rev167_caanoo.zip"; have="$dir/fw/caanoo/lib"
@@ -226,8 +231,8 @@ gameflix_gph_firmware() {
   mkdir -p "$dir"
   if [[ ! -e "$have" && ! -s "$dir/$f" ]]; then
     echo "Fetching the $name firmware ..." >&2
-    if curl -sfL --retry 3 --max-time 900 -o "$dir/$f.part" \
-         "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" &&
+    if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \
+         "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
        unzip -l "$dir/$f.part" >/dev/null 2>&1; then
       mv "$dir/$f.part" "$dir/$f"
     else
@@ -236,15 +241,15 @@ gameflix_gph_firmware() {
     fi
   fi
   case "$1" in
-    */wiz/*|*/caanoo/*)
-      if [[ ! -e "$base/rootfs-eabi/lib/ld-linux.so.3" ]]; then
+    */wiz/*|*/caanoo/*|*/pandora/*)
+      if [[ ! -e "$eabi" ]]; then
         local tmpz; tmpz=$(mktemp)
         echo "Fetching the EABI runtime for $name games ..." >&2
         if curl -sfL --retry 3 --max-time 600 -o "$tmpz" \
              "https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest/magiceyes_rootfs-eabi.zip" &&
            unzip -oq "$tmpz" -d "$base"; then :
         else
-          echo "Could not fetch the EABI runtime - Caanoo games need $base/rootfs-eabi" >&2
+          echo "Could not fetch the EABI runtime - $name games need $base/rootfs-eabi" >&2
         fi
         rm -f "$tmpz"
       fi ;;
