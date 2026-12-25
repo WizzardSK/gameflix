@@ -224,6 +224,26 @@ gameflix_vflash_bios() {
   return 1
 }
 
+# Fukutake StudyBox (mesen2_libretro): the cassette deck's BIOS as
+# system/StudyBox.bin, where Mesen looks for it. No-Intro's StudyBox set holds
+# it as "[BIOS] StudyBox (Japan) (Unl).nes", 256 KB without a header.
+gameflix_studybox_bios() {
+  local dir="$sysdir" tmp rc=1
+  [[ -s "$dir/StudyBox.bin" ]] && return 0
+  mkdir -p "$dir"; tmp=$(mktemp -d)
+  echo "Fetching the StudyBox BIOS ..." >&2
+  gameflix_ia_auth
+  if curl -sfL --location-trusted --max-time 300 ${ia_auth:+-H "Authorization: $ia_auth"} -o "$tmp/b.zip" \
+       "https://archive.org/download/ni-roms/roms/Fukutake%20Publishing%20-%20StudyBox.zip/%5BBIOS%5D%20StudyBox%20%28Japan%29%20%28Unl%29.zip" &&
+     unzip -p "$tmp/b.zip" '*.nes' > "$tmp/StudyBox.bin" &&
+     [[ $(stat -c %s "$tmp/StudyBox.bin" 2>/dev/null) == 262144 ]]; then
+    mv "$tmp/StudyBox.bin" "$dir/StudyBox.bin" && rc=0
+  fi
+  rm -rf "$tmp"
+  [[ $rc -eq 0 ]] || echo "Could not fetch the StudyBox BIOS - put StudyBox.bin into $dir yourself" >&2
+  return $rc
+}
+
 # Bandai Pippin (livadix_libretro): the console's ROM in system/livadix, known
 # to the core by its content. It takes the retail ROM 1.0 as the four chip
 # dumps of MAME's set and the development ROM (1.2 and 1.3 it does not).
@@ -1791,7 +1811,7 @@ if [[ "$core" == *libretro* ]]; then
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the
   # near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi
@@ -1841,6 +1861,13 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
   # so the image is not given to a device (MAME would refuse a .bas)
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_nomedia([[:space:]]|$) ]]; then
     lua_nomedia=1; mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
+  fi
+  # -gameflix_slname: the entry goes by its list's name (famibox:1943), as the
+  # machine searches a list of its own first that has the same short name
+  # (FamicomBox cartridges on famicom, whose nes list holds a 1943 too)
+  if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_slname([[:space:]]|$) ]]; then
+    mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
+    [[ "$src" =~ /mame-sl/([^/]+)\.zip/ && "$rom" != */* ]] && rom="${BASH_REMATCH[1]}:$rom"
   fi
   # -gameflix_pad N: a disk image cut off after its last used sector (TOSEC's
   # Rainbow .cpm), filled up with E5 to N bytes as <name>.img beside the

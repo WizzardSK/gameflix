@@ -1039,6 +1039,32 @@ function Set-LivadixMac([string]$machine, [string]$rom) {
   return $ok
 }
 
+# Fukutake StudyBox (mesen2_libretro): the cassette deck's BIOS as
+# system\StudyBox.bin, out of No-Intro's StudyBox set (256 KB, no header).
+function Install-StudyBoxBios {
+  $dir = Get-RetroArchSystemDir
+  $bin = Join-Path $dir 'StudyBox.bin'
+  if (Test-Path $bin) { return }
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  $tmp = Join-Path ([IO.Path]::GetTempPath()) ('gf' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+  try {
+    Write-Host "Fetching the StudyBox BIOS ..."
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zipPath = Join-Path $tmp 'b.zip'
+    if (-not (Get-IaFile 'https://archive.org/download/ni-roms/roms/Fukutake%20Publishing%20-%20StudyBox.zip/%5BBIOS%5D%20StudyBox%20%28Japan%29%20%28Unl%29.zip' $zipPath)) { throw 'download' }
+    $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+      $ent = $zip.Entries | Where-Object { $_.Name -like '*.nes' } | Select-Object -First 1
+      if (-not $ent -or $ent.Length -ne 262144) { throw 'not the BIOS' }
+      [IO.Compression.ZipFileExtensions]::ExtractToFile($ent, $bin, $true)
+    } finally { $zip.Dispose() }
+  } catch {
+    Remove-Item -Force $bin -ErrorAction SilentlyContinue
+    Write-Host "Could not fetch the StudyBox BIOS - put StudyBox.bin in $dir yourself"
+  } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
 function Install-VFlashBios {
   $dir = Join-Path (Get-RetroArchSystemDir) 'flashem'
   if ((Test-Path (Join-Path $dir '70004.bin')) -or (Test-Path (Join-Path $dir 'vflash_us.bin'))) { return }
@@ -1471,6 +1497,13 @@ try {
     # -gameflix_nomedia: the start script puts the program into memory itself,
     # so the image is not given to a device (MAME would refuse a .bas)
     if ($mameArgs -match '(^|\s)-gameflix_nomedia(\s|$)') { $luaNoMedia = $true; $mameArgs = $mameArgs.Replace($Matches[0], ' ') }
+    # -gameflix_slname: the entry goes by its list's name (famibox:1943), as the
+    # machine searches a list of its own first that has the same short name
+    if ($mameArgs -match '(^|\s)-gameflix_slname(\s|$)') {
+      $mameArgs = $mameArgs.Replace($Matches[0], ' ')
+      $slName = Get-SoftlistName $src
+      if ($slName -and $rom -notmatch '[\\/]') { $rom = "${slName}:$rom" }
+    }
     # -gameflix_exoiigs: an eXoAppleIIGS game, its disks named by eXo's setup
     $exoWords = $null
     if ($mameArgs -match '(^|\s)-gameflix_exoiigs(\s|$)') { $exoWords = Install-ExoIIgs $local; $luaNoMedia = $true; $mameArgs = 'apple2gs' }
@@ -1623,6 +1656,7 @@ try {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
+    if ($coreName -eq 'mesen2_libretro' -and $local -match '\\studybox\\') { Install-StudyBoxBios }
     if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-SymbianFirmware } else { Install-NGageFirmware } }
     if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {
       if (-not (Set-LivadixMac $coreTokens[1] $rom)) { throw 'The Macintosh is missing a file, see above.' }

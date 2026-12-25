@@ -447,3 +447,9 @@
 
 - MAME software lists on `mame_libretro` (VC 4000 family; cx3000tc is a clone of vc4000). Tested 23.12.2026 in MAME 0.264 on the VCS, two cartridges each. Left out after the same test: Toshiba Visicom (green screen), Applied Concepts GGM (LED chess computer), Coleco Total Control 4 (no list in mame-sl).
 - Art: Commons "Videomaster Database Games-Computer.jpg" (Derek Andrews, CC BY-SA 4.0), the table cut away; "Palson CX 3000 F1c.jpg" (console) and "Palson CX 3000 F1.jpg" (background) by José Antonio Ortigueira Amor (CC BY 4.0). Logos as text.
+
+## Fukutake StudyBox - `studybox`, FamicomBox, TI talking toys, I Can Play Piano
+
+- StudyBox: No-Intro's set (`.study` = Mesen's STBX tape format) on `mesen2_libretro` (MesenCE), which finds it by its STBX header although `.study` is not in its extension list. Its BIOS is `system/StudyBox.bin` (256 KB), fetched by `gameflix_studybox_bios` / `Install-StudyBoxBios` from the set's `[BIOS] StudyBox (Japan) (Unl).nes`. Tested 25.12.2026 through the launcher: BIOS fetched, Enjoy English 02 shows the StudyBox title page.
+- FamicomBox (MAME `famibox` list) is a list of the `famicom` platform: NES-type cartridges, run on `famicom -cart`. The famicom machine searches its `nes` list first, which has entries of the same short names (1943), so the row carries `-gameflix_slname`: the launchers name the entry with its list (`famibox:1943`). Tested 25.12.2026: 1943.
+- `snspell`, `snread`, `lantrans` (Texas Instruments Speak & Spell, Speak & Read, Language Translator) and `icanpian` (Fisher-Price I Can Play Piano): MAME software lists, tested 25.12.2026 through the launcher (displays and the piano's menu show). Left out after the same test: Touch & Tell (only the empty grid, the overlay card is not emulated), Toshiba Visicom (green screen in 0.289 too, also with Studio II keypad presses), Game & Watch (No-Intro has bare MCU ROMs without the screen artwork MAME needs).
