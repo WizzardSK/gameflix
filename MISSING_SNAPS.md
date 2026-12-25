@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-25. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,733** of **332,206** games have no snap (93.8 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,844** of **332,654** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -50,6 +50,7 @@ Games on the site without a snap, per platform page, as of 2026-12-25. Regenerat
 | MicroBee | mbee | 116 | 710 | 84 % | Applied_Technology_-_MicroBee |
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
+| GamePark Holdings GP2X | gp2x | 111 | 448 | 75 % | GamePark_Holdings_-_GP2X |
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
 | Nintendo Wii | wii | 101 | 346 | 71 % | Nintendo_-_Wii |
 | APF MP-1000 | apfm1000 | 99 | 142 | 30 % | APF_-_MP-1000 |
@@ -238,3 +239,5 @@ Games on the site without a snap, per platform page, as of 2026-12-25. Regenerat
 | TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
 | Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
 | VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
+
+Not counted (their repo could not be read): GamePark_Holdings_-_Caanoo, GamePark_Holdings_-_GP2X_Wiz, OpenPandora_-_Pandora.
