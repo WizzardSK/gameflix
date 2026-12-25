@@ -1540,6 +1540,13 @@ try {
         [IO.File]::WriteAllBytes($rom, $full)
       }
     }
+    # A SmartMedia card (GP32's -memc) is opened for writing: an image in the
+    # mounted archive is copied beside the downloaded zip once, as in retroarch.end
+    if ($mameArgs -match '(^|\s)-memc(\s|$)' -and $rom -and (Test-Path -LiteralPath $rom -PathType Leaf) -and $rom.StartsWith($MountDir)) {
+      $rw = Join-Path (Split-Path -Parent $local) ([IO.Path]::GetFileName($rom))
+      if (-not (Test-Path -LiteralPath $rw)) { Copy-Item -LiteralPath $rom -Destination $rw }
+      $rom = $rw
+    }
     if ($mameArgs -match "(^|\s)-gameflix_tape\s+'([^']*)'") {
       $luaName = 'tape'; $luaSpec = $Matches[2]; $mameArgs = $mameArgs.Replace($Matches[0], ' ')
     } elseif ($mameArgs -match '(^|\s)-gameflix_rk\s+(be|le)(:(\d+))?') {

@@ -1904,6 +1904,14 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
       { cat "$rom"; head -c $((pad_to - pad_have)) /dev/zero | LC_ALL=C tr '\000' '\345'; } > "$pad_img" && rom="$pad_img"
     fi
   fi
+  # A SmartMedia card (GP32's -memc) is opened for writing and MAME gives up
+  # on one it cannot write: an image in the read-only ~/iso is copied beside
+  # the downloaded zip once (6.12.2026 to 25.12.2026 every GP32 game failed so)
+  if [[ "$mame_args" =~ (^|[[:space:]])-memc([[:space:]]|$) && -f "$rom" && ! -w "$rom" ]]; then
+    rw_img="$(dirname "$1")/$(basename "$rom")"
+    [[ -s "$rw_img" ]] || cp "$rom" "$rw_img"
+    [[ -s "$rw_img" ]] && rom="$rw_img"
+  fi
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_tape[[:space:]]+\'([^\']*)\' ]]; then
     lua_name=tape; lua_spec="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
