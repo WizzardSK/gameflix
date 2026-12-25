@@ -205,6 +205,27 @@ gameflix_x16_rom() {
   return 1
 }
 
+# GP2X (magiceyes_libretro): dynamically linked games run on the firmware's
+# glibc and libraries. GPH's F100 4.0.0 firmware zip (gp2xfs.tar.gz inside),
+# from the openhandhelds mirror, goes in system/magiceyes/firmware; the core
+# unpacks it into system/magiceyes/rootfs at its next start. Static games
+# do without, so a failed fetch only warns.
+gameflix_gp2x_firmware() {
+  local dir="$sysdir/magiceyes/firmware" f="F100_4.0.0_080307.zip"
+  [[ -e "$sysdir/magiceyes/rootfs/lib/ld-linux.so.2" || -s "$dir/$f" ]] && return 0
+  mkdir -p "$dir"
+  echo "Fetching the GP2X firmware (F100 4.0.0) ..." >&2
+  if curl -sfL --retry 3 --max-time 600 -o "$dir/$f.part" \
+       "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2FF100_4.0.0_080307.zip" &&
+     unzip -l "$dir/$f.part" gp2xfs.tar.gz >/dev/null 2>&1; then
+    mv "$dir/$f.part" "$dir/$f"
+    return 0
+  fi
+  rm -f "$dir/$f.part"
+  echo "Could not fetch the GP2X firmware - dynamically linked games need $dir/$f" >&2
+  return 1
+}
+
 # VTech V.Flash (flashem_libretro): the core wants a boot ROM in
 # system/flashem, 70004.bin (German) or vflash_us.bin (US). No BIOS pack has
 # either; the US NOR dump on archive.org is vflash_us.bin (md5 60b1ef08...).
@@ -1730,6 +1751,7 @@ if [[ "$core" == *libretro* ]]; then
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     livadix_libretro) corerel="https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest" ;;
+    magiceyes_libretro) corerel="https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the
     # fork's release only where the buildbot has no build of it (armhf)
     dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
@@ -1811,7 +1833,7 @@ if [[ "$core" == *libretro* ]]; then
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the
   # near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */magiceyes_libretro.so) gameflix_gp2x_firmware ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi

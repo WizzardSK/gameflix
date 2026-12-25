@@ -609,6 +609,14 @@ IFS=";"; for each in "${roms[@]}"; do
       [[ "$line" =~ ^[^/]+/roms/[^/]+\.zip$ ]] || continue
       set2="${line2##*/}"
     fi
+    # the openhandhelds mirror is one zip of the whole site: the GP2X games are
+    # the zips under its freeware categories (Arcade, Puzzle and Board Games,
+    # ...), each as it was published, with its .gpe and data; the launcher
+    # fetches the one zip and the core starts the .gpe in it
+    if [[ "${rom[0]}" == gp2x ]]; then
+      [[ "$line" =~ ^dl\.openhandhelds\.org/gp2x/uploads/Home/gp2x\ -\ Games/Games\ -\ Freeware/[^/]+/[^/]+\.zip$ ]] || continue
+      set2="${line2##*/}"
+    fi
     [[ -n "$arcade_src" && -n "${mame_nogame[$set2]}" ]] && continue
     # a disc image lying loose in the NAOMI set (gdl-0032.chd, Radirgy's) is
     # not a game: a GD-ROM game is its zip, the launcher fetches the disc

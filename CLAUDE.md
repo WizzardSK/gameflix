@@ -473,3 +473,11 @@
 - No-Intro "Yamaha - Copera.zip" (8 `.ic1` cartridges) on `picodrive_libretro`. Copera support (Sega Pico + YMZ263B MMA, OPL3 and ADPCM, matched by CRC32 in `carthw.cfg`) is on the `copera` branch of WizzardSK/picodrive and in a PR to libretro/picodrive (25.12.2026): until it is merged and on the buildbot the games do not start. Tested with the fork's CI arm64 build: titles and FM/ADPCM sound. mame-sl `copera` (also Alice in Oshare-Land) left out until then; MAME's driver has no OPL3.
 - Snaps: WizzardSK/Yamaha_-_Copera (25.12.2026), our own from the fork's build, 320x224 like the PICO repo; 6 of 8. Copera no Chikyuu Daisuki and Mike to Asobou stay black up to 7200 frames (probably waiting for the pen or a page).
 - Art: Commons has no free picture of the Copera: the console picture is text, the background the emulated Melody Land title (in mkthumbs.py's KEEP). Logo as text.
+
+## GamePark Holdings GP2X - `gp2x`
+
+- Source: the openhandhelds mirror `openhandhelds032019/openhandhelds.zip` (one 22 GB zip of the whole site, top folder `openhandhelds/`). `generate.sh` keeps only the zips under `dl.openhandhelds.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/<category>/` (450 games, each as it was published, with its `.gpe` and data) and shows the zip's name.
+- Core `magiceyes_libretro` (WizzardSK/magiceyes-libretro, release `libretro-latest`, Linux x86_64/aarch64 + Windows), fetched like GSplus; it takes the zip and starts the `.gpe` in it.
+- Dynamically linked games need the GP2X's glibc and libraries: the launchers (gameflix_gp2x_firmware / Install-Gp2xFirmware) fetch GPH's F100 4.0.0 firmware (`gp2x - Firmwares/F100_4.0.0_080307.zip` from the same mirror, 28 MB) into `system/magiceyes/firmware`, and the core unpacks its `gp2xfs.tar.gz` into `system/magiceyes/rootfs` at the next start. Static games run without it.
+- Tested 25.12.2026 on the aarch64 Chromebook through the bash launcher (local build of the deployed one with the new table line) and RetroArch: Mad Bomber (game, core and firmware fetched, rootfs staged, game loaded). PowerShell untested (no pwsh here).
+- Art: Commons "GP2X-F200-Photo1.png" (Nicosmos, CC BY-SA 3.0; the reflection cut off), the background on a dark blue gradient. Logo: Commons "GP2X logo.svg" (public domain).

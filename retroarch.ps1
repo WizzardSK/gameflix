@@ -713,7 +713,7 @@ function Resolve-LibretroCore([string]$name) {
   $onBuildbot = {
     try { Invoke-WebRequest -UseBasicParsing -Method Head -Uri $bbzip -TimeoutSec 30 | Out-Null; $true } catch { $false }
   }
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'magiceyes_libretro' { 'https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would
     # replace it: look for a newer release at most once a day (GitHub answers
@@ -962,6 +962,25 @@ function Set-CspGame([string]$machine, [string]$rom) {
   Remove-Item -LiteralPath "$rom.autotype" -Force -ErrorAction SilentlyContinue
   if ($type.Count) { Set-Content -LiteralPath "$rom.autotype" -Encoding ASCII -Value $type }
   return $rom
+}
+
+# GP2X (magiceyes_libretro): GPH's F100 4.0.0 firmware zip in
+# system\magiceyes\firmware, as gameflix_gp2x_firmware in retroarch.end; the
+# core unpacks it into system\magiceyes\rootfs for dynamically linked games.
+function Install-Gp2xFirmware {
+  $sys = Join-Path (Get-RetroArchSystemDir) 'magiceyes'
+  $dir = Join-Path $sys 'firmware'
+  $zip = Join-Path $dir 'F100_4.0.0_080307.zip'
+  if ((Test-Path (Join-Path $sys 'rootfs\lib\ld-linux.so.2')) -or (Test-Path $zip)) { return }
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  Write-Host "Fetching the GP2X firmware (F100 4.0.0) ..."
+  try {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2FF100_4.0.0_080307.zip' -OutFile "$zip.part" -TimeoutSec 600
+    Move-Item -Force "$zip.part" $zip
+  } catch {
+    Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue
+    Write-Host "Could not fetch the GP2X firmware - dynamically linked games need $zip"
+  }
 }
 
 # Bandai Pippin (livadix_libretro): the console's ROMs in system\livadix, as
@@ -1656,6 +1675,7 @@ try {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
+    if ($coreName -eq 'magiceyes_libretro') { Install-Gp2xFirmware }
     if ($coreName -eq 'mesen2_libretro' -and $local -match '\\studybox\\') { Install-StudyBoxBios }
     if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-SymbianFirmware } else { Install-NGageFirmware } }
     if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {
