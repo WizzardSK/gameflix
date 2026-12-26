@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-26. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,926** of **333,025** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,925** of **333,032** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -60,7 +60,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Palm OS | palm | 88 | 269 | 67 % | Mobile_-_Palm_OS_-Digital- |
 | Microsoft Windows 3.x | win3x | 87 | 1,138 | 92 % | Microsoft_-_Windows_3.x |
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
-| OpenPandora Pandora | pandora | 83 | 112 | 26 % | OpenPandora_-_Pandora |
+| OpenPandora Pandora | pandora | 82 | 112 | 27 % | OpenPandora_-_Pandora |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
@@ -222,22 +222,22 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (74)
+## Complete (75)
 
 | | | | | |
 |---|---|---|---|---|
 | Amstrad PCW | Atari VCS | Atari XEGS | Bandai Playdia | Bandai Super Vision 8000 |
 | ChaiLove | Commodore VIC-10 | Dingoo A320 (Dingux) | Ei Pecom 64 | Emerson Arcadia 2001 |
-| Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer | Exel EXL 100 | Gaelco PowerVR |
-| Gakken Compact Vision TV Boy | GamePark Caanoo | GamePark GP2X Wiz | GCW Zero (OpenDingux) | Hanimex Pencil II |
-| IBM PCjr | Interton VC 4000 | Juku | Lutro | Mattel HyperScan |
-| Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision | MiyooCFW | NEC PC-6000 |
-| NEC PC-8201 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo |
-| Palson CX 3000 Tele Computer | Panasonic 3DO | RetroFW | Sammy Atomiswave | ScummVM |
-| Sega Chihiro | Sega Hikaru | Sega Lindbergh | Sega Model 1 | Sega Model 2 |
-| Sega Model 3 | Sega MSU-MD | Sega Multivision | Sega Naomi 1 | Sega Naomi 2 |
-| Sega ST-V | Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita |
-| Sport Vii | Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com |
-| TimeTop GameKing | TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 |
-| Uzebox | Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 |
-| VM Labs Nuon | VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |
+| Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer | Exel EXL 100 | FunKey S |
+| Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo | GamePark GP2X Wiz | GCW Zero (OpenDingux) |
+| Hanimex Pencil II | IBM PCjr | Interton VC 4000 | Juku | Lutro |
+| Mattel HyperScan | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision | MiyooCFW |
+| NEC PC-6000 | NEC PC-8201 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini |
+| Nintendo Sufami Turbo | Palson CX 3000 Tele Computer | Panasonic 3DO | RetroFW | Sammy Atomiswave |
+| ScummVM | Sega Chihiro | Sega Hikaru | Sega Lindbergh | Sega Model 1 |
+| Sega Model 2 | Sega Model 3 | Sega MSU-MD | Sega Multivision | Sega Naomi 1 |
+| Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket |
+| Sony PlayStation Vita | Sport Vii | Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A |
+| Tiger Game.com | TimeTop GameKing | TimeTop GameKing 3 | Tomy Tutor | Triforce |
+| Unisonic Champion 2711 | Uzebox | Video Information System | VideoArt | VideoBrain FamilyComputer |
+| Vircon32 | VM Labs Nuon | VTech Socrates | VTech V.Flash | VTech V.Smile Baby |
