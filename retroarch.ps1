@@ -973,6 +973,7 @@ function Install-GphFirmware([string]$local) {
   $dir = Join-Path $base 'firmware'
   $url = $null; $eabiFile = 'rootfs-eabi\lib\ld-linux.so.3'
   if ($local -match '\\pandora\\') { $name = 'OpenPandora SuperZaxxon 1.76'; $f = 'SuperZaxxon176.zip'; $have = Join-Path $dir 'fw\pandora\usr\lib'; $url = "https://archive.org/download/openpandora-superzaxxon-firmware/$f"; $eabi = $true; $eabiFile = 'rootfs-eabi\pandora\libSDL-1.2.so.0' }
+  elseif ($local -match '\\webos\\') { $name = 'webOS 3.0.5 (HP TouchPad Doctor)'; $f = 'webosdoctorp305hstnhwifi.jar'; $have = Join-Path $dir 'fw\webos\lib\ld-linux.so.3'; $url = "https://archive.org/download/webOSDoctors/$f"; $eabi = $true; $eabiFile = 'rootfs-eabi\pandora\libpdl.so' }
   elseif ($local -match '\\wiz\\') { $name = 'Wiz 1.1.0'; $f = 'Wiz_1.1.0_090617.zip'; $have = Join-Path $dir 'fw\wiz\lib'; $path = "wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f"; $eabi = $true }
   elseif ($local -match '\\gcw0\\') { $name = 'GCW Zero (OpenDingux rescue CD)'; $f = 'opendingux-rescue-cd-v0.3.iso'; $have = Join-Path $dir 'fw\gcw0\lib\ld-uClibc.so.0'; $url = "https://archive.org/download/opendingux-rescue-cd-v0.3/$f"; $eabi = $false }
   elseif ($local -match '\\retrofw\\') { $name = 'RetroFW 2.3'; $f = 'retrofw-2.3-rootfs.squashfs'; $have = Join-Path $dir 'fw\retrofw\lib\ld-uClibc.so.0'; $url = 'https://github.com/retrofw/retrofw.github.io/releases/download/v2.3/rootfs.squashfs'; $eabi = $false }
@@ -1003,6 +1004,21 @@ function Install-GphFirmware([string]$local) {
       Expand-Archive -LiteralPath $tmp -DestinationPath $base -Force
     } catch { Write-Host "Could not fetch the EABI runtime - $name games need $base\rootfs-eabi" }
     finally { Remove-Item -Force $tmp -ErrorAction SilentlyContinue }
+  }
+  # webOS: the Palm Pre device and the screen rotation per app (webos_opts.tsv, as the bash launcher)
+  if ($local -match '\\webos\\') {
+    $lst = Join-Path $CacheDir 'webos_opts.tsv'
+    if (-not (Test-Path -LiteralPath $lst) -or ((Get-Item -LiteralPath $lst).LastWriteTime -lt (Get-Date).AddDays(-7))) {
+      try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -OutFile $lst -Uri 'https://wizzardsk.github.io/webos_opts.tsv' } catch { }
+    }
+    $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\magiceyes'
+    $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($local) + '.opt')
+    $leaf = Split-Path -Leaf $local
+    $row = if (Test-Path -LiteralPath $lst) { Get-Content -LiteralPath $lst | Where-Object { ($_ -split "`t")[0] -eq $leaf } | Select-Object -First 1 }
+    if ($row -and -not (Test-Path -LiteralPath $opt)) {
+      New-Item -ItemType Directory -Force -Path $optDir | Out-Null
+      Set-Content -LiteralPath $opt -Value ((($row -split "`t", 2)[1]) -split '\|')
+    }
   }
 }
 

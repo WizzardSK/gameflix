@@ -214,6 +214,9 @@ gameflix_x16_rom() {
 # games also need the EABI runtime (Debian armel + magiceyes' SDL shims), a
 # zip of the core's release unpacked into system/magiceyes/rootfs-eabi; its
 # pandora/ dir came later, so an older copy is fetched again for Pandora.
+# webOS (HP TouchPad) games: the TouchPad's webOS Doctor (a jar holding the
+# root filesystem) goes in firmware too, and libpdl.so in rootfs-eabi/pandora
+# came later still, so an EABI runtime without it is fetched again.
 # Static games do without, so a failed fetch only warns.
 gameflix_gph_firmware() {
   local base="$sysdir/magiceyes" dir="$sysdir/magiceyes/firmware" f have path name url eabi="$base/rootfs-eabi/lib/ld-linux.so.3"
@@ -221,6 +224,9 @@ gameflix_gph_firmware() {
     */pandora/*) name="OpenPandora SuperZaxxon 1.76"; f="SuperZaxxon176.zip"; have="$dir/fw/pandora/usr/lib"
                  url="https://archive.org/download/openpandora-superzaxxon-firmware/$f"
                  eabi="$base/rootfs-eabi/pandora/libSDL-1.2.so.0" ;;
+    */webos/*) name="webOS 3.0.5 (HP TouchPad Doctor)"; f="webosdoctorp305hstnhwifi.jar"; have="$dir/fw/webos/lib/ld-linux.so.3"
+               url="https://archive.org/download/webOSDoctors/$f"
+               eabi="$base/rootfs-eabi/pandora/libpdl.so" ;;
     */wiz/*) name="Wiz 1.1.0"; f="Wiz_1.1.0_090617.zip"; have="$dir/fw/wiz/lib"
              path="wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f" ;;
     */caanoo/*) name="Caanoo 1.6.1"; f="v1.6.1_rev167_caanoo.zip"; have="$dir/fw/caanoo/lib"
@@ -257,7 +263,7 @@ gameflix_gph_firmware() {
     fi
   fi
   case "$1" in
-    */wiz/*|*/caanoo/*|*/pandora/*)
+    */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*)
       if [[ ! -e "$eabi" ]]; then
         local tmpz; tmpz=$(mktemp)
         echo "Fetching the EABI runtime for $name games ..." >&2
@@ -268,6 +274,25 @@ gameflix_gph_firmware() {
           echo "Could not fetch the EABI runtime - $name games need $base/rootfs-eabi" >&2
         fi
         rm -f "$tmpz"
+      fi ;;
+  esac
+  # webOS apps made for the phones run as a Palm Pre, and games drawing for a turned
+  # device get the core's screen rotation: webos_opts.tsv on the site (app file, then
+  # the options file's lines separated by "|"; refetched weekly) becomes the app's own
+  # options file, unless that file is there already (the user's pick)
+  case "$1" in
+    */webos/*)
+      local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" lst n opt line
+      lst="$cache/webos_opts.tsv"; mkdir -p "$cache"
+      if [[ ! -s "$lst" || -n "$(find "$lst" -mtime +7 2>/dev/null)" ]]; then
+        curl -sfL --max-time 60 -o "$lst.tmp" "https://wizzardsk.github.io/webos_opts.tsv" && mv "$lst.tmp" "$lst"
+        rm -f "$lst.tmp"
+      fi
+      n="${1##*/}"; opt="$radir/config/magiceyes/${n%.*}.opt"
+      line=$([[ -s "$lst" ]] && awk -F'\t' -v n="$n" '$1 == n { print $2; exit }' "$lst")
+      if [[ ! -e "$opt" && -n "$line" ]]; then
+        mkdir -p "$radir/config/magiceyes"
+        printf '%s\n' "$line" | tr '|' '\n' > "$opt"
       fi ;;
   esac
   return 0

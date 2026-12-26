@@ -510,6 +510,16 @@
 - Tested 26.12.2026 on the VCS through the core's smoke host (the update OPK as firmware). The launchers' fetch is untested.
 - Art: no free picture of the RS-90 exists (Commons, Openverse): the console picture and the logo are text, the background Homing Fever (from the snaps) on a dark blue gradient (in mkthumbs.py's KEEP).
 
+## Palm webOS - `webos`
+
+- Source: archive.org `webosappcatalog` (the HP/Palm App Catalog backup, `.ipk` packages at the item's root). Most of it is web apps (HTML/JS for Luna); only the PDK games (native ARM, SDL 1.2 + libpdl) run in the core. The 145 that show a picture are listed in `webos_games.tsv` (package file, title from the catalog's metadata; titles that occur twice get their version or package id), and `generate.sh` shows only those, under those titles.
+- Core `magiceyes_libretro` (device 3 with webOS paths): the `.ipk` is unpacked into `<saves>/magiceyes/cache/ipk/` and the app's `appinfo.json` main runs on rootfs-eabi with the core's `libpdl.so` and SDL shim (Palm's `SDL_WebOsHook*`, multi-touch as the mouse). Two core options matter: `magiceyes_webos_device` (HP TouchPad 1024x768 webOS 3.0.5, or Palm Pre 320x480 webOS 2.2.4 for the phone apps) and `magiceyes_webos_rotation` (Automatic follows PDL_SetOrientation on a portrait picture, right for most phone games; TouchPad games say nothing reliable). libretro 44e06b0 (26.12.2026).
+- `webos_opts.tsv` (package file, then the options file's lines separated by `|`) gives 88 phone apps the Pre and 34 games their rotation; the launchers (bash and PowerShell) fetch it from the site weekly and write it as the app's own options file (`config/magiceyes/<app>.opt`) when there is none yet. Phone apps: the catalog's games without TouchPad support, plus those whose picture in a TouchPad run was phone-sized. Rotations were read off the snaps.
+- Firmware: the launchers fetch the TouchPad's webOS Doctor 3.0.5 (`webOSDoctors/webosdoctorp305hstnhwifi.jar`, 234 MB) into `system/magiceyes/firmware`; the core stages its root filesystem into `firmware/fw/webos`. The EABI runtime is fetched again when it lacks `pandora/libpdl.so`.
+- Snaps: WizzardSK/Palm_-_webOS (26.12.2026), our own from the core's smoke host on the VCS (2400 frames, a few presses), TouchPad pictures halved to 512x384, phone pictures 320x480 / 480x320, turned as the rotation option turns them, 145 of 145.
+- Left out: catalog games that show nothing in the core (121 of 266 PDK apps). 10tons' engine games (Iron Worm, King Oddball, Swing Worm...) abort on a glibc double free; EA's Scrabble, Risk and Worms crash in stdio; the rest crash, wait on Luna services or draw nothing (not investigated one by one).
+- Art: console a drawn TouchPad with Azkend HD on its screen; background Heroes of Kalevala HD on a dark brown gradient; logo Commons "Palm webOS logo.svg" (public domain) in light grey.
+
 ## OpenPandora Pandora - `pandora`
 
 - Source: TOSEC `tosec-main/OpenPandora/Pandora/Games/OpenPandora Pandora - Games (TOSEC-v2022-06-08).zip`, one zip per package, each holding the `.pnd` (a squashfs image with its PXML appended).

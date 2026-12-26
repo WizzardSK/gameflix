@@ -22,7 +22,7 @@ echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
 for file in retroarch.sh retroarch.ps1 mame_deps.tsv mame_latest.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
 mkdir -p ~/gameflix/fonts && cp fonts/* ~/gameflix/fonts/
-mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/
+mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/
 echo 'gameflix_lookup_src() { src=""; case "$1" in' > ~/gameflix/urls.sh
 # Windows launcher data: KEY<TAB>core<TAB>ext<TAB>src (parsed by retroarch.ps1)
 : > ~/gameflix/launch.tsv
@@ -369,6 +369,10 @@ gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyr
 # FunKey S: the wiki's .opk that are games and show a picture in the core
 rs90_games='\.opk$'
 funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
+# webOS: the app catalog's PDK games that show a picture in the core, with their
+# titles (webos_games.tsv: file, title); the rest of the catalog is web apps
+declare -A webos_name
+while IFS=$'\t' read -r f t; do [[ -n "$f" ]] && webos_name[$f]="$t"; done < webos_games.tsv
 retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
 mame_fetch_end=$(date +%s)
 echo "=== MAME SOFTLIST NAMES DONE: ${#mame_name[@]} entries in $((mame_fetch_end - mame_fetch_start))s ==="
@@ -647,6 +651,7 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
+  [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos_games.tsv) "$cachefile")
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -710,7 +715,11 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
+    [[ "${rom[0]}" == webos && -z "${webos_name[$line]}" ]] && continue
     display_name="$set2"
+    if [[ "${rom[0]}" == webos ]]; then
+      display_name="${webos_name[$line]//&/&amp;}"; display_name="${display_name//</&lt;}"; display_name="${display_name//>/&gt;}"
+    fi
     [[ "${rom[0]}" == namco2x6 ]] && display_name="${line2#NM[0-9][0-9][0-9][0-9][0-9]* - }"
     # An Atari VCS entry is a folder named after the game, with no extension
     # to strip ("B.S.U - Blow Stuff Up"), and "_ " where the title has a
