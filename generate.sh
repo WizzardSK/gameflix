@@ -326,7 +326,13 @@ declare -A oh_games=(
   [wiz]='dl.openhandhelds.org/wiz/uploads/Home/WIZ - Games/Games - Freeware/'
   [caanoo]='dl.openhandhelds.org/caanoo/uploads/Home/Caanoo - Games/Games - Freeware/'
   [dingoo]='dl.openhandhelds.org/dingoo/uploads/Home/Dingoo - Games/Games - Freeware/'
+  [miyoo]='Miyoo/Google Drive Backup/'
 )
+# Miyoo (MiyooCFW): the collection's Emulators and Other Ports folders are
+# mostly emulators and tools; its games are these zips, the ones that show a
+# picture in magiceyes_libretro (Cave Story and OpenTyrian are in both
+# folders: one copy each)
+miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 declare -A oh_skip
 while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv
 # 0 when $2 (a line of the listing) is one of platform $1's games
@@ -334,6 +340,7 @@ oh_game() {
   local pre="${oh_games[$1]}" rest
   [[ "$2" == "$pre"* ]] || return 1
   rest="${2#"$pre"}"
+  [[ "$1" != miyoo || "$rest" =~ $miyoo_games ]] || return 1
   [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ && -z "${oh_skip[$1/${2##*/}]}" ]]
 }
 # GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are

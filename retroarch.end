@@ -229,6 +229,8 @@ gameflix_gph_firmware() {
               url="https://archive.org/download/opendingux-rescue-cd-v0.3/$f" ;;
     */retrofw/*) name="RetroFW 2.3"; f="retrofw-2.3-rootfs.squashfs"; have="$dir/fw/retrofw/lib/ld-uClibc.so.0"
                  url="https://github.com/retrofw/retrofw.github.io/releases/download/v2.3/rootfs.squashfs" ;;
+    */miyoo/*) name="MiyooCFW"; f="miyoocfw-rootfs.tar.xz"; have="$dir/fw/miyoo/lib/ld-uClibc.so.0"
+               url="https://raw.githubusercontent.com/MiyooCFW/sdcard/fb3b56c071e432e99381b9369e7c35d264bc4390/rootfs.tar.xz" ;;
     */dingoo/*) name="Dingux"; f="Dingux Filesystem and GMENU2X setup pack.zip"; have="$dir/fw/dingux/lib/ld-uClibc.so.0"
                 path="dingoo%2Fuploads%2FHome%2FDingoo%20-%20Applications%2FSystem%20Apps%2FDingux%20Filesystem%20and%20GMENU2X%20setup%20pack.zip" ;;
     *) name="GP2X F100 4.0.0"; f="F100_4.0.0_080307.zip"; have="$base/rootfs/lib/ld-linux.so.2"
@@ -241,6 +243,7 @@ gameflix_gph_firmware() {
          "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
        { { [[ "$f" == *.iso ]] && [[ "$(dd if="$dir/$f.part" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]]; } ||
          { [[ "$f" == *.squashfs ]] && [[ "$(head -c 4 "$dir/$f.part")" == hsqs ]]; } ||
+         { [[ "$f" == *.xz ]] && [[ "$(head -c 5 "$dir/$f.part" | tail -c 4)" == 7zXZ ]]; } ||
          unzip -l "$dir/$f.part" >/dev/null 2>&1; }; then
       mv "$dir/$f.part" "$dir/$f"
     else
