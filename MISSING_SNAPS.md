@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-26. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,932** of **333,013** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,926** of **333,013** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -57,10 +57,10 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Microsoft MSX2 | msx2 | 97 | 1,467 | 93 % | Microsoft_-_MSX2 |
 | Orion 128 | orion128 | 97 | 195 | 50 % | Orion_-_128 |
 | Fujitsu Micro 7 | fm7 | 95 | 752 | 87 % | Fujitsu_-_Micro_7 |
-| OpenPandora Pandora | pandora | 89 | 112 | 21 % | OpenPandora_-_Pandora |
 | Palm OS | palm | 88 | 269 | 67 % | Mobile_-_Palm_OS_-Digital- |
 | Microsoft Windows 3.x | win3x | 87 | 1,138 | 92 % | Microsoft_-_Windows_3.x |
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
+| OpenPandora Pandora | pandora | 83 | 112 | 26 % | OpenPandora_-_Pandora |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
@@ -241,3 +241,5 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
 | Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
 | VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
+
+Not counted (their repo could not be read): MiyooCFW_-_MiyooCFW.
