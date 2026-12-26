@@ -229,6 +229,8 @@ gameflix_gph_firmware() {
               url="https://archive.org/download/opendingux-rescue-cd-v0.3/$f" ;;
     */retrofw/*) name="RetroFW 2.3"; f="retrofw-2.3-rootfs.squashfs"; have="$dir/fw/retrofw/lib/ld-uClibc.so.0"
                  url="https://github.com/retrofw/retrofw.github.io/releases/download/v2.3/rootfs.squashfs" ;;
+    */funkey/*) name="FunKey-OS 2.3.0 SDK"; f="FunKey-sdk-2.3.0.tar.gz"; have="$dir/fw/funkey/lib/ld-musl-armhf.so.1"
+                url="https://github.com/FunKey-Project/FunKey-OS/releases/download/FunKey-OS-2.3.0/$f" ;;
     */miyoo/*) name="MiyooCFW"; f="miyoocfw-rootfs.tar.xz"; have="$dir/fw/miyoo/lib/ld-uClibc.so.0"
                url="https://raw.githubusercontent.com/MiyooCFW/sdcard/fb3b56c071e432e99381b9369e7c35d264bc4390/rootfs.tar.xz" ;;
     */dingoo/*) name="Dingux"; f="Dingux Filesystem and GMENU2X setup pack.zip"; have="$dir/fw/dingux/lib/ld-uClibc.so.0"
@@ -244,6 +246,7 @@ gameflix_gph_firmware() {
        { { [[ "$f" == *.iso ]] && [[ "$(dd if="$dir/$f.part" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]]; } ||
          { [[ "$f" == *.squashfs ]] && [[ "$(head -c 4 "$dir/$f.part")" == hsqs ]]; } ||
          { [[ "$f" == *.xz ]] && [[ "$(head -c 5 "$dir/$f.part" | tail -c 4)" == 7zXZ ]]; } ||
+         { [[ "$f" == *.tar.gz ]] && gzip -t "$dir/$f.part" 2>/dev/null; } ||
          unzip -l "$dir/$f.part" >/dev/null 2>&1; }; then
       mv "$dir/$f.part" "$dir/$f"
     else

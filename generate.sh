@@ -38,7 +38,7 @@ mounted_file=$(mktemp)
 
 # Mount each unique IA item once: archive:ni-roms -> ~/mount/ni-roms
 while IFS= read -r path; do
-  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* ]] && continue
+  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* || "$path" == wiki:* ]] && continue
   aftercolon="${path#*:}"; item="${aftercolon%%/*}"
   if ! grep -qx "$item" "$mounted_file" 2>/dev/null; then
     ((item_count++))
@@ -70,6 +70,23 @@ while IFS= read -r path; do
         python3 -c 'import json,sys
 for a in json.load(sys.stdin).get("assets", []): print(a["name"] + "\t" + str(a["size"]))' > "$cache/$h.gh" 2>/dev/null
       cut -f1 "$cache/$h.gh" > "$cache/$h.txt"; cp "$cache/$h.gh" "$cache/$h.size"; rm -f "$cache/$h.gh"
+    elif [[ "$path" == wiki:* ]]; then
+      # wiki:<host>/<ext>: the files of that extension uploaded to a MediaWiki
+      # (the FunKey wiki's .opk), each one game, fetched through
+      # Special:Redirect/file
+      wk="${path#wiki:}"
+      python3 - "https://${wk%%/*}/w/api.php" "${wk#*/}" > "$cache/$h.wk" 2>/dev/null <<'PY'
+import json, sys, urllib.parse, urllib.request
+api, ext, cont = sys.argv[1], "." + sys.argv[2].lower(), {}
+while True:
+    q = {"action": "query", "list": "allimages", "aiprop": "size", "ailimit": "500", "format": "json", **cont}
+    d = json.load(urllib.request.urlopen(urllib.request.Request(api + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "gameflix"})))
+    for f in d["query"]["allimages"]:
+        if f["name"].lower().endswith(ext): print(f["name"] + "\t" + str(f["size"]))
+    if "continue" not in d: break
+    cont = d["continue"]
+PY
+      cut -f1 "$cache/$h.wk" > "$cache/$h.txt"; cp "$cache/$h.wk" "$cache/$h.size"; rm -f "$cache/$h.wk"
     elif [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
       tmp=$(mktemp); wget -q "$url" -O "$tmp"
@@ -349,6 +366,8 @@ gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyr
 # RetroFW's repacked .opk that show a picture in the core (griffon stays on its
 # loading bar; barbiesa, shooter and skifree are Python; fruity and xump start
 # through scripts the core does not follow yet)
+# FunKey S: the wiki's .opk that are games and show a picture in the core
+funkey_games='^(Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
 retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
 mame_fetch_end=$(date +%s)
 echo "=== MAME SOFTLIST NAMES DONE: ${#mame_name[@]} entries in $((mame_fetch_end - mame_fetch_start))s ==="
@@ -625,6 +644,7 @@ IFS=";"; for each in "${roms[@]}"; do
   fi
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
+  [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -686,6 +706,7 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == namco2x6 && "$line" != *.acgame ]] && continue
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
+    [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     display_name="$set2"
     [[ "${rom[0]}" == namco2x6 ]] && display_name="${line2#NM[0-9][0-9][0-9][0-9][0-9]* - }"
     # An Atari VCS entry is a folder named after the game, with no extension
@@ -771,6 +792,9 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ "${rom[1]}" == github:* ]]; then
     gh_spec="${rom[1]#github:}"
     src="https://github.com/${gh_spec%@*}/releases/download/${gh_spec##*@}/"
+  elif [[ "${rom[1]}" == wiki:* ]]; then
+    wk="${rom[1]#wiki:}"
+    src="https://${wk%%/*}/wiki/Special:Redirect/file/"
   elif [[ "${rom[1]}" == archive:* ]]; then
     if [[ -f "$cache/$cachehash.path" ]]; then
       eff_path=$(<"$cache/$cachehash.path")
