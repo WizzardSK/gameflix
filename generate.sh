@@ -38,7 +38,7 @@ mounted_file=$(mktemp)
 
 # Mount each unique IA item once: archive:ni-roms -> ~/mount/ni-roms
 while IFS= read -r path; do
-  [[ "$path" != *:* || "$path" == https://* ]] && continue
+  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* ]] && continue
   aftercolon="${path#*:}"; item="${aftercolon%%/*}"
   if ! grep -qx "$item" "$mounted_file" 2>/dev/null; then
     ((item_count++))
@@ -62,7 +62,15 @@ while IFS= read -r path; do
   [ -s "$cache/$h.txt" ] && [ -e "$cache/$h.size" ] && continue
   (
     : > "$cache/$h.size"
-    if [[ "$path" == https://* ]]; then
+    if [[ "$path" == github:* ]]; then
+      # github:<owner>/<repo>@<tag>: the files of that release, each one game
+      # (RetroFW's repacked .opk), fetched from its download URL
+      gh_spec="${path#github:}"
+      curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "https://api.github.com/repos/${gh_spec%@*}/releases/tags/${gh_spec##*@}" |
+        python3 -c 'import json,sys
+for a in json.load(sys.stdin).get("assets", []): print(a["name"] + "\t" + str(a["size"]))' > "$cache/$h.gh" 2>/dev/null
+      cut -f1 "$cache/$h.gh" > "$cache/$h.txt"; cp "$cache/$h.gh" "$cache/$h.size"; rm -f "$cache/$h.gh"
+    elif [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
       tmp=$(mktemp); wget -q "$url" -O "$tmp"
       # awk in the C locale throughout: zips name files in CP437 as often as
@@ -747,7 +755,10 @@ IFS=";"; for each in "${roms[@]}"; do
   done < "$cachefile"
   prev_romfolder="$romfolder"; prev_imagepath="${rom[5]// /_}"; prev_platform="${rom[0]}"
   src=""
-  if [[ "${rom[1]}" == archive:* ]]; then
+  if [[ "${rom[1]}" == github:* ]]; then
+    gh_spec="${rom[1]#github:}"
+    src="https://github.com/${gh_spec%@*}/releases/download/${gh_spec##*@}/"
+  elif [[ "${rom[1]}" == archive:* ]]; then
     if [[ -f "$cache/$cachehash.path" ]]; then
       eff_path=$(<"$cache/$cachehash.path")
     else
