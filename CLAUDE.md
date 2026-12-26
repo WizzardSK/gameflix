@@ -492,6 +492,15 @@
 - Tested 26.12.2026 on the VCS through the core's smoke host (all 113 Dingux zips). The launcher fetch is untested.
 - Art: Commons "Dingooblack.jpg" (EzequielBrz, public domain), cut out by its dark body, on a dark blue gradient. Logo as text.
 
+## GCW Zero (OpenDingux) - `gcw0`
+
+- Source: archive.org `RG350` (102 `.opk`, mostly emulators). The 13 games among them that show a picture in the core are listed (`gcw0_games` in generate.sh): apricots, Biniax2, blockrage, CaveStory, freedink, oda_freedoom, opentyrian_r1055, puzzletube, SameGoo, SDLQuake2, snowman, spout, supertux. Left out: griffon (stays on its loading bar), OpenBOR (engine without paks), MineSweeper (BREAK at start), smw_gcw0 (missing data), KOF, stringrolled, dividead, hocoslamfy, AstroLander, powder (no picture).
+- Core `magiceyes_libretro`: an `.opk` (a gzip squashfs) is unpacked into `<saves>/magiceyes/cache/opk/<name>` and the Exec= of its `default.gcw0.desktop` runs on the console's libraries (uClibc 0.9.33 NPTL, SDL 1.2 fbcon), asynchronous timing like every MIPS title. No sound yet (the console's SDL plays only through ALSA, which the core does not serve; SDL gets the dummy driver), no analog stick.
+- Firmware: the launchers fetch archive.org `opendingux-rescue-cd-v0.3` (`opendingux-rescue-cd-v0.3.iso`, 70 MB, May 2014) into `system/magiceyes/firmware`; the core stages lib, usr/lib and the ALSA config of the console's rootfs (inside the ISO's xz cpio, in a FAT32 image) into `firmware/fw/gcw0`. The 2023 OpenDingux update OPK is not usable: its SDL draws only through KMS/DRM.
+- Snaps: WizzardSK/Game_Consoles_Worldwide_-_GCW_Zero (26.12.2026), our own from the core's smoke host, 320x240, 13 of 13.
+- Tested 26.12.2026 on the VCS through the core's smoke host (the ISO as firmware, the `.opk` as content). The launcher fetch is untested.
+- Art: Commons "GCW Zero Front.png" (Andreas Bjerkeholt, CC BY-SA 4.0), cut out as a convex hull, on a dark green gradient. Logo: Commons "GCW Zero logo.svg" (public domain).
+
 ## OpenPandora Pandora - `pandora`
 
 - Source: TOSEC `tosec-main/OpenPandora/Pandora/Games/OpenPandora Pandora - Games (TOSEC-v2022-06-08).zip`, one zip per package, each holding the `.pnd` (a squashfs image with its PXML appended).

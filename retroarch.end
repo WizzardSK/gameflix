@@ -225,6 +225,8 @@ gameflix_gph_firmware() {
              path="wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f" ;;
     */caanoo/*) name="Caanoo 1.6.1"; f="v1.6.1_rev167_caanoo.zip"; have="$dir/fw/caanoo/lib"
                 path="caanoo%2Fuploads%2FHome%2FCaanoo%20-%20Firmwares%2F$f" ;;
+    */gcw0/*) name="GCW Zero (OpenDingux rescue CD)"; f="opendingux-rescue-cd-v0.3.iso"; have="$dir/fw/gcw0/lib/ld-uClibc.so.0"
+              url="https://archive.org/download/opendingux-rescue-cd-v0.3/$f" ;;
     */dingoo/*) name="Dingux"; f="Dingux Filesystem and GMENU2X setup pack.zip"; have="$dir/fw/dingux/lib/ld-uClibc.so.0"
                 path="dingoo%2Fuploads%2FHome%2FDingoo%20-%20Applications%2FSystem%20Apps%2FDingux%20Filesystem%20and%20GMENU2X%20setup%20pack.zip" ;;
     *) name="GP2X F100 4.0.0"; f="F100_4.0.0_080307.zip"; have="$base/rootfs/lib/ld-linux.so.2"
@@ -235,7 +237,8 @@ gameflix_gph_firmware() {
     echo "Fetching the $name firmware ..." >&2
     if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \
          "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
-       unzip -l "$dir/$f.part" >/dev/null 2>&1; then
+       { [[ "$f" == *.iso ]] && [[ "$(dd if="$dir/$f.part" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]] ||
+         unzip -l "$dir/$f.part" >/dev/null 2>&1; }; then
       mv "$dir/$f.part" "$dir/$f"
     else
       rm -f "$dir/$f.part"
