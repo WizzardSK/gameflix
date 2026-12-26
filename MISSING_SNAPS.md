@@ -50,7 +50,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | MicroBee | mbee | 116 | 710 | 84 % | Applied_Technology_-_MicroBee |
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
-| GamePark Holdings GP2X | gp2x | 110 | 448 | 75 % | GamePark_Holdings_-_GP2X |
+| GamePark GP2X | gp2x | 110 | 448 | 75 % | GamePark_Holdings_-_GP2X |
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
 | Nintendo Wii | wii | 101 | 346 | 71 % | Nintendo_-_Wii |
 | APF MP-1000 | apfm1000 | 99 | 142 | 30 % | APF_-_MP-1000 |
@@ -229,7 +229,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Amstrad PCW | Atari VCS | Atari XEGS | Bandai Playdia | Bandai Super Vision 8000 |
 | ChaiLove | Commodore VIC-10 | Dingoo A320 (Dingux) | Ei Pecom 64 | Emerson Arcadia 2001 |
 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer | Exel EXL 100 | Gaelco PowerVR |
-| Gakken Compact Vision TV Boy | GamePark Holdings Caanoo | GamePark Holdings GP2X Wiz | GCW Zero (OpenDingux) | Hanimex Pencil II |
+| Gakken Compact Vision TV Boy | GamePark Caanoo | GamePark GP2X Wiz | GCW Zero (OpenDingux) | Hanimex Pencil II |
 | IBM PCjr | Interton VC 4000 | Juku | Lutro | Mattel HyperScan |
 | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision | NEC PC-6000 | NEC PC-8201 |
 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Palson CX 3000 Tele Computer |

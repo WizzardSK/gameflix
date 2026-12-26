@@ -474,7 +474,7 @@
 - Snaps: WizzardSK/Yamaha_-_Copera (25.12.2026), our own from the fork's build, 320x224 like the PICO repo; 6 of 8. Copera no Chikyuu Daisuki and Mike to Asobou stay black up to 7200 frames (probably waiting for the pen or a page).
 - Art: Commons has no free picture of the Copera: the console picture is text, the background the emulated Melody Land title (in mkthumbs.py's KEEP). Logo as text.
 
-## GamePark Holdings GP2X - `gp2x`, GP2X Wiz - `wiz`, Caanoo - `caanoo`
+## GamePark GP2X - `gp2x`, GP2X Wiz - `wiz`, Caanoo - `caanoo`
 
 - Source: the openhandhelds mirror `openhandhelds032019/openhandhelds.zip` (one 22 GB zip of the whole site, top folder `openhandhelds/`). `generate.sh` (`oh_games`, `oh_game`) keeps only the zips under each device's `dl.openhandhelds.org/<device>/uploads/Home/<Device> - Games/Games - Freeware/<category>/` (GP2X 450, Wiz 120, Caanoo 120; the Caanoo's .rar/.7z uploads are left out, the core takes .zip) and shows the zip's name. Zips that show nothing in the core are listed in `openhandhelds_skip.tsv` (platform, zip name) and left out, the count too.
 - Core `magiceyes_libretro` (WizzardSK/magiceyes-libretro, release `libretro-latest`, Linux x86_64/aarch64, Windows, Android), fetched like GSplus; it takes the zip and starts the `.gpe` in it.
