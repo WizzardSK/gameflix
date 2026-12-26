@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-26. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,932** of **333,000** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,932** of **333,013** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -222,7 +222,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (72)
+## Complete (73)
 
 | | | | | |
 |---|---|---|---|---|
@@ -233,11 +233,11 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | IBM PCjr | Interton VC 4000 | Juku | Lutro | Mattel HyperScan |
 | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision | NEC PC-6000 | NEC PC-8201 |
 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Palson CX 3000 Tele Computer |
-| Panasonic 3DO | Sammy Atomiswave | ScummVM | Sega Chihiro | Sega Hikaru |
-| Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 | Sega MSU-MD |
-| Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 |
-| Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii | Super Acan |
-| Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing | TimeTop GameKing 3 |
-| Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System |
-| VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates |
-| VTech V.Flash | VTech V.Smile Baby |  |  |  |
+| Panasonic 3DO | RetroFW | Sammy Atomiswave | ScummVM | Sega Chihiro |
+| Sega Hikaru | Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 |
+| Sega MSU-MD | Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V |
+| Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii |
+| Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing |
+| TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
+| Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
+| VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
