@@ -317,6 +317,7 @@ declare -A oh_games=(
   [gp2x]='dl.openhandhelds.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/'
   [wiz]='dl.openhandhelds.org/wiz/uploads/Home/WIZ - Games/Games - Freeware/'
   [caanoo]='dl.openhandhelds.org/caanoo/uploads/Home/Caanoo - Games/Games - Freeware/'
+  [dingoo]='dl.openhandhelds.org/dingoo/uploads/Home/Dingoo - Games/Games - Freeware/'
 )
 declare -A oh_skip
 while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv

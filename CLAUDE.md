@@ -483,6 +483,15 @@
 - Snaps: WizzardSK/GamePark_Holdings_-_GP2X (25.12.2026), our own from the core's smoke host (2100 frames, a few presses, the frame with the most colours).
 - Art: GP2X from Commons "GP2X-F200-Photo1.png" (Nicosmos, CC BY-SA 3.0; the reflection cut off), Wiz "Gp2xwiz 2.jpg" (Karl aus dem nördlichen Horn, public domain), Caanoo "CAANOO.jpg" (Elvis untot, CC BY-SA 3.0; cut out by its dark body), each on a dark gradient. Logos: Commons "GP2X logo.svg", "GP2X Wiz logo.svg", "Caanoo logo.svg" (public domain).
 
+## Dingoo A320 (Dingux) - `dingoo`
+
+- Source: the openhandhelds mirror, `dl.openhandhelds.org/dingoo/uploads/Home/Dingoo - Games/Games - Freeware/<category>/*.zip` (`oh_games` in generate.sh, like the GPH handhelds). 139 zips there; 64 are listed, the other 75 are in `openhandhelds_skip.tsv`: Dingoo OS native games (`.sim`/`.app`), zips with no program, and Dingux games that showed nothing in the core (ports wanting the original game's data such as OpenTitus, Wolf4D, OpenBOR without paks; crashes).
+- Core `magiceyes_libretro`: its MIPS (o32, uClibc 0.9.30, SDL 1.2 fbcon) layer runs the Dingux binary in the zip (`.dge` or a bare MIPS ELF). MIPS titles always run with asynchronous timing (the synchronized model corrupted their memory at random, 26.12.2026).
+- Firmware: the launchers (gameflix_gph_firmware / Install-GphFirmware) fetch "Dingux Filesystem and GMENU2X setup pack.zip" (38 MB, `Dingoo - Applications/System Apps/` in the same mirror) into `system/magiceyes/firmware`; the core stages its root filesystem into `firmware/fw/dingux` at its next start.
+- Snaps: WizzardSK/Dingoo_Technology_-_Dingoo_A320 (26.12.2026), our own from the core's smoke host (1800 frames, a few presses, the frame with the most colours), 320x240 native, 64 of 64.
+- Tested 26.12.2026 on the VCS through the core's smoke host (all 113 Dingux zips). The launcher fetch is untested.
+- Art: Commons "Dingooblack.jpg" (EzequielBrz, public domain), cut out by its dark body, on a dark blue gradient. Logo as text.
+
 ## OpenPandora Pandora - `pandora`
 
 - Source: TOSEC `tosec-main/OpenPandora/Pandora/Games/OpenPandora Pandora - Games (TOSEC-v2022-06-08).zip`, one zip per package, each holding the `.pnd` (a squashfs image with its PXML appended).
