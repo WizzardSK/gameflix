@@ -239,8 +239,8 @@ gameflix_gph_firmware() {
     echo "Fetching the $name firmware ..." >&2
     if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \
          "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
-       { [[ "$f" == *.iso ]] && [[ "$(dd if="$dir/$f.part" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]] ||
-         [[ "$f" == *.squashfs ]] && [[ "$(head -c 4 "$dir/$f.part")" == hsqs ]] ||
+       { { [[ "$f" == *.iso ]] && [[ "$(dd if="$dir/$f.part" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]]; } ||
+         { [[ "$f" == *.squashfs ]] && [[ "$(head -c 4 "$dir/$f.part")" == hsqs ]]; } ||
          unzip -l "$dir/$f.part" >/dev/null 2>&1; }; then
       mv "$dir/$f.part" "$dir/$f"
     else
