@@ -501,6 +501,15 @@
 - Tested 26.12.2026 on the VCS through the core's smoke host (the ISO as firmware, the `.opk` as content). The launcher fetch is untested.
 - Art: Commons "GCW Zero Front.png" (Andreas Bjerkeholt, CC BY-SA 4.0), cut out as a convex hull, on a dark green gradient. Logo: Commons "GCW Zero logo.svg" (public domain).
 
+## Anbernic RS-90 (OpenDingux) - `rs90`
+
+- Source: the two native RS-90 games that exist as GitHub releases, one list each (`github:` sources): Homing Fever (`zear/HomingFever@v0.1.1`, `homingFever.opk`) and Snek (`whatwareweb/rs90-snek@v0.1`, `snake.opk`). `rs90_games` in generate.sh keeps only the `.opk` (Homing Fever's release also has a screenshot). GitHub has no other RS-90 game (emulators, a DOOM fire demo and an OBJ viewer).
+- Core `magiceyes_libretro` (MIPS layer), the `.opk`'s `default.rs90.desktop` on OpenDingux 2022 (musl, SDL 1.2 on KMS/DRM, 240x160). Needs libretro 0443478 (nanosleep read its request after zeroing the remainder, so SDL_Delay never slept and Snake spun) and 26ee72a (the KMS plane refreshed between commits: Snake draws into the buffer it committed once).
+- Firmware: the launchers fetch OpenDingux's `rs90-update-2022-09-21.opk` (GitHub OpenDingux/buildroot release `od-2022.09.22`, 35 MB) into `system/magiceyes/firmware`; the core stages its rootfs's libraries, ALSA configuration and the udev entries for the buttons into `firmware/fw/rs90`. While it is installed, an `.opk` that also has an rs90 build runs that one (the GCW Zero list's OPKs have none).
+- Snaps: WizzardSK/Anbernic_-_RS-90 (26.12.2026), our own from the core's smoke host on the VCS, 240x160 native, 2 of 2.
+- Tested 26.12.2026 on the VCS through the core's smoke host (the update OPK as firmware). The launchers' fetch is untested.
+- Art: no free picture of the RS-90 exists (Commons, Openverse): the console picture and the logo are text, the background Homing Fever (from the snaps) on a dark blue gradient (in mkthumbs.py's KEEP).
+
 ## OpenPandora Pandora - `pandora`
 
 - Source: TOSEC `tosec-main/OpenPandora/Pandora/Games/OpenPandora Pandora - Games (TOSEC-v2022-06-08).zip`, one zip per package, each holding the `.pnd` (a squashfs image with its PXML appended).

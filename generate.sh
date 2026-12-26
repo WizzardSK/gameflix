@@ -367,6 +367,7 @@ gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyr
 # loading bar; barbiesa, shooter and skifree are Python; fruity and xump start
 # through scripts the core does not follow yet)
 # FunKey S: the wiki's .opk that are games and show a picture in the core
+rs90_games='\.opk$'
 funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
 retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
 mame_fetch_end=$(date +%s)
@@ -645,6 +646,7 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
+  [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -707,6 +709,7 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
+    [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
     display_name="$set2"
     [[ "${rom[0]}" == namco2x6 ]] && display_name="${line2#NM[0-9][0-9][0-9][0-9][0-9]* - }"
     # An Atari VCS entry is a folder named after the game, with no extension

@@ -229,6 +229,8 @@ gameflix_gph_firmware() {
               url="https://archive.org/download/opendingux-rescue-cd-v0.3/$f" ;;
     */retrofw/*) name="RetroFW 2.3"; f="retrofw-2.3-rootfs.squashfs"; have="$dir/fw/retrofw/lib/ld-uClibc.so.0"
                  url="https://github.com/retrofw/retrofw.github.io/releases/download/v2.3/rootfs.squashfs" ;;
+    */rs90/*) name="OpenDingux 2022 (RS-90)"; f="rs90-update-2022-09-21.opk"; have="$dir/fw/rs90/run/udev/data/c13:64"
+              url="https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22/$f" ;;
     */funkey/*) name="FunKey-OS 2.3.0 SDK"; f="FunKey-sdk-2.3.0.tar.gz"; have="$dir/fw/funkey/lib/ld-musl-armhf.so.1"
                 url="https://github.com/FunKey-Project/FunKey-OS/releases/download/FunKey-OS-2.3.0/$f" ;;
     */miyoo/*) name="MiyooCFW"; f="miyoocfw-rootfs.tar.xz"; have="$dir/fw/miyoo/lib/ld-uClibc.so.0"
