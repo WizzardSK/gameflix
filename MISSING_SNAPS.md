@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-26. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,872** of **333,034** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,871** of **333,034** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -78,7 +78,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Exidy Sorcerer | sorcerer | 60 | 129 | 53 % | Exidy_-_Sorcerer |
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
-| OpenPandora Pandora | pandora | 58 | 112 | 48 % | OpenPandora_-_Pandora |
+| OpenPandora Pandora | pandora | 57 | 112 | 49 % | OpenPandora_-_Pandora |
 | Microsoft Windows 9x | win9x | 56 | 664 | 92 % | Microsoft_-_Windows_9x |
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
 | Tatung Einstein | einstein | 52 | 113 | 54 % | Tatung_-_Einstein |
