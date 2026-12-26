@@ -367,7 +367,7 @@ gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyr
 # loading bar; barbiesa, shooter and skifree are Python; fruity and xump start
 # through scripts the core does not follow yet)
 # FunKey S: the wiki's .opk that are games and show a picture in the core
-funkey_games='^(Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
+funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
 retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
 mame_fetch_end=$(date +%s)
 echo "=== MAME SOFTLIST NAMES DONE: ${#mame_name[@]} entries in $((mame_fetch_end - mame_fetch_start))s ==="
