@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-26. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,862** of **333,034** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,860** of **333,034** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -61,7 +61,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
-| GamePark GP2X | gp2x | 78 | 448 | 83 % | GamePark_Holdings_-_GP2X |
+| GamePark GP2X | gp2x | 77 | 448 | 83 % | GamePark_Holdings_-_GP2X |
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
 | Camputers Lynx | camplynx | 66 | 93 | 29 % | Camputers_-_Lynx |
 | Atari Lynx | lynx | 66 | 591 | 89 % | Atari_-_Lynx |
@@ -82,7 +82,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
 | Tatung Einstein | einstein | 52 | 113 | 54 % | Tatung_-_Einstein |
 | Acorn Atom | atom | 51 | 88 | 42 % | Acorn_-_Atom |
-| OpenPandora Pandora | pandora | 51 | 112 | 54 % | OpenPandora_-_Pandora |
+| OpenPandora Pandora | pandora | 50 | 112 | 55 % | OpenPandora_-_Pandora |
 | Sinclair ZX Spectrum +3 | specpls3 | 50 | 1,065 | 95 % | Sinclair_-_ZX_Spectrum_-3 |
 | Sega Saturn | saturn | 49 | 1,765 | 97 % | Sega_-_Saturn |
 | Specialist | special | 49 | 162 | 70 % | Specialist |
@@ -238,7 +238,7 @@ Games on the site without a snap, per platform page, as of 2026-12-26. Regenerat
 | Sega Model 1 | Sega Model 2 | Sega Model 3 | Sega MSU-MD | Sega Multivision |
 | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 | Sharp MZ-80B |
 | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii | Super Acan | Tangerine Microtan 65 |
-| Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing | TimeTop GameKing 3 | Tomy Tutor |
+| Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 | TimeTop GameKing 3 | Tomy Tutor |
 | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System | VideoArt |
 | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates | VTech V.Flash |
 | VTech V.Smile Baby |  |  |  |  |
