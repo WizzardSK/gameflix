@@ -339,6 +339,10 @@ oh_game() {
 # GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are
 # these .opk, the ones that show a picture in magiceyes_libretro
 gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyrian_r1055|puzzletube|SameGoo|SDLQuake2|snowman|spout|supertux)\.opk$'
+# RetroFW's repacked .opk that show a picture in the core (griffon stays on its
+# loading bar; barbiesa, shooter and skifree are Python; fruity and xump start
+# through scripts the core does not follow yet)
+retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
 mame_fetch_end=$(date +%s)
 echo "=== MAME SOFTLIST NAMES DONE: ${#mame_name[@]} entries in $((mame_fetch_end - mame_fetch_start))s ==="
 
@@ -613,6 +617,7 @@ IFS=";"; for each in "${roms[@]}"; do
     while IFS= read -r gl; do oh_game "${rom[0]}" "$gl" && ((catcount++)); done < "$cachefile"
   fi
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
+  [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -673,6 +678,7 @@ IFS=";"; for each in "${roms[@]}"; do
     # beside its .acgame; the .acgame is the game, shown without its game ID
     [[ "${rom[0]}" == namco2x6 && "$line" != *.acgame ]] && continue
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
+    [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     display_name="$set2"
     [[ "${rom[0]}" == namco2x6 ]] && display_name="${line2#NM[0-9][0-9][0-9][0-9][0-9]* - }"
     # An Atari VCS entry is a folder named after the game, with no extension

@@ -509,3 +509,11 @@
 - Tested 25.12.2026 on the VCS through the core's smoke host: Sqrxz 3 (640x480, sound, keys through its title and intro), Blockrage. GLES2 games are not supported (the shim has GLES1.1 only).
 - Snaps: WizzardSK/OpenPandora_-_Pandora (25.12.2026), our own from the core's smoke host, scaled to 320x240, 23 of 112, named by the site key (title up to the year). The rest: GLES/X11 games (no GLES for X11 yet), games needing the original game's data (CorsixTH, VVVVVV), and crashes.
 - Art: console from Commons "PandoraFront.JPG" (Michael Mrozek, CC BY 1.0; cut out of its white backdrop), logo "Logo Pandora-Spielekonsole.svg" (public domain).
+
+## RetroFW - `retrofw`
+
+- Source: `github:retrofw/retrofw.github.io@repack`, the RetroFW team's GitHub release of 19 `.opk` repacked from the Dingoo and GCW Zero for RetroFW (26.12.2026). archive.org has no RetroFW collection, and the openhandhelds mirror (March 2019) has no `.opk`. A `github:<owner>/<repo>@<tag>` source is listed by `generate.sh` from the GitHub API (the release's files, each one game, with their sizes), and the launchers get the release's download URL as `src`. The StarterPack 2.0 zips (`Games.Pack.zip` 434 MB, `Ports.Pack.zip`) are not used: GitHub cannot serve a member of a zip, so a game would mean the whole pack.
+- The 13 that show a picture in the core are listed (`retrofw_games` in generate.sh). Left out: griffon (stays on its loading bar), barbiesa, shooter, skifree (Python), fruity, xump (started through scripts the core does not follow yet).
+- Core `magiceyes_libretro`, the `.opk`'s `default.retrofw.desktop`. Firmware: the launchers fetch RetroFW 2.3's `rootfs.squashfs` (GitHub release v2.3) as `retrofw-2.3-rootfs.squashfs` into `system/magiceyes/firmware`; the core stages it into `firmware/fw/retrofw`.
+- Snaps: WizzardSK/RetroFW_-_RetroFW (26.12.2026), our own from the core's smoke host on the VCS, 320x240, 13 of 13.
+- Art: the RS-97 (the first RetroFW device) from DroiX's store listing (api.droix.store preview PNG, transparent; copyrighted, as Commons, Openverse and Flickr have no free picture of it), the reflection cut off and the Pac-Man on its screen replaced by RetroFW's boot logo (`RetroFW_320x240.png` from retrofw/retrofw.github.io). Background: Vorton (from the snaps) on a dark orange gradient. Logo as text.
