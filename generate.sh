@@ -86,6 +86,10 @@ while True:
     if "continue" not in d: break
     cont = d["continue"]
 PY
+      # the wiki (Miraheze) answers GitHub's runners with nothing at times: then
+      # the last listing kept in the repo, wiki_<host>_<ext>.tsv (name, size)
+      fb="wiki_${wk%%/*}_${wk#*/}.tsv"
+      [[ ! -s "$cache/$h.wk" && -s "$fb" ]] && cp "$fb" "$cache/$h.wk"
       cut -f1 "$cache/$h.wk" > "$cache/$h.txt"; cp "$cache/$h.wk" "$cache/$h.size"; rm -f "$cache/$h.wk"
     elif [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
