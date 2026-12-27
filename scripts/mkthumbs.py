@@ -31,9 +31,12 @@ for f in sorted(os.listdir(SRC+'/background')):
     if not f.endswith('.jpg'): continue
     n=f[:-4]; cp=f'{SRC}/consoles/{n}.png'
     if n in KEEP or not os.path.exists(cp):
-        # the background cropped to 4:3 around its middle (filling the picture: no black bars)
-        im=Image.open(f'{SRC}/background/{f}').convert('RGB'); s=max(W/im.width,H/im.height); im=im.resize((max(W,round(im.width*s)),max(H,round(im.height*s))),Image.LANCZOS)
-        x,y=(im.width-W)//2,(im.height-H)//2; im.crop((x,y,x+W,y+H)).save(f'{OUT}/{n}.jpg',quality=88); continue
+        # the whole background, on a blurred enlarged copy of itself (no black bars, nothing cut off)
+        im=Image.open(f'{SRC}/background/{f}').convert('RGB')
+        s=max(W/im.width,H/im.height); bg=im.resize((max(W,round(im.width*s)),max(H,round(im.height*s))),Image.LANCZOS)
+        x,y=(bg.width-W)//2,(bg.height-H)//2; o=bg.crop((x,y,x+W,y+H)).filter(ImageFilter.GaussianBlur(12)).point(lambda v:int(v*0.7))
+        s=min(W/im.width,H/im.height); im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
+        o.paste(im,((W-im.width)//2,(H-im.height)//2)); o.save(f'{OUT}/{n}.jpg',quality=88); continue
     dev=Image.open(cp).convert('RGBA'); a=dev.split()[3].point(lambda v:255 if v>16 else 0); bb=a.getbbox()
     if bb: dev=dev.crop(bb)
     m=0.06; s=min(W*(1-2*m)/dev.width,H*(1-2*m)/dev.height); dev=dev.resize((max(1,round(dev.width*s)),max(1,round(dev.height*s))),Image.LANCZOS)
