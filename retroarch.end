@@ -823,6 +823,8 @@ lindbergh_unpacked=0
 [[ "$src" == *exowin3x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
 # eXoWin9x: the folder beside the zip holds only the conf and the game's differencing disk now, the zip stays; unpacked only by an earlier launcher
 [[ "$src" == *exowin9x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 2 -maxdepth 2 -iname '*.vhd' 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
+# The Atari Falcon Archive's game folders are fetched file by file (gameflix_falcon)
+[[ "$src" == *atari-falcon_202301* || "$src" == */atari-tt/* ]] && lindbergh_unpacked=1
 
 if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
   mkdir -p "$(dirname "$1")"
@@ -1101,6 +1103,35 @@ gameflix_atarivcs() {
   esac
 }
 [[ "$core" == atarivcs ]] && gameflix_atarivcs "$1"
+
+# Atari Falcon Archive: a game is a folder of the zip; its files (falcon_files.tsv on the site: entry, program, files |-separated) become drive C of hatariB, run by an .m3u's #AUTO on a Falcon with EmuTOS
+gameflix_falcon() {
+  local dir="$1" key cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" lst line prog f name fl
+  key="${src%/}"; key="${key##*/}/${dir#$HOME/share/roms/*/*/}"
+  lst="$cache/falcon_files.tsv"; mkdir -p "$cache"
+  if [[ ! -s "$lst" || -n "$(find "$lst" -mtime +7 2>/dev/null)" ]]; then
+    curl -sfL --max-time 60 -o "$lst.tmp" "https://wizzardsk.github.io/falcon_files.tsv" && mv "$lst.tmp" "$lst"
+    rm -f "$lst.tmp"
+  fi
+  line=$(awk -F'\t' -v k="$key" '$1 == k { print; exit }' "$lst" 2>/dev/null)
+  [[ -n "$line" ]] || { echo "$key is not in falcon_files.tsv" >&2; exit 1; }
+  prog=$(cut -f2 <<< "$line")
+  if [[ ! -e "$dir/C.gem" ]]; then
+    IFS='|' read -ra fl <<< "$(cut -f3 <<< "$line")"
+    for f in "${fl[@]}"; do
+      [[ -s "$dir/C/$f" ]] && continue
+      mkdir -p "$(dirname "$dir/C/$f")"
+      echo "Fetching ${key##*/}/$f ..." >&2
+      curl -sfL --retry 3 -o "$dir/C/$f" "${src}$(gameflix_falcon_enc "${key#*/}/$f")" || { rm -f "$dir/C/$f"; echo "Download failed: $f" >&2; exit 1; }
+    done
+    : > "$dir/C.gem"
+  fi
+  name="${key##*/}"
+  printf '#EXTM3U\n#AUTO:C:\\%s\nC.gem\n' "${prog//\//\\}" > "$dir/$name.m3u"
+  rom="$dir/$name.m3u"
+}
+gameflix_falcon_enc() { local LC_ALL=C s="$1" i c e=""; for ((i=0;i<${#s};i++)); do c="${s:i:1}"; case "$c" in [/a-zA-Z0-9._~-]) e+="$c";; *) printf -v c '%d' "'$c"; printf -v c '%%%02X' $((c & 255)); e+="$c";; esac; done; printf '%s' "$e"; }
+[[ "$src" == *atari-falcon_202301* || "$src" == */atari-tt/* ]] && gameflix_falcon "$1"
 
 # Sega Lindbergh (linuxloader_libretro).
 gameflix_lindbergh_elf() {
@@ -1834,6 +1865,27 @@ fi
 if [[ "$core" == livadix_libretro && -d "$rom" ]]; then
   pippin_chd=$(find "$rom" -maxdepth 1 -name '*.chd' | sort | head -n 1)
   [[ -n "$pippin_chd" ]] && rom="$pippin_chd"
+fi
+
+# hatariB: a program (.prg/.tos) becomes drive C, run by an .m3u's #AUTO; the machine per list (Falcon, TT, STE) in the content's options file
+if [[ "$core" == hatarib_libretro ]]; then
+  case "$rom" in
+    *.[pP][rR][gG]|*.[tT][oO][sS])
+      hb_prog=$(basename "$rom"); hb_hd="${rom%.*}.hd"; hb_run="RUN.${hb_prog##*.}"; hb_run="${hb_run^^}"
+      mkdir -p "$hb_hd/C"; cp -f "$rom" "$hb_hd/C/$hb_run"; : > "$hb_hd/C.gem"
+      printf '#EXTM3U\n#AUTO:C:\\%s\nC.gem\n' "$hb_run" > "$hb_hd/${hb_prog%.*}.m3u"
+      rom="$hb_hd/${hb_prog%.*}.m3u" ;;
+  esac
+  case "$1" in
+    */falcon/TT/*) hb_opt='hatarib_machine = "4"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "10240"\nhatarib_monitor = "2"\n' ;;
+    */falcon/*) hb_opt='hatarib_machine = "5"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "14336"\nhatarib_monitor = "2"\n' ;;
+    */atarist/*STE/*) hb_opt='hatarib_machine = "2"\nhatarib_tos = "<etos192uk>"\nhatarib_memory = "4096"\n' ;;
+    *) hb_opt='hatarib_tos = "<etos1024k>"\n' ;;   # #AUTO needs TOS 1.04 or later, the user's tos.img may be older
+  esac
+  hb_name=$(basename "$rom"); hb_name="${hb_name%.*}"
+  if [[ ! -e "$radir/config/hatarib/$hb_name.opt" ]]; then
+    mkdir -p "$radir/config/hatarib"; printf "$hb_opt" > "$radir/config/hatarib/$hb_name.opt"
+  fi
 fi
 
 if [[ "$core" == *"libretro"* ]]; then

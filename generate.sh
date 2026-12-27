@@ -17,7 +17,7 @@ echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
 for file in retroarch.sh retroarch.ps1 mame_deps.tsv mame_latest.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
 mkdir -p ~/gameflix/fonts && cp fonts/* ~/gameflix/fonts/
-mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/
+mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/ && { [[ ! -f falcon_files.tsv ]] || cp falcon_files.tsv ~/gameflix/; }
 echo 'gameflix_lookup_src() { src=""; case "$1" in' > ~/gameflix/urls.sh
 # Windows launcher data: KEY<TAB>core<TAB>ext<TAB>src (parsed by retroarch.ps1)
 : > ~/gameflix/launch.tsv
@@ -33,7 +33,7 @@ mounted_file=$(mktemp)
 
 # Mount each unique IA item once: archive:ni-roms -> ~/mount/ni-roms
 while IFS= read -r path; do
-  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* || "$path" == wiki:* ]] && continue
+  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* || "$path" == wiki:* || "$path" == tsv:* ]] && continue
   aftercolon="${path#*:}"; item="${aftercolon%%/*}"
   if ! grep -qx "$item" "$mounted_file" 2>/dev/null; then
     ((item_count++))
@@ -64,6 +64,9 @@ while IFS= read -r path; do
         python3 -c 'import json,sys
 for a in json.load(sys.stdin).get("assets", []): print(a["name"] + "\t" + str(a["size"]))' > "$cache/$h.gh" 2>/dev/null
       cut -f1 "$cache/$h.gh" > "$cache/$h.txt"; cp "$cache/$h.gh" "$cache/$h.size"; rm -f "$cache/$h.gh"
+    elif [[ "$path" == tsv:* ]]; then
+      # tsv:<file>: the list kept in the repo (entry, size, title; a "#src" line gives the download URL), the Atari Falcon Archive's game folders
+      grep -v '^#' "${path#tsv:}" | cut -f1 > "$cache/$h.txt"; grep -v '^#' "${path#tsv:}" | cut -f1,2 > "$cache/$h.size"
     elif [[ "$path" == wiki:* ]]; then
       # wiki:<host>/<ext>: the files of that extension uploaded to a MediaWiki (the FunKey wiki's .opk), each one game, fetched through Special:Redirect/file
       wk="${path#wiki:}"
@@ -320,6 +323,14 @@ oh_game() {
 gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyrian_r1055|puzzletube|SameGoo|SDLQuake2|snowman|spout|supertux)\.opk$'
 # RetroFW's repacked .opk that show a picture in the core
 rs90_games='\.opk$'
+ste_re='\[STE\]|\(STE\)|\(STe\)'
+declare -A ste_twin   # the Atari ST sources that have a "... STE" list beside them
+while IFS=, read -r p1 p2 p3 _; do [[ "$p1" == atarist && "$p3" == *" STE" ]] && ste_twin[$p2]=1; done < platforms.csv
+# tsv: lists: the entries' titles (third column of the list's file)
+declare -A tsv_name
+for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv; do [[ -f "$f" ]] || continue
+  while IFS=$'\t' read -r e z t; do [[ -n "$e" && "$e" != '#'* ]] && tsv_name[$f:$e]="$t"; done < "$f"
+done
 funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
 # webOS: the app catalog's PDK games that show a picture in the core, with their titles (webos_games.tsv: file, title)
 declare -A webos_name
@@ -589,6 +600,10 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
   [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos_games.tsv) "$cachefile")
+  # Atari ST: software for the STE ([STE] in TOSEC's name, not "[f STE]", a fix for it) goes in the lists named "... STE", out of the others
+  if [[ "${rom[0]}" == atarist ]]; then
+    if [[ "${rom[2]}" == *" STE" ]]; then catcount=$(grep -cE "$ste_re" "$cachefile"); elif [[ -n "${ste_twin[${rom[1]}]}" ]]; then catcount=$(grep -cvE "$ste_re" "$cachefile"); fi
+  fi
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -640,11 +655,18 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
     [[ "${rom[0]}" == webos && -z "${webos_name[$line]}" ]] && continue
+    if [[ "${rom[0]}" == atarist ]]; then
+      if [[ "${rom[2]}" == *" STE" ]]; then [[ "$line" =~ $ste_re ]] || continue; elif [[ -n "${ste_twin[${rom[1]}]}" ]]; then [[ "$line" =~ $ste_re ]] && continue; fi
+    fi
     display_name="$set2"
     if [[ "${rom[0]}" == webos ]]; then
       display_name="${webos_name[$line]//&/&amp;}"; display_name="${display_name//</&lt;}"; display_name="${display_name//>/&gt;}"
     fi
     [[ "${rom[0]}" == namco2x6 ]] && display_name="${line2#NM[0-9][0-9][0-9][0-9][0-9]* - }"
+    if [[ "${rom[1]}" == tsv:* ]]; then
+      line2="$line"; display_name="${tsv_name[${rom[1]#tsv:}:$line]:-${line##*/}}"
+      display_name="${display_name//&/&amp;}"; display_name="${display_name//</&lt;}"; display_name="${display_name//>/&gt;}"
+    fi
     # An Atari VCS entry is a folder named after the game
     if [[ "${rom[0]}" == atarivcs ]]; then line2="$line"; display_name="${line//_ /: }"; fi
     if [[ -n "$softlist" && -n "${mame_name[$softlist:$line2]}" ]]; then
@@ -696,6 +718,8 @@ IFS=";"; for each in "${roms[@]}"; do
     # the page strips an extension after the last dot, which an Atari VCS name with dots has not ("A.R.T.I. 7800"): name its snap outright
     [[ "${rom[0]}" == atarivcs && "$line" == *.* ]] && thumbname="$line"
     [[ "${rom[0]}" == vgmplay && -z "$thumbname" && -n "${vgm_snap[$line2]}" ]] && thumbname="${vgm_snap[$line2]}"
+    # a tsv: entry is a folder path; its snap is named after the title, with the thumbnail tool's characters replaced
+    [[ "${rom[1]}" == tsv:* ]] && { thumbname="${tsv_name[${rom[1]#tsv:}:$line]:-${line##*/}}"; thumbname="${thumbname//[&*\/:\`<>?\\|\"]/_}"; }
     if [[ -n "$thumbname" ]]; then
       echo "\"${js_line}	${js_name}	${thumbname}\"," >&$html_fd
     elif [[ "$display_name" != "$line2" || "${rom[0]}" == atarivcs ]]; then
@@ -721,6 +745,8 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ "${rom[1]}" == github:* ]]; then
     gh_spec="${rom[1]#github:}"
     src="https://github.com/${gh_spec%@*}/releases/download/${gh_spec##*@}/"
+  elif [[ "${rom[1]}" == tsv:* ]]; then
+    src=$(sed -n 's/^#src\t//p' "${rom[1]#tsv:}")
   elif [[ "${rom[1]}" == wiki:* ]]; then
     wk="${rom[1]#wiki:}"
     src="https://${wk%%/*}/wiki/Special:Redirect/file/"

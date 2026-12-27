@@ -168,7 +168,7 @@ $exoWinOld = $exoWin9xOld -or $exoWin3xOld
 $exoUnpacked = $exoWinOld
 
 # ---- 3. Download the ROM on demand ------------------------------------------
-if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not $exoUnpacked) {
+if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and (Test-Path -LiteralPath $lindberghDir)) -and -not $exoUnpacked -and $src -notlike '*atari-falcon_202301*' -and $src -notlike '*/atari-tt/*') {
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $local) | Out-Null
   # inner = relUrl minus the first two segments (platform/folder)
   $parts = $relUrl.Split('/')
@@ -298,6 +298,36 @@ if ($src -match '/sega-naomi-naomi2/' -and $local -like '*.zip') {
 # ---- 4. Mount / extract CD images -------------------------------------------
 # A .cue/.gdi image references separate track files, so the emulator needs the whole archive visible.
 $rom = $local
+# Atari Falcon Archive: a game is a folder of the zip; its files (falcon_files.tsv on the site) become drive C of hatariB, run by an .m3u's #AUTO (as gameflix_falcon)
+if ($src -like '*atari-falcon_202301*' -or $src -like '*/atari-tt/*') {
+  $lst = Join-Path $CacheDir 'falcon_files.tsv'
+  if (-not (Test-Path -LiteralPath $lst) -or ((Get-Item -LiteralPath $lst).LastWriteTime -lt (Get-Date).AddDays(-7))) {
+    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -OutFile $lst -Uri 'https://wizzardsk.github.io/falcon_files.tsv' } catch { }
+  }
+  $parts = $relUrl.Split('/')
+  $key = $src.TrimEnd('/').Split('/')[-1] + '/' + ($parts[2..($parts.Count-1)] -join '/')
+  $row = if (Test-Path -LiteralPath $lst) { Get-Content -LiteralPath $lst | Where-Object { ($_ -split "`t")[0] -eq $key } | Select-Object -First 1 }
+  if (-not $row) { Write-Error "$key is not in falcon_files.tsv"; exit 1 }
+  $cols = $row -split "`t"
+  $gem = Join-Path $local 'C.gem'
+  if (-not (Test-Path -LiteralPath $gem)) {
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    foreach ($f in ($cols[2] -split '\|')) {
+      $to = Join-Path (Join-Path $local 'C') ($f -replace '/', '\')
+      if ((Test-Path -LiteralPath $to) -and (Get-Item -LiteralPath $to).Length -gt 0) { continue }
+      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
+      Write-Host "Fetching $($parts[-1])/$f ..."
+      $u = $src + (Url-Enc (($parts[2..($parts.Count-1)] -join '/') + '/' + $f))
+      if ($curl) { & $curl.Source -sfL --retry 3 -o $to $u; $okf = ($LASTEXITCODE -eq 0) }
+      else { try { Invoke-WebRequest -UseBasicParsing -Uri $u -OutFile $to; $okf = $true } catch { $okf = $false } }
+      if (-not $okf) { Remove-Item -LiteralPath $to -Force -ErrorAction SilentlyContinue; Write-Error "Download failed: $f"; exit 1 }
+    }
+    New-Item -ItemType File -Force -Path $gem | Out-Null
+  }
+  $name = $parts[-1]
+  $rom = Join-Path $local "$name.m3u"
+  Set-Content -LiteralPath $rom -Value @('#EXTM3U', ('#AUTO:C:\' + ($cols[1] -replace '/', '\')), 'C.gem')
+}
 $script:MountBackend = ''   # 'pfm' | 'ratarmount' | ''
 $script:MountTarget  = ''
 
@@ -1558,6 +1588,25 @@ try {
     if ($coreName -eq 'csp_libretro' -and $coreTokens.Count -gt 1) {
       Install-CspRoms $coreTokens[1]
       $rom = Set-CspGame $coreTokens[1] $rom
+    }
+    # hatariB: a program (.prg/.tos) becomes drive C, run by an .m3u's #AUTO; the machine per list (Falcon, TT, STE), as the bash launcher
+    if ($coreName -eq 'hatarib_libretro') {
+      if ($rom -match '\.(prg|tos)$') {
+        $hd = $rom -replace '\.[^.\\]+$', '.hd'; $run = 'RUN.' + ($matches[1].ToUpper())
+        New-Item -ItemType Directory -Force -Path (Join-Path $hd 'C') | Out-Null
+        Copy-Item -LiteralPath $rom -Destination (Join-Path $hd "C\$run") -Force
+        New-Item -ItemType File -Force -Path (Join-Path $hd 'C.gem') | Out-Null
+        $m3u = Join-Path $hd ([IO.Path]::GetFileNameWithoutExtension($rom) + '.m3u')
+        Set-Content -LiteralPath $m3u -Value @('#EXTM3U', "#AUTO:C:\$run", 'C.gem')
+        $rom = $m3u
+      }
+      $hbOpt = if ($local -match '\\falcon\\TT\\') { @('hatarib_machine = "4"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "10240"', 'hatarib_monitor = "2"') }
+        elseif ($local -match '\\falcon\\') { @('hatarib_machine = "5"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "14336"', 'hatarib_monitor = "2"') }
+        elseif ($local -match '\\atarist\\[^\\]*STE\\') { @('hatarib_machine = "2"', 'hatarib_tos = "<etos192uk>"', 'hatarib_memory = "4096"') }
+        else { @('hatarib_tos = "<etos1024k>"') }
+      $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\hatarib'
+      $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
+      if (-not (Test-Path -LiteralPath $opt)) { New-Item -ItemType Directory -Force -Path $optDir | Out-Null; Set-Content -LiteralPath $opt -Value $hbOpt }
     }
     & $RetroArch -L $dll $rom
   }
