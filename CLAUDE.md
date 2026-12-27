@@ -4,6 +4,7 @@
 
 - Commits: author `WizzardSK <42868978+WizzardSK@users.noreply.github.com>`,
   no `Co-Authored-By` / `Claude-Session` trailers, no Claude signature anywhere.
+- Comments in the scripts (`retroarch.end`, `retroarch.ps1`, `generate.sh`, `menu.sh`) are one line each (27.12.2026, the user's wish: shorter scripts); the details belong in this file.
 - Push straight to `main` here. The site is `WizzardSK/wizzardsk.github.io`
   (`main`). Its "Gamelists updater" workflow (Sundays, or run by hand with
   `gh workflow run update.yml -R WizzardSK/wizzardsk.github.io`) clones this

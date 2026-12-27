@@ -1,13 +1,8 @@
 #!/bin/bash
 shopt -s nocasematch;
-# What the gamelist hides: bad dumps, hacks, demos, betas, extra disks... The
-# pattern is kept in a variable: written out in [[ =~ ]], bash broke the
-# bracket expression [^]] and every test failed (invalid regex), hiding all.
+# What the gamelist hides: bad dumps, hacks, demos, betas, extra disks...
 hidden_re='\[(bios|a[0-9]{0,2}|b[0-9]{0,2}|c|f|h [^]]*|o ?.*|p ?.*|t ?.*|cr ?.*)\]|\((demo( [0-9]+)?|beta( [0-9]+)?|alpha( [0-9]+)?|(disk|side)( [2-9B-Z]).*|pre-release|aftermarket|alt|alternate|unl|channel|system|dlc)\)'
-# ONLY=<platform> (update.sh's single-platform mode): only that platform's
-# sources are mounted and listed. The other pages, the menu and the launcher
-# lines of the other platforms come out empty or wrong here; update.sh
-# deploys only the platform's own page, gamelist and launcher lines.
+# ONLY=<platform> (update.sh's single-platform mode): only that platform's sources are mounted and listed.
 platform_rows() { if [[ -n "$ONLY" ]]; then awk -F',' -v k="$ONLY" 'NR > 1 && $1 == k' platforms.csv; else tail -n +2 platforms.csv; fi; }
 if [[ -n "$ONLY" ]] && ! awk -F',' -v k="$ONLY" 'NR > 1 && $1 == k {f=1} END {exit !f}' platforms.csv; then
   echo "generate.sh: no platform '$ONLY' in platforms.csv" >&2; exit 1
@@ -63,17 +58,14 @@ while IFS= read -r path; do
   (
     : > "$cache/$h.size"
     if [[ "$path" == github:* ]]; then
-      # github:<owner>/<repo>@<tag>: the files of that release, each one game
-      # (RetroFW's repacked .opk), fetched from its download URL
+      # github:<owner>/<repo>@<tag>: the files of that release, each one game (RetroFW's repacked .opk), fetched from its download URL
       gh_spec="${path#github:}"
       curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "https://api.github.com/repos/${gh_spec%@*}/releases/tags/${gh_spec##*@}" |
         python3 -c 'import json,sys
 for a in json.load(sys.stdin).get("assets", []): print(a["name"] + "\t" + str(a["size"]))' > "$cache/$h.gh" 2>/dev/null
       cut -f1 "$cache/$h.gh" > "$cache/$h.txt"; cp "$cache/$h.gh" "$cache/$h.size"; rm -f "$cache/$h.gh"
     elif [[ "$path" == wiki:* ]]; then
-      # wiki:<host>/<ext>: the files of that extension uploaded to a MediaWiki
-      # (the FunKey wiki's .opk), each one game, fetched through
-      # Special:Redirect/file
+      # wiki:<host>/<ext>: the files of that extension uploaded to a MediaWiki (the FunKey wiki's .opk), each one game, fetched through Special:Redirect/file
       wk="${path#wiki:}"
       python3 - "https://${wk%%/*}/w/api.php" "${wk#*/}" > "$cache/$h.wk" 2>/dev/null <<'PY'
 import json, sys, urllib.parse, urllib.request
@@ -86,16 +78,14 @@ while True:
     if "continue" not in d: break
     cont = d["continue"]
 PY
-      # the wiki (Miraheze) answers GitHub's runners with nothing at times: then
-      # the last listing kept in the repo, wiki_<host>_<ext>.tsv (name, size)
+      # the wiki (Miraheze) answers GitHub's runners with nothing at times: then the last listing kept in the repo, wiki_<host>_<ext>.tsv (name, size)
       fb="wiki_${wk%%/*}_${wk#*/}.tsv"
       [[ ! -s "$cache/$h.wk" && -s "$fb" ]] && cp "$fb" "$cache/$h.wk"
       cut -f1 "$cache/$h.wk" > "$cache/$h.txt"; cp "$cache/$h.wk" "$cache/$h.size"; rm -f "$cache/$h.wk"
     elif [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
       tmp=$(mktemp); wget -q "$url" -O "$tmp"
-      # awk in the C locale throughout: zips name files in CP437 as often as
-      # in UTF-8, and in a UTF-8 locale those names were invalid multibyte data
+      # awk in the C locale throughout: zips name files in CP437 as often as in UTF-8, and in a UTF-8 locale those names were invalid multibyte data
       unzip -l "$tmp" 2>/dev/null | LC_ALL=C awk -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
       rm -f "$tmp"
     elif [[ "$path" == *:* ]]; then
@@ -103,16 +93,13 @@ PY
       localpath="$HOME/mount/$aftercolon"
       if [[ "$localpath" == *.zip ]]; then
         unzip -l "$localpath" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
-        # Mounted listing came back empty (IA intermittently errors on the rclone
-        # mount for large restricted zips) -> read the ZIP central directory
-        # directly over authenticated HTTP so the platform page is never silently empty.
+        # Mounted listing came back empty (IA intermittently errors on the rclone mount for large restricted zips) -> read the ZIP central directory
         if [[ ! -s "$cache/$h.txt" && "$path" == archive:* ]]; then
           python3 "$ia_ziplist" "$path" "$cache/$h.txt" "$cache/$h.prefix" 2>/dev/null || true
         fi
       else
         zipcount=$(find "$localpath" -maxdepth 1 -name "*.zip" 2>/dev/null | wc -l)
-        # the item's other files: a lone zip beside the games (ChihiroNetboot's
-        # "Chihiro BIOS.zip") is not a bundle of them
+        # the item's other files: a lone zip beside the games (ChihiroNetboot's "Chihiro BIOS.zip") is not a bundle of them
         othercount=$(find "$localpath" -maxdepth 1 -type f ! -name "*.zip" ! -name "__ia_thumb.jpg" ! -name "*_files.xml" ! -name "*_meta.xml" ! -name "*_reviews.xml" ! -name "*_meta.sqlite" ! -name "*_archive.torrent" 2>/dev/null | wc -l)
         if [ "$zipcount" -eq 1 ] && [ "$othercount" -eq 0 ]; then
           # single bundled zip — list its contents
@@ -120,20 +107,9 @@ PY
           unzip -l "$zipfile" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
           echo "$path/$(basename "$zipfile")" > "$cache/$h.path"
         else
-          # directory of files (each file = one ROM, even if many .zip files),
-          # without the files archive.org adds to an item: its metadata
-          # (<item>_files.xml, _meta.xml, _meta.sqlite, _reviews.xml,
-          # _archive.torrent), the tile __ia_thumb.jpg and the uploader's
-          # pictures with their _thumb.jpg derivatives, and a BIOS zip kept
-          # beside the games (ChihiroNetboot's "Chihiro BIOS.zip", symbian-games'
-          # "GPSP [BIOS].zip" and a game's "[Cache].zip" data); and the
-          # folders beside the games that are none (Vircon32's media, the Wii
-          # set's history, PS Vita's Launchbox, eXoDOS's !german and other
-          # language folders). A folder can be a game (a CHD set's), so only
-          # these by name; ls -p marks folders with a slash
+          # directory of files (each file = one ROM, even if many .zip files), without the files archive.org adds to an item
           ls -p "$localpath" 2>/dev/null | grep -viE '^__ia_thumb\.jpg$|_(files|meta|reviews)\.xml$|_meta\.sqlite$|_archive\.torrent$|\.(jpe?g|png|gif)$| BIOS\.zip$| \[(BIOS|Cache)\]\.zip$|^(media|history|launchbox|![a-z]+)/$' | sed 's|/$||' > "$cache/$h.txt"
-          # the size of each: a file's from the listing, a folder's (a CHD
-          # set's entry, an Atari VCS package) summed by du
+          # the size of each: a file's from the listing, a folder's (a CHD set's entry, an Atari VCS package) summed by du
           find "$localpath" -mindepth 1 -maxdepth 1 -type f -printf '%f\t%s\n' 2>/dev/null >> "$cache/$h.size"
           while IFS= read -r d; do
             [[ -d "$localpath/$d" ]] && printf '%s\t%s\n' "$d" "$(du -sb "$localpath/$d" 2>/dev/null | cut -f1)" >> "$cache/$h.size"
@@ -169,8 +145,7 @@ mame_jobs=0
 while IFS= read -r softlist; do
   [[ -z "$softlist" ]] && continue
   cached="$mame_names_dir/$softlist.tsv"
-  # a list fetched within the month is kept; an empty one (a failed fetch:
-  # tiki100 had no names for months) is tried again
+  # a list fetched within the month is kept; an empty one (a failed fetch: tiki100 had no names for months) is tried again
   [ -s "$cached" ] && [ -z "$(find "$cached" -mtime +30)" ] && continue
   (
     src=""
@@ -201,8 +176,7 @@ done < <(awk -F',' -v k="$ONLY" '(k == "" || $1 == k) && ($2 ~ /^archive:mame-sl
 
 # Fetch MAME arcade listxml (~19 MB zip → 322 MB XML, 50k <machine> entries)
 arcade_mame_cache="$mame_names_dir/arcade-mame.tsv"
-# Devices and BIOS sets (model1io, hd44780, ...) sit beside the games in some
-# arcade folders; they are left out of the lists.
+# Devices and BIOS sets (model1io, hd44780, ...) sit beside the games in some arcade folders; they are left out of the lists.
 arcade_mame_nogame="$mame_names_dir/arcade-mame-nogame.txt"
 # Clone -> parent set, for the snap of a clone that has none of its own
 arcade_mame_parent="$mame_names_dir/arcade-mame-parent.txt"
@@ -258,29 +232,16 @@ declare -A mame_nogame
 while IFS= read -r sn; do [[ -n "$sn" ]] && mame_nogame["$sn"]=1; done < "$arcade_mame_nogame"
 declare -A mame_parent
 while IFS=$'\t' read -r sn par; do [[ -n "$sn" ]] && mame_parent["$sn"]="$par"; done < "$arcade_mame_parent"
-# Sets MAME no longer has, by the set whose snap they take (Magical Truck
-# Adventure's old bad dump, in the Model 3 list)
+# Sets MAME no longer has, by the set whose snap they take (Magical Truck Adventure's old bad dump, in the Model 3 list)
 mame_parent[mgtrkbad]=magtruck
-# Sets MAME renamed since an older list's version: the list's name -> today's,
-# per list folder (scripts/gen_mame_renames.py, from progettosnaps' allMAMErenamed)
+# Sets MAME renamed since an older list's version
 declare -A mame_ren
 while IFS=$'\t' read -r fo sn now; do [[ -n "$sn" ]] && mame_ren["$fo:$sn"]="$now"; done < mame_renames.tsv
 
-# Sega Lindbergh and Chihiro: MAME emulates neither, but its database names
-# their games, and the MAME thumbnail repo has snaps of many of them under the
-# short names. A game of those lists takes the snap of the MAME set whose title
-# matches its own: game_key, the title before its brackets in small letters
-# and figures, II to IV as figures, each part of a title "A / B"; else a set
-# whose title starts its own or the other way round, by at most 8 letters
-# that are not a number (Hummer Extreme Edition, Hummer Extreme); a title
-# "X - Y" also as Y (Loving Deads - The House of the Dead EX).
+# Sega Lindbergh and Chihiro: MAME emulates neither
 game_key() { local s="$1"; s="${s%% (*}"; s="${s%% [*}"; s=" ${s,,} "; s="${s// iii / 3 }"; s="${s// ii / 2 }"; s="${s// iv / 4 }"; s="${s//&/and}"; REPLY="${s//[^a-z0-9]/}"; }
 declare -A mame_snap mame_by_key
-# The MAME repo's snap names, from the GitHub API: with the workflow's token
-# when there is one (anonymous calls share the runner's 60 an hour, and on
-# 15 Nov 2026 they had run out: no names, and every MAME clone lost its
-# parent's snap), tried three times, and the build stops without them rather
-# than deploy pages that have lost those snaps.
+# The MAME repo's snap names, from the GitHub API
 gh_auth=()
 [[ -n "${GITHUB_TOKEN:-}" ]] && gh_auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
 for try in 1 2 3; do
@@ -304,8 +265,7 @@ for k in "${!mame_name[@]}"; do
     [[ -n "$REPLY" && -z "${mame_by_key[$REPLY]}" ]] && mame_by_key[$REPLY]="$sn"
   done
 done
-# Lindbergh games MAME has no set for (or names otherwise), with snaps in the
-# MAME repo under lindbergh_* names
+# Lindbergh games MAME has no set for (or names otherwise), with snaps in the MAME repo under lindbergh_* names
 for a in harleydavidsonkingoftheroad=lindbergh_harley virtuafighter5finalshowdown=lindbergh_vf5fs initialdarcadestage4=initiad4 \
          initialdarcadestage5=lindbergh_id5 rtunedultimatestreetracing=lindbergh_rtuned seganetworkcasinoclub=lindbergh_casino \
          networktaisenquizanswerxanswer=lindbergh_quiz networktaisenquizanswerxanswerlive=lindbergh_quizlive \
@@ -324,8 +284,7 @@ mame_snap_of() {
   game_key "$title"; key="$REPLY"
   REPLY=""
   [[ ${#key} -lt 6 ]] && return
-  # a title that starts the other, by a few letters that are not a number
-  # (Initial D Arcade Stage 4 is not Initial D Arcade Stage)
+  # a title that starts the other, by a few letters that are not a number (Initial D Arcade Stage 4 is not Initial D Arcade Stage)
   for k in "${!mame_by_key[@]}"; do
     rest=""
     if [[ "$key" == "$k"* && ${#k} -ge 6 ]]; then rest="${key#"$k"}"; elif [[ "$k" == "$key"* ]]; then rest="${k#"$key"}"; else continue; fi
@@ -334,14 +293,10 @@ mame_snap_of() {
     fi
   done
 }
-# VGMPlay soundtracks without a MAME snap of their own: their game's snap,
-# in that system's repo or the MAME set's (scripts/vgmplay_snaps.py)
+# VGMPlay soundtracks without a MAME snap of their own: their game's snap, in that system's repo or the MAME set's (scripts/vgmplay_snaps.py)
 declare -A vgm_snap
 while IFS=$'\t' read -r vn vs; do [[ -n "$vs" ]] && vgm_snap["$vn"]="$vs"; done < vgmplay_snaps.tsv
-# GPH handhelds from the openhandhelds mirror (one zip of the whole site): the
-# games are the zips under each device's freeware categories. Zips that show
-# nothing in magiceyes_libretro (a port that wants the original game's data,
-# a broken upload) are left out: openhandhelds_skip.tsv, platform and zip name.
+# GPH handhelds from the openhandhelds mirror (one zip of the whole site): the games are the zips under each device's freeware categories.
 declare -A oh_games=(
   [gp2x]='dl.openhandhelds.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/'
   [wiz]='dl.openhandhelds.org/wiz/uploads/Home/WIZ - Games/Games - Freeware/'
@@ -349,10 +304,7 @@ declare -A oh_games=(
   [dingoo]='dl.openhandhelds.org/dingoo/uploads/Home/Dingoo - Games/Games - Freeware/'
   [miyoo]='Miyoo/Google Drive Backup/'
 )
-# Miyoo (MiyooCFW): the collection's Emulators and Other Ports folders are
-# mostly emulators and tools; its games are these zips, the ones that show a
-# picture in magiceyes_libretro (Cave Story and OpenTyrian are in both
-# folders: one copy each)
+# Miyoo (MiyooCFW): the collection's Emulators and Other Ports folders are mostly emulators and tools
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 declare -A oh_skip
 while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv
@@ -364,17 +316,12 @@ oh_game() {
   [[ "$1" != miyoo || "$rest" =~ $miyoo_games ]] || return 1
   [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ && -z "${oh_skip[$1/${2##*/}]}" ]]
 }
-# GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are
-# these .opk, the ones that show a picture in magiceyes_libretro
+# GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are these .opk, the ones that show a picture in magiceyes_libretro
 gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyrian_r1055|puzzletube|SameGoo|SDLQuake2|snowman|spout|supertux)\.opk$'
-# RetroFW's repacked .opk that show a picture in the core (griffon stays on its
-# loading bar; barbiesa, shooter and skifree are Python; fruity and xump start
-# through scripts the core does not follow yet)
-# FunKey S: the wiki's .opk that are games and show a picture in the core
+# RetroFW's repacked .opk that show a picture in the core
 rs90_games='\.opk$'
 funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
-# webOS: the app catalog's PDK games that show a picture in the core, with their
-# titles (webos_games.tsv: file, title); the rest of the catalog is web apps
+# webOS: the app catalog's PDK games that show a picture in the core, with their titles (webos_games.tsv: file, title)
 declare -A webos_name
 while IFS=$'\t' read -r f t; do [[ -n "$f" ]] && webos_name[$f]="$t"; done < webos_games.tsv
 retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
@@ -393,10 +340,7 @@ echo "<b>Fantasy, Homebrew & Ports</b><br />" >> ~/gameflix/systems.html; echo "
 # TIC-80 - all categories fetched in parallel
 pocet=0; echo "TIC-80"; platform_head > ~/gameflix/TIC-80.html; ((platforms++))
 echo "<gameList>" > ~/gamelists/tic80/gamelist.xml
-# tic80.com serves a cart at /cart/<hash>/<anything>.tic, so the carts are
-# fetched from the site itself and played in tic80_libretro, exactly like any
-# other platform's ROM. (Linking the site's own player instead does not work:
-# tic80.com sends X-Frame-Options: SAMEORIGIN and gameflix is a frameset.)
+# tic80.com serves a cart at /cart/<hash>/<anything>.tic
 echo "*\"/TIC-80/\"*) core=\"tic80_libretro\"; src=\"https://tic80.com/cart/\";;" >> ~/gameflix/retroarch.sh
 printf '/TIC-80/\ttic80_libretro\t\thttps://tic80.com/cart/\n' >> ~/gameflix/launch.tsv
 tic_cache=~/tic_cache; mkdir -p "$tic_cache"
@@ -515,9 +459,7 @@ echo "<figure><a href='Voxatron.html'><img src='https://raw.githubusercontent.co
 echo "<a href=\"Voxatron.html\" target=\"main\">Voxatron</a> <small>$pocet</small><br />" >> ~/gameflix/systems.html
 echo "<gameList></gameList>" > ~/gamelists/voxatron/gamelist.xml
 
-# Lutro, ChaiLove, VaporSpec - the games libretro hosts on its buildbot, each
-# played in its own core (play:///<Page>/Games/<file>, fetched from the
-# buildbot like an archive.org ROM). buildbot_platform PAGE FOLDER CORE EXTS SKIP BG
+# Lutro, ChaiLove, VaporSpec - the games libretro hosts on its buildbot
 buildbot_platform() {
   local page=$1 folder=$2 core=$3 exts=$4 skip=$5 bg=$6
   local src="https://buildbot.libretro.com/assets/cores/$folder/"
@@ -544,9 +486,7 @@ buildbot_platform Lutro Lutro lutro_libretro 'lutro' '^BIOS Check' lutro
 buildbot_platform ChaiLove ChaiLove chailove_libretro 'chailove|chai' '^(Launcher|JSTest)\.' chailove
 buildbot_platform VaporSpec VaporSpec vaporspec_libretro 'vaporbin' '^$' vaporspec
 
-# Main ROM loop - file descriptors for HTML and XML, no string buffering
-# A game's size, shown under its name: "|"-separated in the order of
-# fileNames (fileSizes, platform.js), from the listing's sizes ($cache/<h>.size)
+# Main ROM loop - file descriptors for HTML and XML, no string buffering A game's size, shown under its name
 sizes_tmp=$(mktemp)
 human_size() {
   local b=$1 u=(B KB MB GB TB) i=0 d=1 t
@@ -557,13 +497,7 @@ human_size() {
 }
 declare -A game_size
 declare -A gamelist_started
-# The files of a listing that are part of another game, not shown: a .cue
-# sheet's .bin tracks ("Game.bin", "Game (Track N).bin" beside "Game.cue",
-# Redump and TOSEC), an .m3u playlist's discs ("Game - CD1.chd",
-# "Game (Disc 1).chd" beside "Game.m3u", PSX) and a disc's subchannel data
-# ("Game.sbi" beside "Game.chd"). cue_hidden[file]=1, and the game's
-# game_size grows by theirs. Only names in the same folder count: a .bin
-# that no sheet claims stays a game.
+# The files of a listing that are part of another game, not shown
 declare -A cue_hidden
 cue_merge() {
   local l lo b t
@@ -641,8 +575,7 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ -s "$cache/$cachehash.size" ]]; then
     while IFS=$'\t' read -r sn sb; do [[ -n "$sn" && "$sb" =~ ^[0-9]+$ ]] && game_size[$sn]=$sb; done < "$cache/$cachehash.size"
   fi
-  # A cue sheet's tracks ("Game.bin", "Game (Track 2).bin" beside
-  # "Game.cue") are not shown: the game is its .cue, with their sizes added
+  # A cue sheet's tracks ("Game.bin", "Game (Track 2).bin" beside "Game.cue") are not shown: the game is its .cue, with their sizes added
   cue_merge "$cachefile"
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
   (( catcount -= cue_hidden_n ))
@@ -665,8 +598,7 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ "${rom[1]}" == archive:mame-sl/*/*.zip ]]; then
     softlist="${rom[1]##*/}"; softlist="${softlist%.zip}"
   fi
-  # the CHD software lists (CD-i, PC Engine CD, CD32...): a folder per entry
-  # named after it, so the list's names apply as well
+  # the CHD software lists (CD-i, PC Engine CD, CD32...): a folder per entry named after it, so the list's names apply as well
   if [[ "${rom[1]}" == archive:mame-software-list-chds-2/* ]]; then
     softlist="${rom[1]##*/}"
   fi
@@ -679,41 +611,29 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ -z "$line" ]] && continue
     [[ -n "${cue_hidden[$line]}" ]] && continue
     line2="${line%.*}"
-    # MAME 0.106's set is one zip with its folders inside: the games are
-    # roms/<set>.zip, beside the samples, a CHD folder per game, the dat and
-    # a readme. A game keeps its path (the launcher fetches it from the zip),
-    # its name and snap are its set's.
+    # MAME 0.106's set is one zip with its folders inside: the games are roms/<set>.zip, beside the samples, a CHD folder per game, the dat and a readme.
     set2="$line2"
     if [[ "${rom[1]}" == */MAME0.106Non-Merged.zip ]]; then
       [[ "$line" =~ ^[^/]+/roms/[^/]+\.zip$ ]] || continue
       set2="${line2##*/}"
     fi
-    # GP2X, Wiz and Caanoo games (oh_games): each zip as it was published,
-    # with its .gpe and data; the launcher fetches the one zip and the core
-    # starts the .gpe in it
+    # GP2X, Wiz and Caanoo games (oh_games): each zip as it was published, with its .gpe and data
     if [[ -n "${oh_games[${rom[0]}]}" ]]; then
       oh_game "${rom[0]}" "$line" || continue
       set2="${line2##*/}"
     fi
     [[ -n "$arcade_src" && -n "${mame_nogame[$set2]}" ]] && continue
-    # a disc image lying loose in the NAOMI set (gdl-0032.chd, Radirgy's) is
-    # not a game: a GD-ROM game is its zip, the launcher fetches the disc
+    # a disc image lying loose in the NAOMI set (gdl-0032.chd, Radirgy's) is not a game: a GD-ROM game is its zip, the launcher fetches the disc
     [[ "${rom[0]}" == naomi && "$line" == *.chd ]] && continue
-    # the Hikaru item keeps the BIOS and other boards' sets beside the games,
-    # as .7z (hikaru.7z, mie.7z, naomi.7z...); the games are the zips
+    # the Hikaru item keeps the BIOS and other boards' sets beside the games, as .7z (hikaru.7z, mie.7z, naomi.7z...); the games are the zips
     [[ "${rom[0]}" == hikaru && "$line" != *.zip ]] && continue
-    # the Atomiswave item keeps the BIOS, Demul and other boards' sets beside
-    # the games (awbios.zip, demul*.zip, dolphin.zip, *.7z, artwork); the
-    # games are the other zips
+    # the Atomiswave item keeps the BIOS, Demul and other boards' sets beside the games (awbios.zip, demul*.zip, dolphin.zip, *.7z, artwork)
     [[ "${rom[0]}" == atomiswave && ( "$line" != *.zip || "$line" =~ ^(awbios|demul|dolphin|Atoms_|Atomiswave_) ) ]] && continue
-    # the Triforce item: the games are its GameCube images; Tatsunoko vs.
-    # Capcom there is the Wii's and Dolphin's builds, not a Triforce game
+    # the Triforce item: the games are its GameCube images; Tatsunoko vs. Capcom there is the Wii's and Dolphin's builds, not a Triforce game
     [[ "${rom[0]}" == triforce && ( ! "$line" =~ \.(iso|gcm)$ || "$line" == TATSUNOKO* ) ]] && continue
-    # Gaelco's PowerVR boards (Odin): their sets out of the whole non-merged
-    # MAME set, the ones Odin's game list knows
+    # Gaelco's PowerVR boards (Odin): their sets out of the whole non-merged MAME set, the ones Odin's game list knows
     [[ "${rom[0]}" == gaelco && ! "$line" =~ ^(atvtrack|atvtracka|gfootbal|smashdrv|smashdrvb|smashdrvs)\.zip$ ]] && continue
-    # the PCSX2x6 collection keeps each game's folder (media, dongle, bootloader)
-    # beside its .acgame; the .acgame is the game, shown without its game ID
+    # the PCSX2x6 collection keeps each game's folder (media, dongle, bootloader) beside its .acgame; the .acgame is the game, shown without its game ID
     [[ "${rom[0]}" == namco2x6 && "$line" != *.acgame ]] && continue
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
@@ -725,25 +645,20 @@ IFS=";"; for each in "${roms[@]}"; do
       display_name="${webos_name[$line]//&/&amp;}"; display_name="${display_name//</&lt;}"; display_name="${display_name//>/&gt;}"
     fi
     [[ "${rom[0]}" == namco2x6 ]] && display_name="${line2#NM[0-9][0-9][0-9][0-9][0-9]* - }"
-    # An Atari VCS entry is a folder named after the game, with no extension
-    # to strip ("B.S.U - Blow Stuff Up"), and "_ " where the title has a
-    # colon ("Adventure_ 2600"); the name goes to the page as written out.
+    # An Atari VCS entry is a folder named after the game
     if [[ "${rom[0]}" == atarivcs ]]; then line2="$line"; display_name="${line//_ /: }"; fi
     if [[ -n "$softlist" && -n "${mame_name[$softlist:$line2]}" ]]; then
       display_name="${mame_name[$softlist:$line2]}"
     elif [[ -n "$arcade_src" && -n "${mame_name[$arcade_src:$set2]}" ]]; then
       display_name="${mame_name[$arcade_src:$set2]}"
     fi
-    # a set of an older list that MAME has renamed since (and that has no
-    # snap under its old name): its snap, and its title if MAME no longer
-    # knows the old name, are today's set's
+    # a set of an older list that MAME has renamed since (and that has no snap under its old name)
     ren_now=""
     if [[ "$arcade_src" == arcade-mame && -z "${mame_snap[$set2]}" ]]; then
       ren_now="${mame_ren[${rom[2]}:$set2]}"
       [[ -n "$ren_now" && "$display_name" == "$set2" && -n "${mame_name[$arcade_src:$ren_now]}" ]] && display_name="${mame_name[$arcade_src:$ren_now]}"
     fi
-    # Decode the entities, then escape backslashes and double quotes for the JS
-    # string literal (MAME names like: Aigiina no Yogen - from "The Legend of ...")
+    # Decode the entities, then escape backslashes and double quotes for the JS string literal
     js_name="$display_name"
     js_name="${js_name//&quot;/\"}"
     js_name="${js_name//&lt;/<}"
@@ -767,8 +682,7 @@ IFS=";"; for each in "${roms[@]}"; do
         "Virtua Striker 4"*) thumbname=vs42006 ;;
       esac
     fi
-    # a MAME clone without a snap of its own takes its parent's (Virtua
-    # Formula, Virtua Racing's)
+    # a MAME clone without a snap of its own takes its parent's (Virtua Formula, Virtua Racing's)
     [[ "$set2" != "$line2" ]] && thumbname="$set2"
     if [[ "$arcade_src" == arcade-mame && -z "${mame_snap[$set2]}" ]]; then
       if [[ -n "$ren_now" ]]; then
@@ -779,8 +693,7 @@ IFS=";"; for each in "${roms[@]}"; do
         [[ -n "$par" && -n "${mame_snap[$par]}" ]] && thumbname="$par"
       fi
     fi
-    # the page strips an extension after the last dot, which an Atari VCS
-    # name with dots has not ("A.R.T.I. 7800"): name its snap outright
+    # the page strips an extension after the last dot, which an Atari VCS name with dots has not ("A.R.T.I. 7800"): name its snap outright
     [[ "${rom[0]}" == atarivcs && "$line" == *.* ]] && thumbname="$line"
     [[ "${rom[0]}" == vgmplay && -z "$thumbname" && -n "${vgm_snap[$line2]}" ]] && thumbname="${vgm_snap[$line2]}"
     if [[ -n "$thumbname" ]]; then

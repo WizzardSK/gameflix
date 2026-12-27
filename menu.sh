@@ -1,11 +1,5 @@
 #!/bin/bash
-# Rebuilds only the site's front page - main.html, the menu systems.html and
-# index.html - into ~/gameflix, without generating any platform page or
-# fantasy console list. The game counts are taken from the deployed menu
-# given as $1 (the site's systems.html); a platform not in it yet gets 0.
-# The order, names and section headers come from systems.csv and
-# platforms.csv as in generate.sh, whose markup this must keep matching.
-#   bash menu.sh <site checkout>/systems.html
+# Rebuilds only the site's front page - main.html, the menu systems.html and index.html
 shopt -s nocasematch
 old_menu="$1"
 [[ -f "$old_menu" ]] || { echo "menu.sh: no menu at '$old_menu'" >&2; exit 1; }

@@ -1,9 +1,6 @@
 esac
 
-# RetroArch's system directory, where every core looks for its firmware. The
-# flatpak build has its own and cannot see the native one. system_directory in
-# retroarch.cfg may name another one; "default", a path relative to the
-# program (":/...") and a directory that isn't there leave the usual one.
+# RetroArch's system directory, where every core looks for its firmware.
 radir="$HOME/.config/retroarch"
 [[ -d "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/system" ]] && radir="$HOME/.var/app/org.libretro.RetroArch/config/retroarch"
 sysdir="$radir/system"
@@ -11,27 +8,12 @@ cfgsys=$(sed -n 's/^[[:space:]]*system_directory[[:space:]]*=[[:space:]]*"\{0,1\
 case "$cfgsys" in "~/"*) cfgsys="$HOME/${cfgsys#"~/"}" ;; esac
 if [[ "$cfgsys" == /* && -d "$cfgsys" ]]; then sysdir="${cfgsys%/}"; fi
 
-# Firmware. A core that needs a BIOS says which files in its .info, and a
-# missing one is not an error message - it is a black screen, or a core that
-# exits without drawing anything. Since the ROM is fetched on demand there is
-# no reason the firmware should not be.
+# Firmware. A core that needs a BIOS says which files in its .info, and a missing one is not an error message
 #
-# The list comes from the core's own .info (firmwareN_path, relative to the
-# system directory); the files come out of a RetroArch BIOS pack on the
-# Internet Archive, which is laid out as a system folder, so a name from the
-# .info is a path in the pack. Anything the pack does not have is named on
-# stderr rather than passed over in silence, because that is the one case
-# where the user has to do something.
+# The list comes from the core's own .info (firmwareN_path, relative to the system directory)
 bios_pack_url="https://archive.org/download/retroarch_bios_pack/extract_to_sytem_folder.zip"
 mame_rom_url="https://archive.org/download/mame-merged/mame-merged"
-# The merged set above is MAME 0.268; the core is newer, and machines whose
-# ROMs were added or renamed since (apple2gs, mo5, to7, ...) stop with
-# "Required files are missing". System ROMs come from the MAME 0.289
-# non-merged set first, whose zips also hold the ROMs of the machine's
-# devices: its base folder is 0.281, and a set changed since is in the newest
-# update folder holding it, which mame_latest.tsv (scripts/gen_mame_latest.py)
-# names. (The "latest" set mame-roms-non-merged-latest_202609 was older for
-# some machines: its apple2gs has megaii.chr, 0.289 wants 344s0047.bin.)
+# The merged set above is MAME 0.268; the core is newer
 mame_sys_base="https://archive.org/download/mame-roms-non-merged/MAME%20ROMs%20%28non-merged%29"
 gameflix_mame_sys_url() {
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" t upd
@@ -51,10 +33,7 @@ gameflix_mame_sys_url() {
 }
 system_zip_url="https://buildbot.libretro.com/assets/system"
 
-# An Internet Archive S3 session, when rclone has one configured: restricted
-# items - the merged MAME set among them - answer 401 without it. The header
-# has to survive the redirect to the data node, hence --location-trusted at
-# every call site.
+# An Internet Archive S3 session, when rclone has one configured: restricted items - the merged MAME set among them - answer 401 without it.
 gameflix_ia_auth() {
   ia_auth=""
   [[ -f ~/.config/rclone/rclone.conf ]] || return 0
@@ -68,8 +47,7 @@ gameflix_ia_auth() {
 gameflix_bios_index() {
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix"
   bios_index="$cache/bios_pack.index"
-  # A month is arbitrary but the pack does not change; this is only so a
-  # listing that was fetched half-written does not stay wrong forever.
+  # A month is arbitrary but the pack does not change; this is only so a listing that was fetched half-written does not stay wrong forever.
   if [[ -s "$bios_index" ]] && [[ -z "$(find "$bios_index" -mtime +30 2>/dev/null)" ]]; then
     return 0
   fi
@@ -77,9 +55,7 @@ gameflix_bios_index() {
   local html
   html=$(curl -sfL --max-time 60 "$bios_pack_url/") || return 1
   : > "$bios_index"
-  # Each row links one file inside the zip; the href is already percent-encoded
-  # (directories as %2F), which is exactly the form the download URL wants, so
-  # it is stored as it came and only the key is decoded for matching.
+  # Each row links one file inside the zip; the href is already percent-encoded (directories as %2F)
   printf '%s' "$html" | grep -o 'extract_to_sytem_folder\.zip/[^"]*"' | sed 's|.*extract_to_sytem_folder\.zip/||; s|"$||' | while IFS= read -r href; do
     [[ -z "$href" ]] && continue
     local decoded
@@ -93,9 +69,7 @@ gameflix_fetch_firmware() {
   local corebin="$1" infofile="" line path key href missing=0
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix"
 
-  # The .info usually sits next to the core; RetroArch also keeps a copy in its
-  # info directory. Neither exists on a machine where the core was fetched by
-  # the block above, so fall back to the buildbot's info bundle, once.
+  # The .info usually sits next to the core; RetroArch also keeps a copy in its info directory.
   for d in "${coredirs[@]}" "$HOME/.config/retroarch/info" "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info" "$cache/info"; do
     [[ -f "$d/$corebin.info" ]] && { infofile="$d/$corebin.info"; break; }
   done
@@ -110,10 +84,7 @@ gameflix_fetch_firmware() {
   fi
   [[ -f "$infofile" ]] || return 0
 
-  # Collect what is required and not already there. Optional entries are taken
-  # too when the pack has them: "optional" in a .info means the core starts
-  # without it, not that the game runs - a Mega CD title is a black screen
-  # without bios_CD_E.bin, and that entry is marked optional.
+  # Collect what is required and not already there.
   local -a wanted=()
   while IFS= read -r line; do
     line="${line%$'\r'}"   # a .info with CRLF line ends (flashem's)
@@ -126,8 +97,7 @@ gameflix_fetch_firmware() {
   done < <(grep -E '^firmware[0-9]+_path[[:space:]]*=' "$infofile")
   [[ ${#wanted[@]} -eq 0 ]] && return 0
 
-  # One first-party zip can cover the whole list, so it goes first and the list
-  # is taken again afterwards rather than fetched over.
+  # One first-party zip can cover the whole list, so it goes first and the list is taken again afterwards rather than fetched over.
   if gameflix_system_zip "$corebin"; then
     local -a left=()
     for path in "${wanted[@]}"; do [[ -e "$sysdir/$path" ]] || left+=("$path"); done
@@ -140,9 +110,7 @@ gameflix_fetch_firmware() {
   for path in "${wanted[@]}"; do
     key="${path,,}"
     href=$(awk -F'\t' -v k="$key" '$1==k{print $2; exit}' "$bios_index")
-    # The pack lays some files out flat that a core wants in a subdirectory
-    # (dc/dc_boot.bin), so fall back to the file name alone when it is
-    # unambiguous.
+    # The pack lays some files out flat that a core wants in a subdirectory (dc/dc_boot.bin), so fall back to the file name alone when it is unambiguous.
     if [[ -z "$href" ]]; then
       local base="${key##*/}" hits
       hits=$(awk -F'\t' -v b="$base" '$1==b || substr($1, length($1)-length(b)) == "/" b {print $2}' "$bios_index")
@@ -152,14 +120,11 @@ gameflix_fetch_firmware() {
     if [[ -n "$href" ]]; then
       url="$bios_pack_url/$href"
     elif [[ "$path" == *.zip ]]; then
-      # A .zip in a firmware list is a MAME system ROM set, not a file the
-      # BIOS pack would carry - flycast's Naomi and Atomiswave boards, for one.
-      # Those come from the merged romset, by the same name.
+      # A .zip in a firmware list is a MAME system ROM set, not a file the BIOS pack would carry - flycast's Naomi and Atomiswave boards, for one.
       url="$mame_rom_url/${path##*/}"
     fi
     if [[ -z "$url" ]]; then
-      # Last try before giving up: the machine's own MAME set, which keeps its
-      # ROMs under the names they had (5200.rom, exec.bin, iplrom.dat).
+      # Last try before giving up: the machine's own MAME set, which keeps its ROMs under the names they had (5200.rom, exec.bin, iplrom.dat).
       if gameflix_from_mame_set "$corebin" "${path##*/}" "$sysdir/$path"; then
         echo "Fetched firmware $path from the MAME set" >&2
         continue
@@ -184,9 +149,7 @@ gameflix_fetch_firmware() {
   return $missing
 }
 
-# Commander X16 (x16emu_libretro): the KERNAL ROM, x16/rom.bin, is in no
-# BIOS pack and no buildbot system zip, but every x16emu release ships it
-# (BSD licensed). The release the core is built from: change it with the core.
+# Commander X16 (x16emu_libretro): the KERNAL ROM
 x16_rom_release="r49"
 gameflix_x16_rom() {
   local dest="$sysdir/x16/rom.bin" tmpz
@@ -205,19 +168,7 @@ gameflix_x16_rom() {
   return 1
 }
 
-# GP2X, Wiz, Caanoo and OpenPandora (magiceyes_libretro): dynamically linked
-# games run on the device's firmware libraries. GPH's firmware zips, from the
-# openhandhelds mirror, and the Pandora's SuperZaxxon 1.76 go in
-# system/magiceyes/firmware and the core unpacks them at its next start (the
-# GP2X's into rootfs, the Wiz's and Caanoo's into firmware/fw/<device>, the
-# Pandora's libraries into firmware/fw/pandora). Caanoo, Pandora and EABI Wiz
-# games also need the EABI runtime (Debian armel + magiceyes' SDL shims), a
-# zip of the core's release unpacked into system/magiceyes/rootfs-eabi; its
-# pandora/ dir came later, so an older copy is fetched again for Pandora.
-# webOS (HP TouchPad) games: the TouchPad's webOS Doctor (a jar holding the
-# root filesystem) goes in firmware too, and libpdl.so in rootfs-eabi/pandora
-# came later still, so an EABI runtime without it is fetched again.
-# Static games do without, so a failed fetch only warns.
+# GP2X, Wiz, Caanoo and OpenPandora (magiceyes_libretro): dynamically linked games run on the device's firmware libraries.
 gameflix_gph_firmware() {
   local base="$sysdir/magiceyes" dir="$sysdir/magiceyes/firmware" f have path name url eabi="$base/rootfs-eabi/lib/ld-linux.so.3"
   case "$1" in
@@ -276,10 +227,7 @@ gameflix_gph_firmware() {
         rm -f "$tmpz"
       fi ;;
   esac
-  # webOS apps made for the phones run as a Palm Pre, and games drawing for a turned
-  # device get the core's screen rotation: webos_opts.tsv on the site (app file, then
-  # the options file's lines separated by "|"; refetched weekly) becomes the app's own
-  # options file, unless that file is there already (the user's pick)
+  # webOS apps made for the phones run as a Palm Pre, and games drawing for a turned device get the core's screen rotation
   case "$1" in
     */webos/*)
       local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" lst n opt line
@@ -298,9 +246,7 @@ gameflix_gph_firmware() {
   return 0
 }
 
-# VTech V.Flash (flashem_libretro): the core wants a boot ROM in
-# system/flashem, 70004.bin (German) or vflash_us.bin (US). No BIOS pack has
-# either; the US NOR dump on archive.org is vflash_us.bin (md5 60b1ef08...).
+# VTech V.Flash (flashem_libretro): the core wants a boot ROM in system/flashem, 70004.bin (German) or vflash_us.bin (US).
 gameflix_vflash_bios() {
   local dir="$sysdir/flashem"
   [[ -s "$dir/70004.bin" || -s "$dir/vflash_us.bin" ]] && return 0
@@ -317,9 +263,7 @@ gameflix_vflash_bios() {
   return 1
 }
 
-# Fukutake StudyBox (mesen2_libretro): the cassette deck's BIOS as
-# system/StudyBox.bin, where Mesen looks for it. No-Intro's StudyBox set holds
-# it as "[BIOS] StudyBox (Japan) (Unl).nes", 256 KB without a header.
+# Fukutake StudyBox (mesen2_libretro): the cassette deck's BIOS as system/StudyBox.bin, where Mesen looks for it.
 gameflix_studybox_bios() {
   local dir="$sysdir" tmp rc=1
   [[ -s "$dir/StudyBox.bin" ]] && return 0
@@ -337,9 +281,7 @@ gameflix_studybox_bios() {
   return $rc
 }
 
-# Bandai Pippin (livadix_libretro): the console's ROM in system/livadix, known
-# to the core by its content. It takes the retail ROM 1.0 as the four chip
-# dumps of MAME's set and the development ROM (1.2 and 1.3 it does not).
+# Bandai Pippin (livadix_libretro): the console's ROM in system/livadix, known to the core by its content.
 gameflix_pippin_rom() {
   local dir="$sysdir/livadix" tmp
   [[ -s "$dir/pippin-dev.rom" && ( -s "$dir/pippin.rom" || -s "$dir/341s0254.u4" ) ]] && return 0
@@ -358,14 +300,7 @@ gameflix_pippin_rom() {
   return 1
 }
 
-# Macintosh CDs (livadix_libretro macintosh_auto): the core picks the machine
-# for each disc (Quadra 605, Power Macintosh 6100, or the G3 for a Mac OS
-# Extended disc). Their ROMs and the start-up disk go into system/livadix:
-# the 6100's and Quadra's disk is MAME's System 7.5.5 (a .chd the core
-# unpacks once); there is no ready Mac OS 9 disk to fetch for the G3, so
-# without the user's macintosh-g3.img the core takes the 6100 instead. A
-# disc's own options file gets the automatic machine when it is made; one
-# that names a machine already (the user's pick, or the older lists') keeps it.
+# Macintosh CDs (livadix_libretro macintosh_auto)
 gameflix_livadix_mac() {
   local dir="$sysdir/livadix" name opt tmp rc=0
   mkdir -p "$dir"
@@ -416,11 +351,7 @@ gameflix_livadix_mac() {
   return $rc
 }
 
-# Nokia N-Gage (eka2l1_libretro): the core runs on a device installed under
-# system/eka2l1 (devices.yml, drives/z, roms). The N-Gage QD firmware on
-# archive.org is laid out as exactly that ("N-GageROM/Data", with its
-# devices.yml beside it); a system/eka2l1 that has devices already is left
-# alone.
+# Nokia N-Gage (eka2l1_libretro): the core runs on a device installed under system/eka2l1 (devices.yml, drives/z, roms).
 gameflix_ngage_firmware() {
   local dir="$sysdir/eka2l1" tmp
   [[ -s "$dir/devices.yml" ]] && return 0
@@ -440,11 +371,7 @@ gameflix_ngage_firmware() {
   return 1
 }
 
-# Nokia Symbian^3 (eka2l1_libretro): the games run on a Nokia C7-00. Its
-# firmware (ROM + RPKG, from the EKA2L1 ROM collection on archive.org) goes in
-# system/eka2l1/firmware/C7-00, where the core installs it as a device of its
-# own beside the N-Gage on the next start (installed.txt there lists the
-# dumps it installed), and picks it for a Symbian^3 package by itself.
+# Nokia Symbian^3 (eka2l1_libretro): the games run on a Nokia C7-00.
 gameflix_symbian_firmware() {
   local dir="$sysdir/eka2l1/firmware/C7-00" tmp fa mnt rc=1
   [[ -s "$dir/C7.rom" && -s "$dir/C7.RPKG" ]] && return 0
@@ -471,12 +398,7 @@ gameflix_symbian_firmware() {
   return $rc
 }
 
-# Common Source Code Project (csp_libretro <machine>): one core for the
-# machines of Takeda's emulators. The machine's ROMs go in system/csp/<machine>/
-# under the names CSP wants, out of the MAME set of the same machine
-# ("member>NAME" pairs split by '|', as members hold spaces; "member>NAME@2048" keeps the second 2 KB: Pasopia 7's
-# font is the upper half of its 4 KB chip), or for Family BASIC out of the
-# No-Intro NES set, whose headered .nes is the image CSP reads.
+# Common Source Code Project (csp_libretro <machine>): one core for the machines of Takeda's emulators.
 gameflix_csp_roms() {
   local dir="$sysdir/csp/$1" tmp set="$1" pairs pair member name skip rc=0
   case "$1" in
@@ -526,26 +448,18 @@ gameflix_csp_roms() {
   return $rc
 }
 
-# The machine is picked by the core options Manufacturer and Machine; RetroArch
-# reads a game's own options file, config/<core name>/<content name>.opt, so
-# the launcher writes one. The core types <content>.autotype on the machine's
-# keyboard (a line @N waits until frame N, !play presses the tape's Play,
-# !wait waits until the tape has stopped, !key N presses virtual key N): the
-# commands that load and start a tape. Disks start by themselves.
+# The machine is picked by the core options Manufacturer and Machine
 gameflix_csp_setup() {
   local m="$1" rom="$2" optdir name maker label extra="" type=""
   optdir="$radir/config/Common Source Code Project"
   case "$m" in
     pasopia)  maker=TOSHIBA; label="TOSHIBA PASOPIA"
-      # T-BASIC asks how many files first; RUN typed while CLOAD reads the
-      # tape waits in the keyboard buffer
+      # T-BASIC asks how many files first; RUN typed while CLOAD reads the tape waits in the keyboard buffer
       type='@700\n0\n@1000\nCLOAD\n@1300\nRUN\n' ;;
     pasopia7) maker=TOSHIBA; label="TOSHIBA PASOPIA 7"
       type='@1000\n0\n@1300\n0\n@1600\nCLOAD\n!wait\nRUN\n' ;;
     multi8)   maker=MITSUBISHI; label="MITSUBISHI Electric MULTI 8"
-      # CLOAD wants the name, which a .cas holds after its ten sync bytes. The
-      # core types for Caps Lock on, which is off: a lower-case letter goes
-      # with Shift, so the name is typed in lower case to arrive in upper case
+      # CLOAD wants the name, which a .cas holds after its ten sync bytes.
       local fname=""
       [[ "$rom" == *.[cC][aA][sS] && $(od -An -t x1 -N 2 "$rom" | tr -d ' ') == d3d3 ]] && fname=$(dd if="$rom" bs=1 skip=10 count=6 2>/dev/null | tr -d '\000' | tr -cd 'A-Za-z0-9 ' | tr 'A-Z' 'a-z')
       type="@300\nCLOAD\"${fname}\"\n!wait\nRUN\n" ;;
@@ -557,9 +471,7 @@ gameflix_csp_setup() {
       type='@300\nRUN"CAS0:"\n' ;;
     familybasic) maker=Nintendo; label="Nintendo Family BASIC"
       extra='csp_familybasic_boot_mode = "BASIC V3"\n'
-      # The TOSEC tapes (8-bit WAVs) have the opposite polarity to the one the
-      # Famicom keyboard reads (CSP and MAME alike: ?TP ERROR); the copy the
-      # core gets has every sample turned over (255 - b after the header).
+      # The TOSEC tapes (8-bit WAVs) have the opposite polarity to the one the Famicom keyboard reads (CSP and MAME alike: ?TP ERROR)
       csp_rom="${rom%.*}.csp.wav"
       if [[ ! -s "$csp_rom" ]]; then
         if [[ $(od -An -t u2 -j 34 -N 2 "$rom" | tr -d ' ') == 8 ]]; then
@@ -584,11 +496,7 @@ gameflix_csp_setup() {
   return 0
 }
 
-# Sega Chihiro (xemu_libretro): the BIOS, the media board flash and the
-# EEPROMs in system/xemu/Chihiro, under the MAME names the core looks for. Its
-# .info lists them as optional, and the BIOS pack has none of them; the
-# ChihiroNetboot item that holds the games keeps them in "Chihiro BIOS.zip"
-# under short names.
+# Sega Chihiro (xemu_libretro): the BIOS, the media board flash and the EEPROMs in system/xemu/Chihiro, under the MAME names the core looks for.
 gameflix_chihiro_files() {
   local dir="$sysdir/xemu/Chihiro" pair from to
   local url="https://archive.org/download/ChihiroNetboot/Chihiro%20BIOS.zip/Chihiro%20BIOS%2F"
@@ -605,10 +513,7 @@ gameflix_chihiro_files() {
   done
 }
 
-# PlayStation 3 (rpcs3_libretro): a Redump disc image is encrypted, and the
-# core reads it only with its disc key, which it looks for in
-# system/rpcs3/data/redump/ under the image's name (.dkey or .key). The keys come from the
-# Euler collection on the archive, a zip per Redump name.
+# PlayStation 3 (rpcs3_libretro): a Redump disc image is encrypted
 gameflix_ps3_dkey() {
   local name="${1##*/}" dir="$sysdir/rpcs3/data/redump" tmpz f k enc="" i c
   name="${name%.*}"
@@ -630,13 +535,7 @@ gameflix_ps3_dkey() {
   rm -f "$tmpz"
 }
 
-# Whether a core is a build for this machine. The buildbot has shipped an
-# x86-64 binary in the aarch64 slot before now (stella, 15 September 2026), and
-# dlopen answers that with "cannot open shared object file: No such file or
-# directory" naming the core - a file that is plainly there - because what is
-# missing is the loader it asks for. Nothing in that message says "wrong
-# architecture", so it is worth one read of the ELF header before handing the
-# path to RetroArch.
+# Whether a core is a build for this machine.
 gameflix_core_arch_ok() {
   local f="$1" want machine
   [[ -r "$f" ]] || return 1
@@ -648,18 +547,13 @@ gameflix_core_arch_ok() {
     riscv64)       want=243 ;;  # EM_RISCV
     *)             return 0 ;;  # unknown host: do not second-guess it
   esac
-  # e_machine is two little-endian bytes at offset 18, after the magic this
-  # also confirms.
+  # e_machine is two little-endian bytes at offset 18, after the magic this also confirms.
   [[ "$(od -An -tx1 -N4 "$f" | tr -d ' ')" == "7f454c46" ]] || return 1
   machine=$(od -An -tu2 -j18 -N2 "$f" | tr -d ' ')
   [[ "$machine" == "$want" ]]
 }
 
-# Some cores need support files rather than a console BIOS - Dolphin's
-# codehandler, PPSSPP's atlas, ScummVM's engine data - and libretro publishes
-# those itself, one zip per core, laid out as a system folder. First-party and
-# exact, so it is tried before anything else, and one download usually settles
-# every file a core is missing at once.
+# Some cores need support files rather than a console BIOS
 gameflix_system_zip() {
   local corebin="$1" stem norm line name href best="" cache tmpz
   cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix"
@@ -678,8 +572,7 @@ gameflix_system_zip() {
     done
   fi
   [[ -s "$index" ]] || return 1
-  # Exact first: "mame2003" must not take "MAME 2003-Plus.zip", which a prefix
-  # match on its own would hand it.
+  # Exact first: "mame2003" must not take "MAME 2003-Plus.zip", which a prefix match on its own would hand it.
   best=$(awk -F'\t' -v k="$norm" '$1==k{print $2; exit}' "$index")
   [[ -z "$best" ]] && best=$(awk -F'\t' -v k="$norm" 'index($1,k)==1{print $2; exit}' "$index")
   [[ -z "$best" ]] && return 1
@@ -693,11 +586,7 @@ gameflix_system_zip() {
   return 1
 }
 
-# A machine's BIOS is often in the merged MAME set under the same file name the
-# core asks for - MAME keeps ROMs by their original names - even when the BIOS
-# pack has nothing. The set is named after the MAME driver, which is usually
-# the core's own stem (a5200_libretro -> a5200.zip); where it is not, it is
-# named here, and only for the cases where the file names line up as well.
+# A machine's BIOS is often in the merged MAME set under the same file name the core asks for
 gameflix_mame_set_for_core() {
   case "$1" in
     freeintv_libretro)     echo intv ;;      # exec.bin, grom.bin
@@ -708,10 +597,7 @@ gameflix_mame_set_for_core() {
   esac
 }
 
-# What the file is called inside the set. Usually the same name the core asks
-# for, because MAME keeps ROMs under their original names - but some machines
-# are stored under the chip they came on, and those are named here. Each of
-# these was read out of the set itself, not guessed.
+# What the file is called inside the set.
 gameflix_mame_member_for() {
   case "$1:$2" in
     a5200_libretro:5200.rom)              echo "co19156.u8" ;;
@@ -722,11 +608,6 @@ gameflix_mame_member_for() {
 }
 
 # Pulls one named file out of a MAME set, downloading the set once per core.
-# Returns non-zero and leaves nothing behind when the set has no such file,
-# which is the common case and not an error.
-# Firmware a core wants under its own name that MAME keeps in some set under
-# another, found by CRC (libretro's System.dat against MAME's -listxml):
-# prints "<set> <member>", nothing when there is no such mapping.
 gameflix_mame_firmware() {
   local core="$1" want="${2,,}"
   case "$want" in
@@ -776,20 +657,11 @@ gameflix_from_mame_set() {
   return 1
 }
 
-# MAME wants a system's own ROM set - neogeo.zip, stvbios.zip, sms.zip - in its
-# rompath, and without it the core stops before the first frame. The set is
-# named after the driver, which is the first word of the core arguments, so it
-# can be fetched the same way. Most machines need more than that one zip: a
-# clone's ROMs are in its parent's zip in a merged set, and the keyboard, disk
-# controller or cassette interface of the default configuration have zips of
-# their own (abc80 needs abc80kb, apple2ee needs apple2e). mame_deps.tsv, made
-# by scripts/gen_mame_deps.py from MAME's -listxml, lists them per driver.
-# With a second argument of 3, the driver's software lists instead.
+# MAME wants a system's own ROM set - neogeo.zip, stvbios.zip, sms.zip - in its rompath, and without it the core stops before the first frame.
 gameflix_mame_deps() {
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" deps col="${2:-2}"
   deps="$cache/mame_deps.tsv"
-  # Refetch when the copy is a month old, or a day old and doesn't know the
-  # driver yet (a platform added since it was fetched).
+  # Refetch when the copy is a month old, or a day old and doesn't know the driver yet (a platform added since it was fetched).
   if [[ ! -s "$deps" ]] || [[ -n "$(find "$deps" -mtime +30 2>/dev/null)" ]] ||
      { [[ -n "$(find "$deps" -mtime +0 2>/dev/null)" ]] &&
        ! awk -F'\t' -v d="$1" '$1 == d { f = 1 } END { exit !f }' "$deps" 2>/dev/null; }; then
@@ -804,15 +676,7 @@ gameflix_mame_deps() {
   fi
 }
 
-# A MAME start script (lua/<name>.lua on the site, the recipes the snap
-# capture found for the platform): pressing keys, typing a load command,
-# playing the tape and typing RUN once it has run out. -gameflix_lua NAME in
-# the table names one; -gameflix_tape 'PRE|POST|T|WAIT|GAP|BOOT' fills in the
-# general tape script (lua/tape.lua): PRE and POST as in -autoboot_command
-# (\n escapes, a plain "), T and WAIT emulated seconds; MODE and PREFIX as
-# described in lua/tape.lua. Every script gets @GAME@ (the image file),
-# @HASH@ (the software list XML) and @ITEM@ (the entry's name) from
-# $lua_game, $lua_hash and $lua_item. Written to $2.
+# A MAME start script (lua/<name>.lua on the site, the recipes the snap capture found for the platform)
 gameflix_lua_str() { local v="${1//\\/\\\\}"; printf '%s' "${v//\"/\\\"}"; }
 gameflix_mame_lua() {
   local name="$1" out="$2" spec="$3" cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/lua" f
@@ -839,8 +703,7 @@ gameflix_mame_lua() {
     return
   fi
   IFS='|' read -r pre post t wait gap boot mode prefix <<< "$spec"
-  # Lua strings: the escapes stay, a quote is escaped. With patsub_replacement
-  # (bash 5.2) a & in the replacement would stand for the match (PAGE=&E00).
+  # Lua strings: the escapes stay, a quote is escaped.
   body=${body//@PRE@/${pre//\"/\\\"}}
   body=${body//@PREFIX@/${prefix//\"/\\\"}}
   body=${body//@MODE@/$mode}
@@ -857,11 +720,9 @@ gameflix_fetch_mame_bios() {
   [[ -z "$driver" || "$driver" == -* ]] && return 0
   mkdir -p "$dest"
   for set in $(gameflix_mame_deps "$driver"); do
-    # .gameflix-0289 lists the sets that came from the 0.289 set; one from an
-    # older set (the merged 0.268 or the earlier "latest") is fetched once more.
+    # .gameflix-0289 lists the sets that came from the 0.289 set; one from an older set (the merged 0.268 or the earlier "latest") is fetched once more.
     [[ -e "$dest/$set.zip" ]] && grep -qxF "$set" "$dest/.gameflix-0289" 2>/dev/null && continue
-    # RetroArch's own system directories are searched too, so a set that is
-    # already there is not fetched again.
+    # RetroArch's own system directories are searched too, so a set that is already there is not fetched again.
     [[ -e "$sysdir/mame/bios/$set.zip" || -e "$sysdir/mame/roms/$set.zip" ]] && continue
     echo "Fetching MAME system ROMs $set.zip ..." >&2
     tmp="$dest/.$set.zip.part"
@@ -875,21 +736,14 @@ gameflix_fetch_mame_bios() {
     gameflix_ia_auth
     if ! curl -sfL --location-trusted --max-time 600 ${ia_auth:+-H "Authorization: $ia_auth"} -o "$dest/$set.zip" "$mame_rom_url/$set.zip"; then
       rm -f "$dest/$set.zip"
-      # Not every driver has a set of its own - a cartridge machine keeps
-      # everything in the cartridge - so this is a note, not a failure.
+      # Not every driver has a set of its own - a cartridge machine keeps everything in the cartridge - so this is a note, not a failure.
       echo "No MAME system ROMs $set.zip in the MAME sets; continuing" >&2
     fi
   done
 }
 
 
-# Software named in the core arguments rather than picked on the page: Family
-# BASIC for the Famicom tape games ("famicom famibs30 -cass"), a BASIC
-# cartridge ("m5 -cart1 m5_cart:basici", "to7 -cart basic"), a FreeDOS hard
-# disk ("ibm5150 -hard1 ibm5150_hdd:freedos13_8086"). It comes from the MAME
-# software-list sets - a zip, or for a CHD list the entry's folder - into
-# ~/share/bios/<list>/<entry>, where MAME finds it through the rompath. A bare
-# name has no list, so the driver's lists are tried in turn.
+# Software named in the core arguments rather than picked on the page
 mame_chd_dirs=()
 gameflix_fetch_mame_software() {
   local -a words
@@ -935,10 +789,7 @@ gameflix_fetch_mame_software() {
   done
 }
 
-# The CHD sets on the Internet Archive are older than the core, and some discs
-# have been renamed since ("towns hyakunin isshu.chd" is now "hyakunin isshu
-# (japan).chd"). MAME looks a disk up by the name in the list XML, so when an
-# entry folder holds one CHD under another name, it gets a link by that name.
+# The CHD sets on the Internet Archive are older than the core
 gameflix_chd_names() {
   local dir="$1" list="$2" item="$3" xml want have
   xml="$sysdir/mame/hash/$list.xml"
@@ -951,11 +802,7 @@ gameflix_chd_names() {
   ln -sf "$(basename "$have")" "$dir/$want.chd"
 }
 
-# One file from the Internet Archive into $2. A big one (Lindbergh dumps,
-# VCS packages: GBs at a few hundred KB/s) may lose its connection midway, so
-# the download goes to $2.part and resumes where it stopped (up to 8 tries);
-# an HTTP error (no such file) ends it at once. The .part of a launcher that
-# was closed is resumed by the next start.
+# One file from the Internet Archive into $2.
 gameflix_fetch() {
   local try rc
   for try in 1 2 3 4 5 6 7 8; do
@@ -969,17 +816,12 @@ gameflix_fetch() {
   return 1
 }
 
-# A Sega Lindbergh game unpacked by an earlier launcher is the folder beside
-# where its zip was (gameflix_lindbergh), more than its writable layer: not
-# fetched again; an eXoWin3x or eXoWin9x game too
-# (gameflix_exowin3x, gameflix_exowin9x)
+# A Sega Lindbergh game unpacked by an earlier launcher is the folder beside where its zip was (gameflix_lindbergh)
 lindbergh_unpacked=0
 [[ "$core" == linuxloader_libretro && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 1 -maxdepth 1 ! -name gameflix-upper ! -name gameflix-work 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
-# eXoWin3x: the folder beside the zip holds only the conf and the overlay of
-# C: now, the zip stays; unpacked only by an earlier launcher
+# eXoWin3x: the folder beside the zip holds only the conf and the overlay of C: now, the zip stays; unpacked only by an earlier launcher
 [[ "$src" == *exowin3x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
-# eXoWin9x: the folder beside the zip holds only the conf and the game's
-# differencing disk now, the zip stays; unpacked only by an earlier launcher
+# eXoWin9x: the folder beside the zip holds only the conf and the game's differencing disk now, the zip stays; unpacked only by an earlier launcher
 [[ "$src" == *exowin9x* && "$1" == *.zip && -n $(find "${1%.zip}" -mindepth 2 -maxdepth 2 -iname '*.vhd' 2>/dev/null | head -n 1) ]] && lindbergh_unpacked=1
 
 if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
@@ -992,10 +834,7 @@ if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
   gameflix_ia_auth
   echo "Fetching $fname ..." >&2
   if [[ "$fname" != *.* && ( "$src" == *mame-software-list-chds* || "$core" == atarivcs ) ]]; then
-    # A CHD software-list entry is a folder holding the disc or disk images
-    # (cd32/abreed3d/alien breed 3d (europe).chd); MAME finds them in
-    # <rompath>/<entry>/, so the folder is mirrored. An Atari VCS store
-    # entry is a folder too, holding the game's package as one zip.
+    # A CHD software-list entry is a folder holding the disc or disk images (cd32/abreed3d/alien breed 3d (europe).chd)
     mkdir -p "$1"
     mirror_ext=chd; [[ "$core" == atarivcs ]] && mirror_ext=zip
     listing=$(curl -sfL --location-trusted ${ia_auth:+-H "Authorization: $ia_auth"} "${src}${enc}/") || listing=""
@@ -1013,9 +852,7 @@ if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
     fi
   elif ! gameflix_fetch "${src}${enc}" "$1"; then
     rm -f "$1"
-    # Some TOSEC zips keep UTF-8 names without the UTF-8 flag, so the Internet
-    # Archive reads them as CP437 and its unzip only finds "Br├╕derbund" for
-    # "Brøderbund" (exit 11): try the name in that form too
+    # Some TOSEC zips keep UTF-8 names without the UTF-8 flag
     enc437=""
     [[ "$inner" == *[![:ascii:]]* ]] && command -v iconv >/dev/null && enc437=$(urlenc "$(printf '%s' "$inner" | iconv -f CP437 -t UTF-8 2>/dev/null)")
     if [[ -z "$enc437" || "$enc437" == "$enc" ]] || ! gameflix_fetch "${src}${enc437}" "$1"; then
@@ -1026,11 +863,7 @@ if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
   fi
 fi
 
-# The files a cue sheet or an .m3u playlist names (a game's .bin tracks, the
-# discs of a PSX game) and a PSX disc's subchannel data (Game.sbi): the page
-# lists only the sheet, the playlist or the disc (generate.sh, cue_merge), so
-# they come from the same folder of the item too, the ones a playlist names
-# with what they name in turn.
+# The files a cue sheet or an .m3u playlist names (a game's .bin tracks, the discs of a PSX game) and a PSX disc's subchannel data (Game.sbi)
 gameflix_part_refs() {
   case "${1,,}" in
     *.cue) grep -i '^[[:space:]]*FILE[[:space:]]' "$1" | tr -d '\r' |
@@ -1066,9 +899,7 @@ if [[ -n "$src" && -f "$1" ]]; then
   done
 fi
 
-# Sega Hikaru (odin_libretro): a clone's set holds only what differs from its
-# parent (airtrixo, sgnascaro), and Odin reads the parent's zip beside it, so
-# that comes from the same folder of the item too.
+# Sega Hikaru (odin_libretro): a clone's set holds only what differs from its parent (airtrixo, sgnascaro)
 if [[ "$core" == odin_libretro* && -n "$src" && "$1" == *.zip ]]; then
   case "$(basename "$1" .zip)" in
     airtrixo) parent=airtrix ;; sgnascaro) parent=sgnascar ;; *) parent="" ;;
@@ -1080,10 +911,7 @@ if [[ "$core" == odin_libretro* && -n "$src" && "$1" == *.zip ]]; then
   fi
 fi
 
-# A Sega Naomi GD-ROM game: flycast, as MAME, finds its disc in a folder named
-# after the game beside its zip (ikaruga.zip, ikaruga/gdl-0010.chd). The
-# sega-naomi-naomi2 item keeps those folders at its root, beside "Sega Naomi"
-# with the zips; a cartridge game has none, and the listing comes back empty.
+# A Sega Naomi GD-ROM game: flycast, as MAME, finds its disc in a folder named after the game beside its zip (ikaruga.zip, ikaruga/gdl-0010.chd).
 if [[ "$src" == *"/sega-naomi-naomi2/"* && "$1" == *.zip ]]; then
   game="${1##*/}"; game="${game%.zip}"
   gddir="$(dirname "$1")/$game"
@@ -1101,16 +929,12 @@ if [[ "$src" == *"/sega-naomi-naomi2/"* && "$1" == *.zip ]]; then
   fi
 fi
 
-# The largest file under a folder. With stat rather than find -printf, which
-# busybox find (postmarketOS, Alpine) lacks: the file came back empty there.
+# The largest file under a folder.
 gameflix_largest() {
   find "$1" -type f -exec stat -c '%s	%n' {} + | sort -rn | head -n 1 | cut -f2-
 }
 
-# The disc image to start out of an extracted archive: the list's own type
-# first, then the usual ones in order of preference, then the largest file.
-# No-Intro/NonRedump lists mix them (a Mega CD beta is a bare .bin, a PSX one
-# an .iso), so a list's single type does not always match.
+# The disc image to start out of an extracted archive: the list's own type first, then the usual ones in order of preference, then the largest file.
 gameflix_pick_image() {
   local dir="$1" want="$2" e f
   for e in $want cue gdi m3u ccd chd cdi iso bin img; do
@@ -1120,12 +944,7 @@ gameflix_pick_image() {
   gameflix_largest "$dir"
 }
 
-# fuse-archive for .rar/.7z: the installed one, else the static build from the
-# gameflix repo (bin/linux-<arch>, .github/workflows/fuse-archive.yml),
-# downloaded once into the cache. It mounts about twice as fast as ratarmount
-# (it unpacks the archive once, ratarmount reads it twice) and needs no Python.
-# The unpacked data is a temporary file that is gone after the unmount, so
-# every start of a game unpacks it again.
+# fuse-archive for .rar/.7z: the installed one, else the static build from the gameflix repo
 gameflix_fuse_archive() {
   command -v fuse-archive && return
   local arch bin="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/bin/fuse-archive"
@@ -1142,21 +961,9 @@ gameflix_fuse_archive() {
   printf '%s' "$bin"
 }
 
-# An archive opened at $isodir (~/iso, or a kept unpack in the cache):
-# mounted by mount-zip (zips), fuse-archive (zips without mount-zip, .rar,
-# .7z) or ratarmount (.rar, .7z), all
-# optional (README); without them, unpacked there instead. Without any tool
-# the image was never found, and RetroArch started the core with no content at
-# all (ScummVM, every CD system in a zip).
+# An archive opened at $isodir (~/iso, or a kept unpack in the cache)
 #
-# .rar/.7z: a non-solid archive (each file compressed on its own) is mounted
-# by fuse-archive -o lazycache: at once, and only what the core reads is
-# unpacked. A solid one (one stream: a file is reached only by unpacking all
-# before it; 7-Zip's default) read that way unpacks from the start again for
-# every jump (8 minutes instead of 15 s in a test), so it is unpacked once
-# into the cache and kept: later starts are instant, at the cost of the disk
-# space. 7z tells which (Solid = +); without 7z, fuse-archive unpacks the
-# whole archive at every mount, into the cache's tmp/ (deleted at unmount).
+# .rar/.7z: a non-solid archive (each file compressed on its own) is mounted by fuse-archive -o lazycache
 gameflix_open_archive() {
   local fa cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" keep mode=""
   isodir=~/iso
@@ -1186,8 +993,7 @@ gameflix_open_archive() {
         mode="-o lazycache"
       fi
     fi
-    # the cache of fuse-archive goes to disk, not to /tmp, which is often in
-    # RAM and too small for a Wii U title
+    # the cache of fuse-archive goes to disk, not to /tmp, which is often in RAM and too small for a Wii U title
     fa=$(gameflix_fuse_archive) && mkdir -p "$cache/tmp" &&
       TMPDIR="$cache/tmp" "$fa" $mode ${gameflix_notrim:+-o notrim} "$1" ~/iso && return
     command -v ratarmount >/dev/null && ratarmount "$1" ~/iso && return
@@ -1213,32 +1019,23 @@ gameflix_open_archive() {
 if [[ -n "$ext" && "$1" != *.zip && "$1" != *.rar && "$1" != *.7z ]]; then
   rom="$1"   # not an archive after all (3DS .cci); the core takes it as it is
 elif [ -n "$ext" ]; then
-  # mount-zip reads zips only; .rar and .7z (Wii U NUS titles ship as .7z) go
-  # through fuse-archive or ratarmount, which handle both.
+  # mount-zip reads zips only; .rar and .7z (Wii U NUS titles ship as .7z) go through fuse-archive or ratarmount, which handle both.
   gameflix_open_archive "$1"
   rom=$(gameflix_pick_image "$isodir" "$ext")
-  # ScummVM detects the game in the folder of the file it is given: a file
-  # straight inside the game's folder, never one from a subfolder of it
+  # ScummVM detects the game in the folder of the file it is given: a file straight inside the game's folder, never one from a subfolder of it
   if [[ "$core" == scummvm_libretro* ]]; then
     rom=$(find "$isodir" -mindepth 1 -maxdepth 2 -type f -exec stat -c '%s	%n' {} + | awk -F'\t' '{print split($2, parts, "/") "\t" $0}' | sort -t$'\t' -k1,1n -k2,2nr | head -n 1 | cut -f3-)
   fi
 elif [[ "$1" == *.rar || "$1" == *.7z ]]; then
   gameflix_open_archive "$1"
-  # A title of many files (Wii U NUS) is started from its folder; a single
-  # image (a No-Intro DS .7z) is handed over itself.
+  # A title of many files (Wii U NUS) is started from its folder; a single image (a No-Intro DS .7z) is handed over itself.
   rom="$isodir"
   [[ $(find "$isodir" -type f | head -n 2 | wc -l) == 1 ]] && rom=$(find "$isodir" -type f)
 else
   rom="$1"
 fi
 
-# Atari VCS (2021) store packages. A list entry is a folder holding the
-# package zip; the zip holds a bundle.ini naming the program (Exec=) and, for
-# the classic games Atari sold there, the emulator it ran in (Launcher=stella,
-# prosystem, dosbox). Those go to the libretro core below like any ROM. A
-# package without a Launcher is a Linux x86-64 game - a Unity or SDL build, or
-# a shell script starting one - and goes to the atarivcs core with its
-# bundle.ini (natively on x86-64, through FEX or box64 elsewhere).
+# Atari VCS (2021) store packages.
 gameflix_atarivcs() {
   local pkg="$1" game="$1/game" root ini dir launcher exe zip
   if [[ -d "$game" ]]; then
@@ -1251,8 +1048,7 @@ gameflix_atarivcs() {
       gameflix_open_archive "$zip" || exit 1
       root="$isodir"
     else
-      # no mount tool: unpacked once beside it (gameflix_open_archive would
-      # unpack a 5 GB package again at every start)
+      # no mount tool: unpacked once beside it (gameflix_open_archive would unpack a 5 GB package again at every start)
       echo "Unpacking $(basename "$pkg") ..." >&2
       mkdir -p "$game.part"
       unzip -qo "$zip" -x '__MACOSX/*' -d "$game.part" || { rm -rf "$game.part"; echo "Could not unpack $zip" >&2; exit 1; }
@@ -1271,12 +1067,7 @@ gameflix_atarivcs() {
     stella)    core="stella_libretro";    rom="$dir/$exe"; return 0 ;;
     prosystem) core="prosystem_libretro"; rom="$dir/$exe"; return 0 ;;
     dosbox)
-      # The conf mounts folders relative to the package (mount C C) and in
-      # the case of a Mac or Windows file system, where the folder is "c".
-      # Written out beside the package with absolute paths, case matched
-      # against what is there. A folder from the read-only mount gets an
-      # overlay in the package's folder, which takes what the game writes;
-      # DOSBox-X has overlays, DOSBox Pure not.
+      # The conf mounts folders relative to the package (mount C C) and in the case of a Mac or Windows file system, where the folder is "c".
       local conf="$pkg/gameflix-dosbox.conf" line d real ov="" letter
       core="dosbox_pure_libretro"
       : > "$conf"
@@ -1304,26 +1095,14 @@ gameflix_atarivcs() {
       xdg-open "$exe" 2>/dev/null
       exit 0 ;;
     "")
-      # A native Linux game: the atarivcs core runs it (box64 or FEX on
-      # aarch64) and gives it RetroArch's pads, sound and picture
+      # A native Linux game: the atarivcs core runs it (box64 or FEX on aarch64) and gives it RetroArch's pads, sound and picture
       core="atarivcs_libretro"; rom="$ini"; return 0 ;;
     *) echo "$(basename "$pkg") runs in \"$launcher\", which gameflix does not know" >&2; exit 1 ;;
   esac
 }
 [[ "$core" == atarivcs ]] && gameflix_atarivcs "$1"
 
-# Sega Lindbergh (linuxloader_libretro). A list entry is the game's dump as one
-# zip (disk0/, disk1/ ...); the game runs from its folders as they are and
-# writes beside its program. The zip is mounted read-only (gameflix_open_archive)
-# and fuse-overlayfs lays a writable layer over it in the folder of its name
-# (<zip without .zip>/gameflix-upper), which takes what the game writes, so the
-# zip stays as downloaded; both mounts at ~/.cache/gameflix/lindbergh. Without
-# FUSE the zip is unpacked once into that folder and deleted, as before; a
-# game unpacked like that earlier runs from there. The core is given the
-# game's program: the largest 32-bit x86 executable ELF in the dump, past the
-# libraries, kernel drivers and test programs (vt3_testmode, JenTest), which
-# the core finds by itself. On aarch64 the core runs the game through FEX-Emu,
-# which has to be installed.
+# Sega Lindbergh (linuxloader_libretro).
 gameflix_lindbergh_elf() {
   local f name head b size max=-1 best=""
   while IFS= read -r -d '' f; do
@@ -1341,8 +1120,7 @@ gameflix_lindbergh_elf() {
   printf '%s' "$best"
 }
 
-# fuse-overlayfs: the installed one, else the static build of its release,
-# downloaded once into the cache
+# fuse-overlayfs: the installed one, else the static build of its release, downloaded once into the cache
 gameflix_fuse_overlayfs() {
   command -v fuse-overlayfs && return
   local arch bin="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/bin/fuse-overlayfs"
@@ -1387,20 +1165,7 @@ gameflix_lindbergh() {
 }
 [[ "$core" == linuxloader_libretro && "$1" == *.zip ]] && gameflix_lindbergh "$1"
 
-# Windows 3.x games from eXoWin3x, in the DOSBox-X core (dosbox_libretro). A
-# game's zip is its C: drive (its folder holds WINDOWS\, the sound card's
-# drivers and the game). The zip is mounted into ~/iso (gameflix_open_archive;
-# unpacked there without a mount tool), not unpacked beside it: C: is mounted
-# from there with an overlay (mount -t overlay) in the folder beside the zip
-# (<zip without .zip>/gameflix-overlay), which takes what Windows writes, so
-# the zip stays as downloaded. A C: that is a disk image (imgmount c, a few
-# games) is copied there once instead. A game unpacked by an earlier launcher
-# (its folder beside the zip) runs from that folder as before. How it starts
-# is in the game's dosbox.conf, in the collection's metadata zip on the
-# Internet Archive (!win3x\<folder>\dosbox.conf): its mount/imgmount lines
-# name paths relative to the collection (.\eXoWin3x\<folder>\cd\x.cue),
-# written out here as absolute ones, each part matched without case (the conf
-# says cd, the folder is CD).
+# Windows 3.x games from eXoWin3x, in the DOSBox-X core (dosbox_libretro).
 gameflix_exowin3x_path() {
   local p="${1//\\//}" out="$2" part real
   p="${p#/}"
@@ -1422,19 +1187,7 @@ gameflix_exowin3x_enc() {
   printf '%s' "$e"
 }
 
-# eXoAppleIIGS (apple2gs, list eXo): a zip holds the game's folder with its
-# disk images. eXo starts most games in GSplus, whose config.txt names the
-# image in each drive (s5d1/s5d2 the 3.5" drives, s6d1/s6d2 the 5.25" ones,
-# s7d1/s7d2 hard disks on the SmartPort), and 74 in MAME, whose
-# exception.bat names them (DISK1/DISK2 hard disks, DISK3 a 3.5" disk). Both
-# are in the collection's metadata zip (Content/!AppleIIGSmetadata.zip,
-# eXo/eXoAppleIIGS/!appleiigs/<game>/), which archive.org serves member by
-# member. Every game runs in MAME as eXo runs its MAME games: apple2gs with
-# 8 MB, a CFFA2 card in slot 7 for the hard disks (-hard1/-hard2) and the
-# 3.5" disks in -flop3/-flop4. MAME takes a raw ProDOS hard disk only as
-# .hdv, so a .po hard disk gets a .hdv link. The zip is unpacked beside
-# itself (the games write to their disks). Sets exo_mame_args,
-# shell-quoted, and exo_cfg, the setup file.
+# eXoAppleIIGS (apple2gs, list eXo): a zip holds the game's folder with its disk images. eXo starts most games in GSplus
 gameflix_exoiigs_file() {   # the file named $2 (no case) in $1
   local f want
   want=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
@@ -1445,8 +1198,7 @@ gameflix_exoiigs_file() {   # the file named $2 (no case) in $1
 }
 gameflix_exoiigs() {
   local zip="$1" game="${1%.zip}" top name meta cfg key val f hard=() flop=() i
-  # unpacked once beside the zip (kept, so it is not fetched again); the
-  # game writes to the unpacked disks
+  # unpacked once beside the zip (kept, so it is not fetched again); the game writes to the unpacked disks
   if [[ -z $(find "$game" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1) ]]; then
     mkdir -p "$game"
     unzip -qo "$zip" -d "$game" || { echo "Could not unpack $zip" >&2; exit 1; }
@@ -1502,13 +1254,7 @@ gameflix_exoiigs() {
   exo_cfg="$cfg"; exo_top="$top"
 }
 
-# A game eXo starts in GSplus runs in the GSplus core (gsplus_libretro, from
-# its fork's release), which reads the GSplus config.txt itself: the drives,
-# the ROM version and the BRAM. It goes beside the disks, as the core takes
-# the images from the file's folder. The 74 games eXo starts in MAME
-# (exception.bat) stay in MAME. The IIgs ROMs come from MAME's sets:
-# ROM.03 out of apple2gs (341-0728, then the halves of 341-0748 swapped),
-# ROM.01 is apple2gsr1's 342-0077-b.
+# A game eXo starts in GSplus runs in the GSplus core (gsplus_libretro, from its fork's release), which reads the GSplus config.txt itself
 gameflix_exoiigs_setzip() {   # where gameflix_fetch_mame_bios left set $1
   local d
   for d in "$HOME/share/bios" "$sysdir/mame/bios" "$sysdir/mame/roms"; do
@@ -1547,8 +1293,7 @@ gameflix_exowin3x() {
   local zip="$1" game="${1%.zip}" top conf line pre path post root real ov
   root="$game"   # an earlier launcher's unpacked folder: <game>/<top>/WINDOWS
   if [[ -z $(find "$game" -mindepth 1 -maxdepth 1 -type d ! -name gameflix-overlay 2>/dev/null | head -n 1) ]]; then
-    # the zip's one folder is the game's eXo name: fuse-archive must keep it
-    # (Microsoft Encarta '95's MSEncart was trimmed away, leaving Apps)
+    # the zip's one folder is the game's eXo name: fuse-archive must keep it (Microsoft Encarta '95's MSEncart was trimmed away, leaving Apps)
     gameflix_notrim=1 gameflix_open_archive "$zip" || exit 1
     root="$isodir"
     mkdir -p "$game"
@@ -1598,23 +1343,7 @@ gameflix_exowin3x() {
 }
 [[ "$src" == *exowin3x* && "$1" == *.zip ]] && gameflix_exowin3x "$1"
 
-# Windows 95/98 games from eXoWin9x, in the DOSBox-X core (dosbox_libretro;
-# DOSBox Pure has no differencing VHDs). A game's zip holds its folder: the
-# game's own hard disk (<game>.vhd, D: in Windows, where it is installed) and
-# its CD images or zips. The zip is mounted into ~/iso (gameflix_open_archive;
-# unpacked there without a mount tool), not unpacked beside it: the game's
-# disk is read from there as the parent of a differencing disk in the folder
-# beside the zip (<zip without .zip>/<game>.vhd), made once, which takes what
-# Windows writes (saves, settings), so the zip stays as downloaded. A game
-# unpacked by an earlier launcher (its folder beside the zip) runs from that
-# folder as before. Windows itself is a base disk shared by all games (W98-C.vhd and
-# five others), from the collection's util zip on the Internet Archive: the
-# conf's vhdmake makes a fresh differencing C: on it at every start. The base
-# disks are members of EXTWin9x.zip, stored inside utilWin9x.zip, each one
-# deflated: its bytes are fetched by range and inflated by gzip, with a gzip
-# header and trailer (the member's CRC and size) put around them. They go to
-# the system folder (eXoWin9x/emulators/...), the conf's .\emulators\ paths
-# made absolute to it, its .\eXoWin9x\<year>\ paths to the game's folder.
+# Windows 95/98 games from eXoWin9x, in the DOSBox-X core (dosbox_libretro; DOSBox Pure has no differencing VHDs).
 gameflix_exowin9x_le32() {
   printf '\\x%02x\\x%02x\\x%02x\\x%02x' $(( $1 & 255 )) $(( ($1 >> 8) & 255 )) $(( ($1 >> 16) & 255 )) $(( ($1 >> 24) & 255 ))
 }
@@ -1680,9 +1409,7 @@ gameflix_exowin9x() {
           real=$(gameflix_exowin3x_path "${path#*\\}" "$root")   # past the year
         fi
         line="$pre\"$real\"$post"
-        # the game's disk in the read-only mount: a differencing disk beside
-        # the zip on it, made only once (vhdmake without -f keeps one that
-        # is there), written to instead
+        # the game's disk in the read-only mount: a differencing disk beside the zip on it
         if [[ "$root" != "$game" && "${line,,}" =~ ^[[:space:]]*imgmount[[:space:]] && "${real,,}" == *.vhd && "$real" == "$root"/* ]]; then
           child="$game/${real##*/}"
           printf 'vhdmake -l "%s" "%s"\n' "$real" "$child" >> "$conf.part"
@@ -1700,12 +1427,7 @@ gameflix_exowin9x() {
 [[ "$src" == *exowin9x* && "$1" == *.zip ]] && gameflix_exowin9x "$1"
 [[ "$core" == *-gameflix_exoiigs* && "$1" == *.zip ]] && gameflix_exoiigs_gsplus "$1"
 
-# RetroArch itself: the one on PATH, else the flatpak, else the libretro
-# buildbot's nightly, installed under ~/.local/share/gameflix/retroarch the
-# first time and refreshed from the buildbot at most once a day. Only that
-# copy is updated here: a RetroArch installed some other way has its own.
-# The buildbot builds it for x86_64 (an AppImage, unpacked here so that no
-# FUSE is needed) and aarch64 (the bare program, on the system's libraries).
+# RetroArch itself: the one on PATH, else the flatpak
 ra_home="${XDG_DATA_HOME:-$HOME/.local/share}/gameflix/retroarch"
 gameflix_7z() {   # a 7-Zip for the buildbot's .7z; 7-Zip's static 7zz if none
   local t a
@@ -1757,8 +1479,7 @@ gameflix_retroarch_nightly() {
     ( cd "$tmp" && chmod +x RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage &&
       ./RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage --appimage-extract >/dev/null ) &&
       mv "$tmp/squashfs-root" "$new"
-    # the assets, filters, shaders etc. it ships for its config folder, where
-    # this RetroArch looks for them; what is there already stays
+    # the assets, filters, shaders etc. it ships for its config folder, where this RetroArch looks for them; what is there already stays
     if [[ -d "$tmp/RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage.home/.config/retroarch" ]]; then
       mkdir -p "$HOME/.config/retroarch" &&
         cp -rn "$tmp/RetroArch-Linux-x86_64/RetroArch-Linux-x86_64.AppImage.home/.config/retroarch/." "$HOME/.config/retroarch/" 2>/dev/null
@@ -1794,15 +1515,11 @@ gameflix_retroarch() {   # sets ra_cmd
   fi
 }
 
-# Ensure the libretro core exists locally: look in the native and flatpak
-# cores directories, fetch from the libretro buildbot if missing, and as a
-# last resort fall back to an installed core with the same name stem
-# (e.g. stella -> stella2014 on arches the buildbot doesn't cover).
+# Ensure the libretro core exists locally: look in the native and flatpak cores directories
 if [[ "$core" == *libretro* ]]; then
   gameflix_retroarch
   corebin="${core%% *}"
-  # Flatpak cores dir first: on flatpak-RetroArch machines a same-named core
-  # in ~/.config may be built against the wrong libc for the sandbox.
+  # Flatpak cores dir first: on flatpak-RetroArch machines a same-named core in ~/.config may be built against the wrong libc for the sandbox.
   coredirs=()
   [[ -d "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores" ]] && coredirs+=("$HOME/.var/app/org.libretro.RetroArch/config/retroarch/cores")
   coredirs+=("$HOME/.config/retroarch/cores")
@@ -1813,8 +1530,6 @@ if [[ "$core" == *libretro* ]]; then
     *) barch="";;
   esac
   # Cores the buildbot did not build come from the releases of their forks.
-  # Once the buildbot has one, its build is taken instead (fetched or, for a
-  # fork's copy already here, at the daily check below).
   corerel=""
   case "$corebin" in
     flashem_libretro) corerel="https://github.com/WizzardSK/flashem-libretro/releases/latest/download" ;;
@@ -1824,8 +1539,7 @@ if [[ "$core" == *libretro* ]]; then
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     livadix_libretro) corerel="https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest" ;;
     magiceyes_libretro) corerel="https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest" ;;
-    # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the
-    # fork's release only where the buildbot has no build of it (armhf)
+    # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the fork's release only where the buildbot has no build of it (armhf)
     dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
   esac
   bbzip="https://buildbot.libretro.com/nightly/linux/${barch}/latest/${corebin}.so.zip"
@@ -1836,17 +1550,14 @@ if [[ "$core" == *libretro* ]]; then
     if gameflix_core_arch_ok "$d/$corebin.so"; then corepath="$d/$corebin.so"; break; fi
     echo "Core $d/$corebin.so is not a build for $(uname -m); ignoring it" >&2
   done
-  # A fork's core is not in RetroArch's Online Updater either, so nothing else
-  # would ever replace the copy fetched the first time: look for a newer release
-  # at most once a day (curl -z: GitHub answers 304 while the file is current).
+  # A fork's core is not in RetroArch's Online Updater either, so nothing else would ever replace the copy fetched the first time
   if [[ -n "$corepath" && -n "$corerel" && -n "$barch" ]]; then
     stamp="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix/corecheck-$corebin"
     if [[ ! -e "$stamp" || -n "$(find "$stamp" -mmin +1440 2>/dev/null)" ]]; then
       mkdir -p "${stamp%/*}" && touch "$stamp"
       tmpz=$(mktemp)
       if gameflix_on_buildbot; then
-        # The buildbot's build, when it is newer than the copy here (a fork's
-        # copy is replaced by it the first time)
+        # The buildbot's build, when it is newer than the copy here (a fork's copy is replaced by it the first time)
         bbdir=$(mktemp -d)
         if [[ $(curl -sL --max-time 600 -z "$corepath" -o "$tmpz" -w '%{http_code}' "$bbzip") == 200 ]] &&
            unzip -oq "$tmpz" -d "$bbdir" && gameflix_core_arch_ok "$bbdir/$corebin.so" &&
@@ -1879,8 +1590,7 @@ if [[ "$core" == *libretro* ]]; then
         if gameflix_core_arch_ok "$dl/$corebin.so"; then
           corepath="$dl/$corebin.so"
         else
-          # The download worked and the file is wrong. Keeping it would mean
-          # fetching it again on every launch and failing the same way.
+          # The download worked and the file is wrong.
           echo "The buildbot's $barch build of $corebin is not a $barch binary; falling back" >&2
           rm -f "$dl/$corebin.so"
         fi
@@ -1903,8 +1613,7 @@ if [[ "$core" == *libretro* ]]; then
     echo "Core $corebin is not installed and the buildbot has no build for this system; install it via RetroArch's Online Updater." >&2
     exit 1
   fi
-  # Whatever core we ended up with - the one asked for, the one fetched, or the
-  # near-name fallback - it is the one whose firmware has to be there.
+  # Whatever core we ended up with - the one asked for, the one fetched, or the near-name fallback - it is the one whose firmware has to be there.
   case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */magiceyes_libretro.so) gameflix_gph_firmware "$1" ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
@@ -1915,9 +1624,7 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
     rompath="$(dirname "$1");$HOME/share/bios"
     case "$src" in
       *tosec*|*ni-roms*|*redump*|*memorex*)
-        # A plain image (TOSEC, No-Intro, Redump), not a MAME set: MAME needs
-        # its path, and it cannot open an image inside a zip. The zip is
-        # mounted (read-only, as the CD systems' are), not unpacked beside it.
+        # A plain image (TOSEC, No-Intro, Redump), not a MAME set: MAME needs its path, and it cannot open an image inside a zip.
         rom="$1"
         if [[ "$1" == *.zip ]]; then
           gameflix_open_archive "$1"
@@ -1934,39 +1641,30 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
     # A Model 1/2/3 game can need its parent from the MAME folder.
     */model1/*|*/model2/*|*/model3/*) rompath="$(dirname "$1");$HOME/share/roms/mame/MAME;$HOME/share/bios" ;;
   esac
-  # A Model 1 board takes the ROMs of its I/O, link and display devices from
-  # sets of their own.
+  # A Model 1 board takes the ROMs of its I/O, link and display devices from sets of their own.
   if [[ "$1" == */model1/* ]]; then
     for set in model1io model1io2 m1comm hd44780 hd44780u; do gameflix_fetch_mame_bios "$set"; done
   fi
   mame_args="${core#mame_libretro}"; mame_args="${mame_args# }"
   # The start script, out of the arguments MAME gets (gameflix_mame_lua)
   lua_name=""; lua_spec=""; lua_nomedia=""
-  # -gameflix_exoiigs: an eXoAppleIIGS game, its disks named by eXo's setup
-  # (gameflix_exoiigs); the images are in the arguments, so no ROM follows
+  # -gameflix_exoiigs: an eXoAppleIIGS game, its disks named by eXo's setup (gameflix_exoiigs); the images are in the arguments, so no ROM follows
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_exoiigs([[:space:]]|$) ]]; then
     gameflix_exoiigs "$1"
     mame_args="$exo_mame_args"; lua_nomedia=1
-    # the CFFA2 card's ROM is a set of its own (a slot card, not in the
-    # machine's default configuration)
+    # the CFFA2 card's ROM is a set of its own (a slot card, not in the machine's default configuration)
     [[ "$mame_args" == *cffa2* ]] && gameflix_fetch_mame_bios a2cffa2
   fi
-  # -gameflix_nomedia: the start script puts the program into memory itself,
-  # so the image is not given to a device (MAME would refuse a .bas)
+  # -gameflix_nomedia: the start script puts the program into memory itself, so the image is not given to a device (MAME would refuse a .bas)
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_nomedia([[:space:]]|$) ]]; then
     lua_nomedia=1; mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
   fi
-  # -gameflix_slname: the entry goes by its list's name (famibox:1943), as the
-  # machine searches a list of its own first that has the same short name
-  # (FamicomBox cartridges on famicom, whose nes list holds a 1943 too)
+  # -gameflix_slname: the entry goes by its list's name (famibox:1943)
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_slname([[:space:]]|$) ]]; then
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
     [[ "$src" =~ /mame-sl/([^/]+)\.zip/ && "$rom" != */* ]] && rom="${BASH_REMATCH[1]}:$rom"
   fi
-  # -gameflix_pad N: a disk image cut off after its last used sector (TOSEC's
-  # Rainbow .cpm), filled up with E5 to N bytes as <name>.img beside the
-  # downloaded file (the image itself may be in the read-only ~/iso), the raw
-  # image MAME knows by its size
+  # -gameflix_pad N: a disk image cut off after its last used sector (TOSEC's Rainbow .cpm)
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_pad[[:space:]]+([0-9]+) ]]; then
     pad_to="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
@@ -1976,9 +1674,7 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
       { cat "$rom"; head -c $((pad_to - pad_have)) /dev/zero | LC_ALL=C tr '\000' '\345'; } > "$pad_img" && rom="$pad_img"
     fi
   fi
-  # A SmartMedia card (GP32's -memc) is opened for writing and MAME gives up
-  # on one it cannot write: an image in the read-only ~/iso is copied beside
-  # the downloaded zip once (6.12.2026 to 25.12.2026 every GP32 game failed so)
+  # A SmartMedia card (GP32's -memc) is opened for writing and MAME gives up on one it cannot write
   if [[ "$mame_args" =~ (^|[[:space:]])-memc([[:space:]]|$) && -f "$rom" && ! -w "$rom" ]]; then
     rw_img="$(dirname "$1")/$(basename "$rom")"
     [[ -s "$rw_img" ]] || cp "$rom" "$rw_img"
@@ -1988,8 +1684,7 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
     lua_name=tape; lua_spec="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
   elif [[ "$mame_args" =~ (^|[[:space:]])-gameflix_rk[[:space:]]+(be|le)(:([0-9]+))? ]]; then
-    # A Radio-86RK family tape: G and the start address in its first two
-    # bytes (big-endian, little-endian on Specialist / Partner .rks)
+    # A Radio-86RK family tape: G and the start address in its first two bytes (big-endian, little-endian on Specialist / Partner .rks)
     lua_name=rk
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
     rk_order="${BASH_REMATCH[2]}" rk_t="${BASH_REMATCH[4]}"
@@ -2005,10 +1700,7 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
     lua_name="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
   fi
-  # -gameflix_compat 'M=super80m,V=super80v,...': the machine the software
-  # list names for the entry in its compatibility feature, the first of the
-  # pairs it lists; the table's machine when it names none of them
-  # (Super-80: a tape is for one model, and the plain V1.2 loads hardly any)
+  # -gameflix_compat 'M=super80m,V=super80v,...': the machine the software list names for the entry in its compatibility feature
   if [[ "$mame_args" =~ (^|[[:space:]])-gameflix_compat[[:space:]]+\'([^\']*)\' ]]; then
     compat_map="${BASH_REMATCH[2]}"
     mame_args="${mame_args/"${BASH_REMATCH[0]}"/ }"
@@ -2032,14 +1724,7 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
   gameflix_fetch_mame_bios "${mame_args%% *}"
   gameflix_fetch_mame_software "$mame_args"
   filename="${rom##*/}"; basename="${filename%.*}"
-  # Software-list games ("aes -cart mslug") need the list XML; mame_libretro
-  # looks for it in <system>/mame/hash and ships none, so without it the core
-  # dies before drawing a frame -- no error, just a black screen (gameflix#12).
-  # The lists come from libretro/mame, so they match the core: the XML of an
-  # installed standalone MAME is from another version and misses newer
-  # entries. A machine can need several ("famicom famibs30 -cass abunaipp"
-  # takes Family BASIC from nes and the tape from famicom_cass), so every list
-  # of the driver is fetched, with the one the ROM came from.
+  # Software-list games ("aes -cart mslug") need the list XML
   hashpath_opt=""
   lists=$(gameflix_mame_deps "${mame_args%% *}" 3)
   [[ "$src" =~ /mame-sl/([^/]+)\.zip/ ]] && lists="$lists ${BASH_REMATCH[1]}"
@@ -2057,39 +1742,22 @@ if [[ "$core" == "mame_libretro" || "$core" == "mame_libretro "* ]]; then
   for d in "${mame_chd_dirs[@]}"; do
     gameflix_chd_names "$HOME/share/bios/$d" "${d%%/*}" "${d##*/}"
   done
-  # Keep the .cmd file next to the ROM, not in /tmp: a flatpak RetroArch has its
-  # own private /tmp, so a mktemp file is invisible to the core, which then falls
-  # back to parsing the path as a machine name ("Unknown system 'tmp'") and every
-  # MAME game fails. The ROM directory is readable by definition -- the core has
-  # to load the ROM out of it -- and it lands in MAME's rompath for free.
+  # Keep the .cmd file next to the ROM, not in /tmp
   cmd_file="$(dirname "$1")/.gameflix-$$.cmd"
-  # -rompath, not -rp: current cores (0.28x) no longer merge a "-rp" path into
-  # their own rompath, so the system ROMs in ~/share/bios were never found and
-  # every machine stopped with "Required files are missing". A -rompath
-  # replaces the core's own path, so RetroArch's system/mame/bios and
-  # system/mame/roms are added back by hand. The ROM is quoted: TOSEC and
-  # No-Intro names have spaces.
+  # -rompath, not -rp: current cores (0.28x) no longer merge a "-rp" path into their own rompath
   [[ -n "$rompath" ]] && rompath="$rompath;$sysdir/mame/bios;$sysdir/mame/roms"
-  # The table quotes arguments for a shell ("-autoboot_command 'LOAD \"\"\n'"),
-  # but the core's cmd parser knows only double quotes and keeps single ones as
-  # text, so every autoboot command was typed with an apostrophe on each side,
-  # and one holding "" fell apart. The arguments are split as a shell would and
-  # written back double-quoted where needed; a " inside becomes \x22, which the
-  # Lua string MAME posts the keys from turns back into a quote.
+  # The table quotes arguments for a shell ("-autoboot_command 'LOAD \"\"\n'")
   cmd_args=""
   eval "margs=($mame_args)"
   for a in "${margs[@]}"; do
     [[ "$a" == *[[:space:]\"]* ]] && a="\"${a//\"/\\x22}\""
     cmd_args+="${cmd_args:+ }$a"
   done
-  # The start script goes beside the .cmd file: the core puts the content
-  # folder in front of an argument with a dot, so it is named without a path.
-  # It comes after the ROM: the table's last switch (-cass) takes the next word.
+  # The start script goes beside the .cmd file: the core puts the content folder in front of an argument with a dot, so it is named without a path.
   lua_file=""; lua_opt=""; lua_img=""
   if [[ -n "$lua_name" ]]; then
     lua_file="$(dirname "$1")/.gameflix-$$.lua"
-    # The script's image: the plain image itself, or a software-list entry's
-    # first file (not its notes or pictures) taken out of the zip
+    # The script's image: the plain image itself, or a software-list entry's first file (not its notes or pictures) taken out of the zip
     lua_game="$rom"; lua_item="${rom##*/}"; lua_item="${lua_item%.*}"; lua_hash=""
     if [[ "$rom" != */* && "$1" == *.zip ]]; then
       lua_m=$(unzip -Z1 "$1" 2>/dev/null | grep -viE '\.(txt|nfo|diz|jpe?g|png|gif|pdf|htm|html|xml)$|/$' | head -n 1)
@@ -2140,13 +1808,7 @@ if [[ "$core" == "livadix_libretro macintosh"* ]]; then
   gameflix_livadix_mac "" "$rom" || exit 1
 fi
 
-# Nintendo DSi: melonDS DS in DSi mode, with the DSi BIOS, firmware and NAND
-# in its system folder (melonDS DS/). A DSiWare title of No-Intro's CDN set is
-# a zip of its program (a content file named by its number, 00000000 or
-# 00000001...) and its TMD (tmd.0, tmd.1...): the program goes to the
-# cache as <name>.nds (the zip may be on a read-only mount), and the TMD where
-# the core looks for it to install the title on the NAND for the session
-# (melonDS DS/tmd/<name>.tmd).
+# Nintendo DSi: melonDS DS in DSi mode, with the DSi BIOS, firmware and NAND in its system folder (melonDS DS/).
 if [[ "$core" == melondsds_libretro && "$adresar/" == *"/dsi/"* ]]; then
   dsi_name="${1##*/}"; dsi_name="${dsi_name%.*}"
   dsi_app=""; dsi_tmd=""
@@ -2168,8 +1830,7 @@ if [[ "$core" == melondsds_libretro && "$adresar/" == *"/dsi/"* ]]; then
   printf 'melonds_console_mode = "dsi"\n' > "$radir/config/melonDS DS/$dsi_name.opt"
 fi
 
-# Bandai Pippin's CHD list: the entry is a folder (MAME's software list), and
-# the core takes the disc in it.
+# Bandai Pippin's CHD list: the entry is a folder (MAME's software list), and the core takes the disc in it.
 if [[ "$core" == livadix_libretro && -d "$rom" ]]; then
   pippin_chd=$(find "$rom" -maxdepth 1 -name '*.chd' | sort | head -n 1)
   [[ -n "$pippin_chd" ]] && rom="$pippin_chd"
