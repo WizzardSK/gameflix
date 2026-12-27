@@ -469,6 +469,12 @@
 - mame-sl became an access-restricted item on 25.12.2026 (401 without the IA S3 key, like ni-roms): the launchers send the rclone key. A zip member once came back truncated (4.3 of 8.3 MB, DAI acrobat) and MAME could not open it; fetched again it was whole.
 - Art: Commons "InData DAI computer (left angle view) (T Conté) (white bg).jpg" (Thomas Conté, CC BY-SA 2.0; convex hull, the white case on white), "Tangerine Microtan 65 In System Rack (white bg).jpg" (Ian Dunster, CC BY-SA 3.0), "Tandy 1000 computer no background.png" (Jud McCranie, CC BY 4.0), "Sanyo MBC555.jpg" (MBlairMartin, CC BY-SA 4.0; the front panel, rounded). Logos as text.
 
+## Benesse Pocket Challenge V2 - `pcv2`
+
+- No-Intro `Benesse - Pocket Challenge V2.zip` (61 `.pc2`, Benesse's educational cartridges) on `mednafen_wswan_libretro` (Beetle Cygne takes `.pc2`). A list of `wswan` until 27.12.2026, its own system since (the user's wish: another device, its own No-Intro platform). No-Intro's Pocket Challenge W (76) is left out: no emulator.
+- Snaps: WizzardSK/Benesse_-_Pocket_Challenge_V2 (27.12.2026), our own, RetroArch shots on the VCS (virtual kwin display, ~40 s with Start/A pressed every second), 224x144 native, 60 of 61 (Chuugaku Chiri - Rekishi Pack (2BD400) gave no shot); named as the site looks them up (up to the first parenthesis), so 39 files.
+- Art: no free picture exists (Commons, Openverse): the console picture is a frame of a YouTube review (XdA709_tl4E at 540 s, the blue PCV2 on a white table), the table flood-filled away, a snap on its LCD tinted like the LCD; copyrighted. Background: a snap tinted and pixel-scaled on a dark navy gradient. Logo as text.
+
 ## Yamaha Copera - `copera`
 
 - No-Intro "Yamaha - Copera.zip" (8 `.ic1` cartridges) on `picodrive_libretro`. Copera support (Sega Pico + YMZ263B MMA, OPL3 and ADPCM, matched by CRC32 in `carthw.cfg`) is on the `copera` branch of WizzardSK/picodrive and in a PR to libretro/picodrive (25.12.2026): until it is merged and on the buildbot the games do not start. Tested with the fork's CI arm64 build: titles and FM/ADPCM sound. mame-sl `copera` (also Alice in Oshare-Land) left out until then; MAME's driver has no OPL3.
