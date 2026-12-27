@@ -311,6 +311,9 @@ declare -A oh_games=(
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 declare -A oh_skip
 while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv
+# Pandora games from the openhandhelds mirror that show a picture in portux_libretro (member paths)
+declare -A pandora_oh
+while IFS= read -r l; do [[ -n "$l" ]] && pandora_oh[$l]=1; done < pandora_oh_games.txt
 # 0 when $2 (a line of the listing) is one of platform $1's games
 oh_game() {
   local pre="${oh_games[$1]}" rest
@@ -604,6 +607,7 @@ IFS=";"; for each in "${roms[@]}"; do
     catcount=0
     while IFS= read -r gl; do oh_game "${rom[0]}" "$gl" && ((catcount++)); done < "$cachefile"
   fi
+  [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]] && catcount=$(grep -cxFf pandora_oh_games.txt "$cachefile")
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
@@ -643,6 +647,10 @@ IFS=";"; for each in "${roms[@]}"; do
     # GP2X, Wiz and Caanoo games (oh_games): each zip as it was published, with its .gpe and data
     if [[ -n "${oh_games[${rom[0]}]}" ]]; then
       oh_game "${rom[0]}" "$line" || continue
+      set2="${line2##*/}"
+    fi
+    if [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]]; then
+      [[ -n "${pandora_oh[$line]}" ]] || continue
       set2="${line2##*/}"
     fi
     [[ -n "$arcade_src" && -n "${mame_nogame[$set2]}" ]] && continue
