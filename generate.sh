@@ -319,7 +319,7 @@ oh_game() {
   [[ "$1" != miyoo || "$rest" =~ $miyoo_games ]] || return 1
   [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ && -z "${oh_skip[$1/${2##*/}]}" ]]
 }
-# GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are these .opk, the ones that show a picture in magiceyes_libretro
+# GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are these .opk, the ones that show a picture in portux_libretro
 gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyrian_r1055|puzzletube|SameGoo|SDLQuake2|snowman|spout|supertux)\.opk$'
 # RetroFW's repacked .opk that show a picture in the core
 rs90_games='\.opk$'

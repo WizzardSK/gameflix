@@ -673,7 +673,7 @@ function Resolve-LibretroCore([string]$name) {
   $onBuildbot = {
     try { Invoke-WebRequest -UseBasicParsing -Method Head -Uri $bbzip -TimeoutSec 30 | Out-Null; $true } catch { $false }
   }
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'magiceyes_libretro' { 'https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'portux_libretro' { 'https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would replace it
     if ($rel) {
@@ -902,9 +902,16 @@ function Set-CspGame([string]$machine, [string]$rom) {
   return $rom
 }
 
-# GP2X, Wiz, Caanoo and OpenPandora (magiceyes_libretro)
+# GP2X, Wiz, Caanoo and OpenPandora (portux_libretro)
 function Install-GphFirmware([string]$local) {
-  $base = Join-Path (Get-RetroArchSystemDir) 'magiceyes'
+  $old = Join-Path (Get-RetroArchSystemDir) 'magiceyes'; $new = Join-Path (Get-RetroArchSystemDir) 'portux'   # the core's former name
+  if ((Test-Path -LiteralPath $old) -and -not (Test-Path -LiteralPath $new)) { Move-Item -LiteralPath $old -Destination $new }
+  $cfg = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config'; $oldCfg = Join-Path $cfg 'magiceyes'; $newCfg = Join-Path $cfg 'Portux'
+  if ((Test-Path -LiteralPath $oldCfg) -and -not (Test-Path -LiteralPath $newCfg)) {
+    Move-Item -LiteralPath $oldCfg -Destination $newCfg
+    Get-ChildItem -LiteralPath $newCfg -Filter *.opt | ForEach-Object { (Get-Content -LiteralPath $_.FullName) -replace '^magiceyes_', 'portux_' | Set-Content -LiteralPath $_.FullName }
+  }
+  $base = Join-Path (Get-RetroArchSystemDir) 'portux'
   $dir = Join-Path $base 'firmware'
   $url = $null; $eabiFile = 'rootfs-eabi\lib\ld-linux.so.3'
   if ($local -match '\\pandora\\') { $name = 'OpenPandora SuperZaxxon 1.76'; $f = 'SuperZaxxon176.zip'; $have = Join-Path $dir 'fw\pandora\usr\lib'; $url = "https://archive.org/download/openpandora-superzaxxon-firmware/$f"; $eabi = $true; $eabiFile = 'rootfs-eabi\pandora\libSDL-1.2.so.0' }
@@ -935,7 +942,7 @@ function Install-GphFirmware([string]$local) {
     Write-Host "Fetching the EABI runtime for $name games ..."
     $tmp = Join-Path $env:TEMP ('gameflix-eabi-' + [guid]::NewGuid() + '.zip')
     try {
-      Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest/magiceyes_rootfs-eabi.zip' -OutFile $tmp -TimeoutSec 600
+      Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip' -OutFile $tmp -TimeoutSec 600
       Expand-Archive -LiteralPath $tmp -DestinationPath $base -Force
     } catch { Write-Host "Could not fetch the EABI runtime - $name games need $base\rootfs-eabi" }
     finally { Remove-Item -Force $tmp -ErrorAction SilentlyContinue }
@@ -946,7 +953,7 @@ function Install-GphFirmware([string]$local) {
     if (-not (Test-Path -LiteralPath $lst) -or ((Get-Item -LiteralPath $lst).LastWriteTime -lt (Get-Date).AddDays(-7))) {
       try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -OutFile $lst -Uri 'https://wizzardsk.github.io/webos_opts.tsv' } catch { }
     }
-    $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\magiceyes'
+    $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\Portux'
     $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($local) + '.opt')
     $leaf = Split-Path -Leaf $local
     $row = if (Test-Path -LiteralPath $lst) { Get-Content -LiteralPath $lst | Where-Object { ($_ -split "`t")[0] -eq $leaf } | Select-Object -First 1 }
@@ -1571,7 +1578,7 @@ try {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
     if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
-    if ($coreName -eq 'magiceyes_libretro') { Install-GphFirmware $local }
+    if ($coreName -eq 'portux_libretro') { Install-GphFirmware $local }
     if ($coreName -eq 'mesen2_libretro' -and $local -match '\\studybox\\') { Install-StudyBoxBios }
     if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-SymbianFirmware } else { Install-NGageFirmware } }
     if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {

@@ -168,9 +168,13 @@ gameflix_x16_rom() {
   return 1
 }
 
-# GP2X, Wiz, Caanoo and OpenPandora (magiceyes_libretro): dynamically linked games run on the device's firmware libraries.
+# GP2X, Wiz, Caanoo and OpenPandora (portux_libretro): dynamically linked games run on the device's firmware libraries.
 gameflix_gph_firmware() {
-  local base="$sysdir/magiceyes" dir="$sysdir/magiceyes/firmware" f have path name url eabi="$base/rootfs-eabi/lib/ld-linux.so.3"
+  [[ -d "$sysdir/magiceyes" && ! -e "$sysdir/portux" ]] && mv "$sysdir/magiceyes" "$sysdir/portux"   # the core's former name
+  if [[ -d "$radir/config/magiceyes" && ! -e "$radir/config/Portux" ]]; then
+    mv "$radir/config/magiceyes" "$radir/config/Portux"; sed -i 's/^magiceyes_/portux_/' "$radir/config/Portux/"*.opt 2>/dev/null
+  fi
+  local base="$sysdir/portux" dir="$sysdir/portux/firmware" f have path name url eabi="$base/rootfs-eabi/lib/ld-linux.so.3"
   case "$1" in
     */pandora/*) name="OpenPandora SuperZaxxon 1.76"; f="SuperZaxxon176.zip"; have="$dir/fw/pandora/usr/lib"
                  url="https://archive.org/download/openpandora-superzaxxon-firmware/$f"
@@ -219,7 +223,7 @@ gameflix_gph_firmware() {
         local tmpz; tmpz=$(mktemp)
         echo "Fetching the EABI runtime for $name games ..." >&2
         if curl -sfL --retry 3 --max-time 600 -o "$tmpz" \
-             "https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest/magiceyes_rootfs-eabi.zip" &&
+             "https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip" &&
            unzip -oq "$tmpz" -d "$base"; then :
         else
           echo "Could not fetch the EABI runtime - $name games need $base/rootfs-eabi" >&2
@@ -236,10 +240,10 @@ gameflix_gph_firmware() {
         curl -sfL --max-time 60 -o "$lst.tmp" "https://wizzardsk.github.io/webos_opts.tsv" && mv "$lst.tmp" "$lst"
         rm -f "$lst.tmp"
       fi
-      n="${1##*/}"; opt="$radir/config/magiceyes/${n%.*}.opt"
+      n="${1##*/}"; opt="$radir/config/Portux/${n%.*}.opt"
       line=$([[ -s "$lst" ]] && awk -F'\t' -v n="$n" '$1 == n { print $2; exit }' "$lst")
       if [[ ! -e "$opt" && -n "$line" ]]; then
-        mkdir -p "$radir/config/magiceyes"
+        mkdir -p "$radir/config/Portux"
         printf '%s\n' "$line" | tr '|' '\n' > "$opt"
       fi ;;
   esac
@@ -1569,7 +1573,7 @@ if [[ "$core" == *libretro* ]]; then
     atarivcs_libretro) corerel="https://github.com/WizzardSK/atarivcs-libretro/releases/download/libretro-latest" ;;
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     livadix_libretro) corerel="https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest" ;;
-    magiceyes_libretro) corerel="https://github.com/WizzardSK/magiceyes-libretro/releases/download/libretro-latest" ;;
+    portux_libretro) corerel="https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the fork's release only where the buildbot has no build of it (armhf)
     dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
   esac
@@ -1645,7 +1649,7 @@ if [[ "$core" == *libretro* ]]; then
     exit 1
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */magiceyes_libretro.so) gameflix_gph_firmware "$1" ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */portux_libretro.so) gameflix_gph_firmware "$1" ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi
