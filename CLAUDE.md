@@ -508,7 +508,7 @@
 - Firmware: the launchers fetch OpenDingux's `rs90-update-2022-09-21.opk` (GitHub OpenDingux/buildroot release `od-2022.09.22`, 35 MB) into `system/magiceyes/firmware`; the core stages its rootfs's libraries, ALSA configuration and the udev entries for the buttons into `firmware/fw/rs90`. While it is installed, an `.opk` that also has an rs90 build runs that one (the GCW Zero list's OPKs have none).
 - Snaps: WizzardSK/Anbernic_-_RS-90 (26.12.2026), our own from the core's smoke host on the VCS, 240x160 native, 2 of 2.
 - Tested 26.12.2026 on the VCS through the core's smoke host (the update OPK as firmware). The launchers' fetch is untested.
-- Art: no free picture of the RS-90 exists (Commons, Openverse): the console picture and the logo are text, the background Homing Fever (from the snaps) on a dark blue gradient (in mkthumbs.py's KEEP).
+- Art: no free picture of the RS-90 exists (Commons, Openverse), and no store still lists it: the console picture (27.12.2026) is a frame of a YouTube review of the "Retromini" (the RS-90's sales name; video E1qvv-UiOZo at 185 s), the blue mat keyed out, Homing Fever pasted on its screen; copyrighted. Logo as text; the background Homing Fever on a dark blue gradient.
 
 ## Palm webOS - `webos`
 
