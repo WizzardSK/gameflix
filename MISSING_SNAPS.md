@@ -2,10 +2,11 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-27. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,855** of **333,180** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**37,918** of **350,257** games have no snap (89.2 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
+| Atari ST | atarist | 17,316 | 22,819 | 24 % | Atari_-_ST |
 | Commodore Amiga | amiga500 | 1,619 | 29,213 | 94 % | Commodore_-_Amiga |
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
@@ -26,7 +27,6 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | SAM Coupé | samcoupe | 321 | 870 | 63 % | MGT_-_Sam_Coupe |
 | Tandy TRS-80 | trs80 | 318 | 590 | 46 % | Tandy_-_TRS-80 |
 | Apple II | apple2 | 312 | 8,440 | 96 % | Apple_-_II |
-| Atari ST | atarist | 312 | 5,952 | 95 % | Atari_-_ST |
 | Nintendo DSi | dsi | 312 | 1,775 | 82 % | Nintendo_-_Nintendo_DSi |
 | Microsoft MSX1 | msx1 | 297 | 5,021 | 94 % | Microsoft_-_MSX |
 | MAME | mame | 296 | 20,130 | 99 % | MAME |
@@ -77,6 +77,7 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | Nintendo Entertainment System | nes | 60 | 12,159 | 100 % | Nintendo_-_Nintendo_Entertainment_System |
 | Exidy Sorcerer | sorcerer | 60 | 129 | 53 % | Exidy_-_Sorcerer |
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
+| Atari STE | atariste | 59 | 210 | 72 % | Atari_-_ST |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
 | Microsoft Windows 9x | win9x | 56 | 664 | 92 % | Microsoft_-_Windows_9x |
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
