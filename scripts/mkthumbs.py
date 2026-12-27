@@ -5,6 +5,7 @@
 import os,sys,colorsys
 from PIL import Image, ImageDraw, ImageFilter
 SRC,OUT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True)
+STRETCH={'voxatron'}   # the whole picture stretched to fill (the VOXATRON title spans its width)
 CROP={'wasm4','tic80','vircon32','chailove','vaporspec','scummvm'}
 KEEP={'chailove','scummvm','vircon32','wasm4','rx78','lindbergh','vaporspec','tic80','voxatron'}
 W,H=320,240
@@ -33,6 +34,7 @@ for f in sorted(os.listdir(SRC+'/background')):
     n=f[:-4]; cp=f'{SRC}/consoles/{n}.png'
     if n in KEEP or not os.path.exists(cp):
         im=Image.open(f'{SRC}/background/{f}').convert('RGB')
+        if n in STRETCH: im.resize((W,H),Image.LANCZOS).save(f'{OUT}/{n}.jpg',quality=88); continue
         if n in CROP:   # the picture's middle fills the thumbnail (WASM-4: the console as tall as it)
             s=max(W/im.width,H/im.height); im=im.resize((max(W,round(im.width*s)),max(H,round(im.height*s))),Image.LANCZOS)
             x,y=(im.width-W)//2,(im.height-H)//2; im.crop((x,y,x+W,y+H)).save(f'{OUT}/{n}.jpg',quality=88); continue
