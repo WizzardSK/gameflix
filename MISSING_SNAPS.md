@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-27. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,855** of **333,179** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,855** of **333,180** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -175,7 +175,7 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | Nintendo SNES MSU-1 | snes-msu1 | 6 | 149 | 96 % | Nintendo_-_Super_Nintendo_Entertainment_System |
 | Vector-06C | vector06 | 6 | 18 | 67 % | Vector-06C |
 | Philips VG-5000 | vg5k | 6 | 68 | 91 % | Philips_-_VG-5000 |
-| Bandai WonderSwan | wswan | 6 | 507 | 99 % | Bandai_-_WonderSwan |
+| Bandai WonderSwan | wswan | 6 | 468 | 99 % | Bandai_-_WonderSwan |
 | Microsoft Xbox 360 | xbox360 | 6 | 143 | 96 % | Microsoft_-_Xbox_360 |
 | Cambridge Z88 | z88 | 6 | 30 | 80 % | Cambridge_-_Z88 |
 | Arduboy | arduboy | 5 | 392 | 99 % | Arduboy_Inc_-_Arduboy |
@@ -222,23 +222,23 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (77)
+## Complete (78)
 
 | | | | | |
 |---|---|---|---|---|
 | Amstrad PCW | Anbernic RS-90 (OpenDingux) | Atari VCS | Atari XEGS | Bandai Playdia |
-| Bandai Super Vision 8000 | ChaiLove | Commodore VIC-10 | Dingoo A320 (Dingux) | Ei Pecom 64 |
-| Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer | Exel EXL 100 |
-| FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo | GamePark GP2X Wiz |
-| GCW Zero (OpenDingux) | Hanimex Pencil II | IBM PCjr | Interton VC 4000 | Juku |
-| Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision |
-| MiyooCFW | NEC PC-6000 | NEC PC-8201 | Nichibutsu My Vision | Nintendo Family BASIC |
-| Nintendo Pokémon Mini | Nintendo Sufami Turbo | Palm webOS | Palson CX 3000 Tele Computer | Panasonic 3DO |
-| RetroFW | Sammy Atomiswave | ScummVM | Sega Chihiro | Sega Hikaru |
-| Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 | Sega MSU-MD |
-| Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 |
-| Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii | Super Acan |
-| Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 | TimeTop GameKing 3 |
-| Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System |
-| VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates |
-| VTech V.Flash | VTech V.Smile Baby |  |  |  |
+| Bandai Super Vision 8000 | Benesse Pocket Challenge V2 | ChaiLove | Commodore VIC-10 | Dingoo A320 (Dingux) |
+| Ei Pecom 64 | Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer |
+| Exel EXL 100 | FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo |
+| GamePark GP2X Wiz | GCW Zero (OpenDingux) | Hanimex Pencil II | IBM PCjr | Interton VC 4000 |
+| Juku | Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox |
+| Milton Bradley Microvision | MiyooCFW | NEC PC-6000 | NEC PC-8201 | Nichibutsu My Vision |
+| Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Palm webOS | Palson CX 3000 Tele Computer |
+| Panasonic 3DO | RetroFW | Sammy Atomiswave | ScummVM | Sega Chihiro |
+| Sega Hikaru | Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 |
+| Sega MSU-MD | Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V |
+| Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii |
+| Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 |
+| TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
+| Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
+| VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
