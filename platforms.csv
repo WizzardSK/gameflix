@@ -127,8 +127,12 @@ atarist,archive:mame-sl/mame-sl/st_cart.zip,Cart MAME,mame_libretro st -rom,
 atariste,archive:tosec-main/Atari/ST/Games/[ST]/Atari ST - Games - [ST] (TOSEC-v2025-01-15).zip,Games,hatarib_libretro,
 atariste,archive:tosec-main/Atari/ST/Games/[STX]/Atari ST - Games - [STX] (TOSEC-v2024-07-03).zip,Games STX,hatarib_libretro,
 atariste,archive:tosec-main/Atari/ST/Demos/[ST]/Atari ST - Demos - [ST] (TOSEC-v2025-01-15).zip,Demo [ST],hatarib_libretro,
-atariste,archive:tosec-main/Atari/ST/Demos/[PRG]/Atari ST - Demos - [PRG] (TOSEC-v2025-01-15).zip,Demo [PRG],hatarib_libretro,prg
 atariste,archive:tosec-main/Atari/ST/Demos/[TOS]/Atari ST - Demos - [TOS] (TOSEC-v2025-01-15).zip,Demo [TOS],hatarib_libretro,tos
+atariste,archive:tosec-main/Atari/ST/Applications/[ST]/Atari ST - Applications - [ST] (TOSEC-v2024-04-20).zip,Applications,hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Compilations/Applications/[ST]/Atari ST - Compilations - Applications - [ST] (TOSEC-v2023-06-14).zip,Compilations Apps,hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Compilations/Demos/Atari ST - Compilations - Demos (TOSEC-v2015-05-07).zip,Compilations Demos,hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Compilations/Games/[ST]/Atari ST - Compilations - Games - [ST] (TOSEC-v2024-04-20).zip,Compilations,hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Diskmags/[ST]/Atari ST - Diskmags - [ST] (TOSEC-v2023-11-07).zip,Diskmags,hatarib_libretro,
 atarivcs,archive:atari-vcs-complete-store-archive-2026/Atari-VCS-Software/games,Store,atarivcs,
 apple1,archive:tosec-main/Apple/1/Games/Apple 1 - Games (TOSEC-v2023-08-29).zip,TOSEC,mame_libretro apple1 -gameflix_lua apple1 -cass,
 apple1,archive:tosec-main/Apple/1/Applications/Apple 1 - Applications (TOSEC-v2023-08-29).zip,App,mame_libretro apple1 -gameflix_lua apple1 -cass,
