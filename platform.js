@@ -15,16 +15,16 @@ src="https://raw.githubusercontent.com/WizzardSK/gameflix/master/art/logos/${loc
 <span id=\"pocet\"></span>
 <input type=\"checkbox\" id=\"showHideProto\" checked><label for=\"showHideProto\">Proto</label>
 <input type=\"checkbox\" id=\"showHideProgram\" checked><label for=\"showHideProgram\">Program</label>
-<input type=\"checkbox\" id=\"showHideAlfa\"><label for=\"showHideAlfa\">Alpha</label>
-<input type=\"checkbox\" id=\"showHideBeta\"><label for=\"showHideBeta\">Beta</label>
-<input type=\"checkbox\" id=\"showHidePrerelease\"><label for=\"showHidePrerelease\">Pre</label>
-<input type=\"checkbox\" id=\"showHideDemo\"><label for=\"showHideDemo\">Demo</label>
-<input type=\"checkbox\" id=\"showHideAftermarket\"><label for=\"showHideAftermarket\">After</label>
-<input type=\"checkbox\" id=\"showHideUnl\"><label for=\"showHideUnl\">Unl</label>
-<input type=\"checkbox\" id=\"showHideAlt\"><label for=\"showHideAlt\">Alt</label>
-<input type=\"checkbox\" id=\"showHidePirate\"><label for=\"showHidePirate\">Pirate</label>
-<input type=\"checkbox\" id=\"showHideBrackets\"><label for=\"showHideBrackets\">[a][b]</label>
-<input type=\"checkbox\" id=\"showHideDisk\"><label for=\"showHideDisk\">[disk2]</label>
+<input type=\"checkbox\" id=\"showHideAlfa\" checked><label for=\"showHideAlfa\">Alpha</label>
+<input type=\"checkbox\" id=\"showHideBeta\" checked><label for=\"showHideBeta\">Beta</label>
+<input type=\"checkbox\" id=\"showHidePrerelease\" checked><label for=\"showHidePrerelease\">Pre</label>
+<input type=\"checkbox\" id=\"showHideDemo\" checked><label for=\"showHideDemo\">Demo</label>
+<input type=\"checkbox\" id=\"showHideAftermarket\" checked><label for=\"showHideAftermarket\">After</label>
+<input type=\"checkbox\" id=\"showHideUnl\" checked><label for=\"showHideUnl\">Unl</label>
+<input type=\"checkbox\" id=\"showHideAlt\" checked><label for=\"showHideAlt\">Alt</label>
+<input type=\"checkbox\" id=\"showHidePirate\" checked><label for=\"showHidePirate\">Pirate</label>
+<input type=\"checkbox\" id=\"showHideBrackets\" checked><label for=\"showHideBrackets\">[a][b]</label>
+<input type=\"checkbox\" id=\"showHideDisk\" checked><label for=\"showHideDisk\">[disk2]</label>
 <div id="navlinks"></div></div>`;
 
 document.write(text);
