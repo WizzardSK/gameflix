@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-27. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**20,856** of **333,179** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**20,855** of **333,179** games have no snap (93.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -88,7 +88,7 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | EACA Colour Genie | cgenie | 48 | 272 | 82 % | EACA_-_EG2000_Colour_Genie |
 | Radio-86RK | radio86 | 48 | 99 | 52 % | Radio-86RK |
 | Samsung SPC-1000 | spc1000 | 47 | 89 | 47 % | Samsung_-_SPC-1000 |
-| OpenPandora Pandora | pandora | 46 | 112 | 59 % | OpenPandora_-_Pandora |
+| OpenPandora Pandora | pandora | 45 | 112 | 60 % | OpenPandora_-_Pandora |
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
