@@ -5,7 +5,7 @@
 import os,sys,colorsys
 from PIL import Image, ImageDraw, ImageFilter
 SRC,OUT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True)
-CROP={'wasm4','tic80'}
+CROP={'wasm4','tic80','vircon32','chailove','vaporspec','scummvm'}
 KEEP={'chailove','scummvm','vircon32','wasm4','rx78','lindbergh','vaporspec','tic80','voxatron'}
 W,H=320,240
 def glow_colour(bg):
