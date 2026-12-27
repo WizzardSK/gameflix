@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-27. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**38,208** of **350,996** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**38,196** of **350,996** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -137,7 +137,6 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | Sanyo MBC-55x | mbc55x | 13 | 15 | 13 % | Sanyo_-_MBC-55x |
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
 | Texas Instruments Speak & Spell | snspell | 13 | 13 | 0 % | Texas_Instruments_-_Speak_and_Spell |
-| Fukutake StudyBox | studybox | 13 | 13 | 0 % | Fukutake_Publishing_-_StudyBox |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
@@ -221,6 +220,7 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | NEC PC-FX | pcfx | 1 | 123 | 99 % | NEC_-_PC-FX |
 | Sega PICO | pico | 1 | 725 | 100 % | Sega_-_PICO |
 | Samsung SPC-1500 | spc1500 | 1 | 4 | 75 % | Samsung_-_SPC-1500 |
+| Fukutake StudyBox | studybox | 1 | 13 | 92 % | Fukutake_Publishing_-_StudyBox |
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
