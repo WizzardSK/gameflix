@@ -326,7 +326,9 @@ if ($src -like '*atari-falcon_202301*' -or $src -like '*/atari-tt/*') {
   }
   $name = $parts[-1]
   $rom = Join-Path $local "$name.m3u"
-  Set-Content -LiteralPath $rom -Value @('#EXTM3U', ('#AUTO:C:\' + ($cols[1] -replace '/', '\')), 'C.gem')
+  $prog = $cols[1]; $gemName = 'C.gem'
+  if ($prog -like '*/*') { $gemName = 'C\' + ($prog.Substring(0, $prog.LastIndexOf('/')) -replace '/', '\') + '.gem'; New-Item -ItemType File -Force -Path (Join-Path $local $gemName) | Out-Null }
+  Set-Content -LiteralPath $rom -Value @('#EXTM3U', ('#AUTO:C:\' + $prog.Split('/')[-1]), $gemName)
 }
 $script:MountBackend = ''   # 'pfm' | 'ratarmount' | ''
 $script:MountTarget  = ''
@@ -1607,7 +1609,7 @@ try {
         Set-Content -LiteralPath $m3u -Value @('#EXTM3U', "#AUTO:C:\$run", 'C.gem')
         $rom = $m3u
       }
-      $hbOpt = if ($local -match '\\falcon\\TT\\') { @('hatarib_machine = "4"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "10240"', 'hatarib_monitor = "2"') }
+      $hbOpt = if ($local -match '\\falcon\\TT') { @('hatarib_machine = "4"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "10240"', 'hatarib_monitor = "2"') }
         elseif ($local -match '\\falcon\\') { @('hatarib_machine = "5"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "14336"', 'hatarib_monitor = "2"') }
         elseif ($local -match '\\atariste\\') { @('hatarib_machine = "2"', 'hatarib_tos = "<etos192uk>"', 'hatarib_memory = "4096"') }
         else { @('hatarib_tos = "<etos1024k>"') }

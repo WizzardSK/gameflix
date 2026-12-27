@@ -1130,8 +1130,9 @@ gameflix_falcon() {
     done
     : > "$dir/C.gem"
   fi
-  name="${key##*/}"
-  printf '#EXTM3U\n#AUTO:C:\\%s\nC.gem\n' "${prog//\//\\}" > "$dir/$name.m3u"
+  name="${key##*/}"; gem="C.gem"
+  [[ "$prog" == */* ]] && { gem="C/${prog%/*}.gem"; : > "$dir/$gem"; }
+  printf '#EXTM3U\n#AUTO:C:\\%s\n%s\n' "${prog##*/}" "$gem" > "$dir/$name.m3u"
   rom="$dir/$name.m3u"
 }
 gameflix_falcon_enc() { local LC_ALL=C s="$1" i c e=""; for ((i=0;i<${#s};i++)); do c="${s:i:1}"; case "$c" in [/a-zA-Z0-9._~-]) e+="$c";; *) printf -v c '%d' "'$c"; printf -v c '%%%02X' $((c & 255)); e+="$c";; esac; done; printf '%s' "$e"; }
@@ -1881,7 +1882,7 @@ if [[ "$core" == hatarib_libretro ]]; then
       rom="$hb_hd/${hb_prog%.*}.m3u" ;;
   esac
   case "$1" in
-    */falcon/TT/*) hb_opt='hatarib_machine = "4"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "10240"\nhatarib_monitor = "2"\n' ;;
+    */falcon/TT*) hb_opt='hatarib_machine = "4"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "10240"\nhatarib_monitor = "2"\n' ;;
     */falcon/*) hb_opt='hatarib_machine = "5"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "14336"\nhatarib_monitor = "2"\n' ;;
     */atariste/*) hb_opt='hatarib_machine = "2"\nhatarib_tos = "<etos192uk>"\nhatarib_memory = "4096"\n' ;;
     *) hb_opt='hatarib_tos = "<etos1024k>"\n' ;;   # #AUTO needs TOS 1.04 or later, the user's tos.img may be older

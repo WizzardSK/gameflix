@@ -477,6 +477,14 @@
 - Tested 27.12.2026 on the VCS (RetroArch, virtual kwin) as the launcher sets them up: PHF Rally 2 (PRG) and Bitroll (STe TOS demo) run; Dynabusters [STE] is a disk of files (DYNABUST.PRG started from the desktop), Cross Chase (TOS, text) shows its grey screen, The 1992 Xmas Demo [STE] stays black under EmuTOS.
 - STE art: Commons "Atari 1040 STE.jpg" (console, cut out of its dark backdrop) and "Atari 1040 STE und SC 1224.jpg" (background, Bitroll on the monitor), both Stefan Didam, CC BY-SA 3.0. Logo: the Atari ST logo with an E drawn to match its T.
 
+## Atari Falcon - `falcon`
+
+- Its own system since 27.12.2026 (the user's wish). Lists: Games (202) and Demos (523) from the Atari Falcon Archive (archive.org `atari-falcon_202301`, `Atari Falcon.zip`, `Atari Falcon/ARCHIVE/`), TT (4 programs from `atari-tt`, `Atari TT.zip`, `Atari TT/tos306uk/`: Neurobot, Men at War, M_Player, MultiCon), PD Collection (TOSEC Collections/Falcon), and TOSEC Applications/Demos/Diskmags/Compilations: the TOSEC ST entries marked `[Falcon]`/`(Falcon)` (TT Applications: `[TT]`), left out of the `atarist` lists with the same source (`st_pick`/`st_drop` in generate.sh, the same mechanism as the STE split).
+- An archive entry is a folder of the zip. `falcon_games.tsv`, `falcon_demos.tsv`, `falcon_tt.tsv` (a `#src` line, then entry, size, title) are the lists; `falcon_files.tsv` (key = last folder of src + entry, program, files `|`-separated) is copied to the site, and the launchers (gameflix_falcon / the PowerShell block) fetch the entry's files one by one into `C/` beside the list path. The program's own folder is GEMDOS drive C (`C/<progdir>.gem`, `#AUTO:C:\<program>`), as TOS starts it there and the data paths are relative to it. Program per entry: picked by the batch test (falbatch.py on the VCS).
+- hatariB, Falcon machine 5, EmuTOS 1024k, 14 MB, VGA monitor; TT lists machine 4, 10 MB (see the hatariB block in retroarch.end).
+- Tested 27.12.2026 on the VCS: every archive entry in RetroArch through falbatch.py (as the launcher sets them up, shot at frame 3000); the first 242 sorted automatically: 221 picture, 19 blank, 2 few colours. Snaps follow from those shots.
+- Art: Commons "Atari Falcon 030 (xparent bg).png" (LosHawlos, CC BY-SA 3.0) and "Atari Falcon 030 displayed during an enthusiast meeting in Gdansk.jpg" (Wojciech Pędzich, CC BY-SA 4.0). Logo as text.
+
 ## Benesse Pocket Challenge V2 - `pcv2`
 
 - No-Intro `Benesse - Pocket Challenge V2.zip` (61 `.pc2`, Benesse's educational cartridges) on `mednafen_wswan_libretro` (Beetle Cygne takes `.pc2`). A list of `wswan` until 27.12.2026, its own system since (the user's wish: another device, its own No-Intro platform). No-Intro's Pocket Challenge W (76) is left out: no emulator.

@@ -324,8 +324,17 @@ gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyr
 # RetroFW's repacked .opk that show a picture in the core
 rs90_games='\.opk$'
 ste_re='\[STE\]|\(STE\)|\(STe\)'
-declare -A ste_twin   # the Atari ST sources that an Atari STE list shares
-while IFS=, read -r p1 p2 _; do [[ "$p1" == atariste ]] && ste_twin[$p2]=1; done < platforms.csv
+falcon_re='\[Falcon\]|\(Falcon\)'; tt_re='\[TT\]'
+# Atari ST family: a list of atariste or falcon with an Atari ST source takes its entries marked for that machine, the atarist list with that source leaves them out
+declare -A st_pick st_drop
+while IFS=, read -r p1 p2 p3 _; do
+  re=""
+  case "$p1" in
+    atariste) re="$ste_re" ;;
+    falcon) if [[ "$p2" == archive:tosec-main/Atari/ST/* && "$p2" != */Collections/* ]]; then if [[ "$p3" == TT* ]]; then re="$tt_re"; else re="$falcon_re"; fi; fi ;;
+  esac
+  [[ -n "$re" ]] && { st_pick["$p1;$p3"]="$re"; st_drop[$p2]="${st_drop[$p2]:+${st_drop[$p2]}|}$re"; }
+done < platforms.csv
 # tsv: lists: the entries' titles (third column of the list's file)
 declare -A tsv_name
 for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv; do [[ -f "$f" ]] || continue
@@ -600,10 +609,9 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
   [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos_games.tsv) "$cachefile")
-  # Atari STE: TOSEC's ST software marked [STE] (not "[f STE]", a fix for it), out of the Atari ST list with the same source
-  if [[ "${rom[0]}" == atarist* ]]; then
-    if [[ "${rom[0]}" == atariste ]]; then catcount=$(grep -cE "$ste_re" "$cachefile"); elif [[ -n "${ste_twin[${rom[1]}]}" ]]; then catcount=$(grep -cvE "$ste_re" "$cachefile"); fi
-  fi
+  # Atari ST family: STE, Falcon and TT software of TOSEC's ST lists ([STE], [Falcon], [TT]; not "[f STE]", a fix for it) in its machine's lists
+  st_re="${st_pick[${rom[0]};${rom[2]}]}"
+  if [[ -n "$st_re" ]]; then catcount=$(grep -cE "$st_re" "$cachefile"); elif [[ "${rom[0]}" == atarist && -n "${st_drop[${rom[1]}]}" ]]; then catcount=$(grep -cvE "${st_drop[${rom[1]}]}" "$cachefile"); fi
   # the shown title without the dump group (PS3's "Redump A1" is shown as "A1"); the id stays the folder name
   echo -e "<h3 id=\"${rom[2]}\" data-count=\"${catcount}\" class=\"section-header\">${rom[2]#Redump }</h3>\n<script>bgImage(\"${rom[0]}\")\nfileNames = [" >&$html_fd
   if [ -f "$cache/$cachehash.path" ]; then romfolder=$(<"$cache/$cachehash.path"); fi
@@ -655,9 +663,8 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
     [[ "${rom[0]}" == webos && -z "${webos_name[$line]}" ]] && continue
-    if [[ "${rom[0]}" == atarist* ]]; then
-      if [[ "${rom[0]}" == atariste ]]; then [[ "$line" =~ $ste_re ]] || continue; elif [[ -n "${ste_twin[${rom[1]}]}" ]]; then [[ "$line" =~ $ste_re ]] && continue; fi
-    fi
+    if [[ -n "$st_re" ]]; then [[ "$line" =~ $st_re ]] || continue
+    elif [[ "${rom[0]}" == atarist && -n "${st_drop[${rom[1]}]}" ]]; then [[ "$line" =~ ${st_drop[${rom[1]}]} ]] && continue; fi
     display_name="$set2"
     if [[ "${rom[0]}" == webos ]]; then
       display_name="${webos_name[$line]//&/&amp;}"; display_name="${display_name//</&lt;}"; display_name="${display_name//>/&gt;}"
