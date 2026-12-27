@@ -1883,7 +1883,7 @@ if [[ "$core" == hatarib_libretro ]]; then
   case "$1" in
     */falcon/TT/*) hb_opt='hatarib_machine = "4"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "10240"\nhatarib_monitor = "2"\n' ;;
     */falcon/*) hb_opt='hatarib_machine = "5"\nhatarib_tos = "<etos1024k>"\nhatarib_memory = "14336"\nhatarib_monitor = "2"\n' ;;
-    */atarist/*STE/*) hb_opt='hatarib_machine = "2"\nhatarib_tos = "<etos192uk>"\nhatarib_memory = "4096"\n' ;;
+    */atariste/*) hb_opt='hatarib_machine = "2"\nhatarib_tos = "<etos192uk>"\nhatarib_memory = "4096"\n' ;;
     *) hb_opt='hatarib_tos = "<etos1024k>"\n' ;;   # #AUTO needs TOS 1.04 or later, the user's tos.img may be older
   esac
   hb_name=$(basename "$rom"); hb_name="${hb_name%.*}"

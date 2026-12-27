@@ -122,13 +122,13 @@ atarist,archive:tosec-main/Atari/ST/Collections/Poolware/Atari ST - Collections 
 atarist,archive:tosec-main/Atari/ST/Collections/ST Computer/Atari ST - Collections - ST Computer (TOSEC-v2013-12-13).zip,ST Computer,hatari_libretro,
 atarist,archive:tosec-main/Atari/ST/Collections/ST Vision/Atari ST - Collections - ST Vision (TOSEC-v2013-12-13).zip,ST Vision,hatari_libretro,
 atarist,archive:tosec-main/Atari/ST/Collections/XEST/Atari ST - Collections - XEST (TOSEC-v2013-12-13).zip,XEST,hatari_libretro,
-atarist,archive:tosec-main/Atari/ST/Games/[ST]/Atari ST - Games - [ST] (TOSEC-v2025-01-15).zip,Games STE,hatarib_libretro,
-atarist,archive:tosec-main/Atari/ST/Games/[STX]/Atari ST - Games - [STX] (TOSEC-v2024-07-03).zip,Games STX STE,hatarib_libretro,
-atarist,archive:tosec-main/Atari/ST/Demos/[ST]/Atari ST - Demos - [ST] (TOSEC-v2025-01-15).zip,Demo STE,hatarib_libretro,
-atarist,archive:tosec-main/Atari/ST/Demos/[PRG]/Atari ST - Demos - [PRG] (TOSEC-v2025-01-15).zip,Demo PRG STE,hatarib_libretro,prg
-atarist,archive:tosec-main/Atari/ST/Demos/[TOS]/Atari ST - Demos - [TOS] (TOSEC-v2025-01-15).zip,Demo TOS STE,hatarib_libretro,tos
 atarist,archive:mame-sl/mame-sl/st_flop.zip,MAME,mame_libretro st -flop,
 atarist,archive:mame-sl/mame-sl/st_cart.zip,Cart MAME,mame_libretro st -rom,
+atariste,archive:tosec-main/Atari/ST/Games/[ST]/Atari ST - Games - [ST] (TOSEC-v2025-01-15).zip,Games,hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Games/[STX]/Atari ST - Games - [STX] (TOSEC-v2024-07-03).zip,Games STX,hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Demos/[ST]/Atari ST - Demos - [ST] (TOSEC-v2025-01-15).zip,Demo [ST],hatarib_libretro,
+atariste,archive:tosec-main/Atari/ST/Demos/[PRG]/Atari ST - Demos - [PRG] (TOSEC-v2025-01-15).zip,Demo [PRG],hatarib_libretro,prg
+atariste,archive:tosec-main/Atari/ST/Demos/[TOS]/Atari ST - Demos - [TOS] (TOSEC-v2025-01-15).zip,Demo [TOS],hatarib_libretro,tos
 atarivcs,archive:atari-vcs-complete-store-archive-2026/Atari-VCS-Software/games,Store,atarivcs,
 apple1,archive:tosec-main/Apple/1/Games/Apple 1 - Games (TOSEC-v2023-08-29).zip,TOSEC,mame_libretro apple1 -gameflix_lua apple1 -cass,
 apple1,archive:tosec-main/Apple/1/Applications/Apple 1 - Applications (TOSEC-v2023-08-29).zip,App,mame_libretro apple1 -gameflix_lua apple1 -cass,

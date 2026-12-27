@@ -1609,7 +1609,7 @@ try {
       }
       $hbOpt = if ($local -match '\\falcon\\TT\\') { @('hatarib_machine = "4"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "10240"', 'hatarib_monitor = "2"') }
         elseif ($local -match '\\falcon\\') { @('hatarib_machine = "5"', 'hatarib_tos = "<etos1024k>"', 'hatarib_memory = "14336"', 'hatarib_monitor = "2"') }
-        elseif ($local -match '\\atarist\\[^\\]*STE\\') { @('hatarib_machine = "2"', 'hatarib_tos = "<etos192uk>"', 'hatarib_memory = "4096"') }
+        elseif ($local -match '\\atariste\\') { @('hatarib_machine = "2"', 'hatarib_tos = "<etos192uk>"', 'hatarib_memory = "4096"') }
         else { @('hatarib_tos = "<etos1024k>"') }
       $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\hatarib'
       $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
