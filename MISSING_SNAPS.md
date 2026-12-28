@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-28. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**38,204** of **351,135** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**38,245** of **351,186** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -94,6 +94,7 @@ Games on the site without a snap, per platform page, as of 2026-12-28. Regenerat
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
+| LeapFrog LeapPad Explorer | lpad | 41 | 51 | 20 % | LeapFrog_-_LeapPad_Explorer |
 | Apple III | apple3 | 40 | 148 | 73 % | Apple_-_III |
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
