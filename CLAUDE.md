@@ -579,3 +579,10 @@
 - Snaps: WizzardSK/FunKey_Project_-_FunKey_S (26.12.2026), our own from the core's smoke host on the VCS, 240x240 native, 8 of 8.
 - Tested 26.12.2026 on the VCS through the core's smoke host (the SDK as firmware, the `.opk` as content), and on the aarch64 Chromebook through the deployed bash launcher and RetroArch: Heboris (game from the wiki, SDK and core fetched, fw/funkey staged, the demo plays). PowerShell untested.
 - Art: the grey FunKey S from the wiki's "FunKey Colors (Transparant).png" (CC BY-SA 4.0, the wiki's licence), Heboris on its screen; background XRick on a dark blue gradient; logo the wiki's "FunKeyS Logo.png" in light grey, embedded in an SVG.
+
+## LeapFrog Didj - `didj`
+
+- Source: archive.org `leapfrog-didj-.lfp-worldwide-romset` (`Leapfrog Didj .lfp Worldwide Romset.zip`, 16 `.lfp`, one folder named as the zip: `generate.sh` and `ia_ziplist.py` strip a top folder named as the zip and keep it as the launcher's inner prefix, 28.12.2026).
+- Core `portux_libretro` (device `didj`, own firmware dir `fw/didj`, libretro 3f2a333): the `.lfp` is the cartridge, the firmware's RealAppManager runs with it at `/Cart`. Firmware: the launchers fetch the ten system packages of the 1.32 update (`didjfirmware132`, `DIDJ-0x000E0003..000C-*.lfp`) into `system/portux/firmware`; the core unpacks the root filesystem (JFFS2 in 0003) and the packages into `fw/didj` at its next start. The EABI runtime is needed too (`rootfs-eabi/didj/libopengles_lite.so`, the GLES library's replacement): without it the screen stays black after the splash.
+- Tested 28.12.2026 on the VCS through the core's smoke host: fresh firmware install, Sonic to gameplay. Didji Racing and Jetpack Heroes stop on an assert once the game starts ("MDLs not available for this profile"). The launchers' fetch is untested.
+- Art: Commons "LeapFrog Didj.jpg" (CC BY-SA 4.0), cut out of the wooden table, the strap removed, Sonic on its screen; background Sonic on a dark blue gradient; logo as text.
