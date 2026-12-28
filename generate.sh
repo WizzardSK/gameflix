@@ -329,6 +329,10 @@ gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyr
 rs90_games='\.opk$'
 # Leapster Explorer: the item's packages for the Leapster Explorer (and the Multi one), not those for the LeapPad Explorer
 lexplorer_games='\((Leapster Explorer|Multi)\).*\.tar$'
+# Finding Dory is a PADS package: the Leapster Explorer says it is not supported there
+lexplorer_drop='^Finding Dory '
+# LeapPad Explorer: the same item's packages for the LeapPad Explorer (480x272)
+lpad_games='\(LeapPad Explorer\).*\.tar$'
 ste_re='\[STE\]|\(STE\)|\(STe\)'
 falcon_re='\[Falcon\]|\(Falcon\)'; tt_re='\[TT\]'
 # Atari ST family: a list of atariste or falcon with an Atari ST source takes its entries marked for that machine, the atarist list with that source leaves them out
@@ -615,7 +619,8 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
-  [[ "${rom[0]}" == lexplorer ]] && catcount=$(grep -cE "$lexplorer_games" "$cachefile")
+  [[ "${rom[0]}" == lexplorer ]] && catcount=$(grep -E "$lexplorer_games" "$cachefile" | grep -cvE "$lexplorer_drop")
+  [[ "${rom[0]}" == lpad ]] && catcount=$(grep -cE "$lpad_games" "$cachefile")
   [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos_games.tsv) "$cachefile")
   # Atari ST family: STE, Falcon and TT software of TOSEC's ST lists ([STE], [Falcon], [TT]; not "[f STE]", a fix for it) in its machine's lists
   st_re="${st_pick[${rom[0]};${rom[2]}]}"
@@ -674,7 +679,8 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
-    [[ "${rom[0]}" == lexplorer && ! "$line" =~ $lexplorer_games ]] && continue
+    [[ "${rom[0]}" == lexplorer && ( ! "$line" =~ $lexplorer_games || "$line" =~ $lexplorer_drop ) ]] && continue
+    [[ "${rom[0]}" == lpad && ! "$line" =~ $lpad_games ]] && continue
     [[ "${rom[0]}" == webos && -z "${webos_name[$line]}" ]] && continue
     if [[ -n "$st_re" ]]; then [[ "$line" =~ $st_re ]] || continue
     elif [[ "${rom[0]}" == atarist && -n "${st_drop[${rom[1]}]}" ]]; then [[ "$line" =~ ${st_drop[${rom[1]}]} ]] && continue; fi

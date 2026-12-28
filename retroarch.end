@@ -225,7 +225,19 @@ gameflix_gph_firmware() {
       else rm -f "$dir/$f.part"; echo "Could not fetch $f - Leapster Explorer games need it in $dir" >&2; fi
     done
   fi
-  if [[ "$1" != */didj/* && "$1" != */lexplorer/* && ! -e "$have" && ! -s "$dir/$f" ]]; then
+  # LeapPad Explorer: FW Base.lfp, the two language packs and the keyboard widget into firmware/lpad, which the core installs into fw/lpad
+  if [[ "$1" == */lpad/* ]]; then
+    local u; have="$dir/fw/lpad/LF/Bulk/LanguagePack_en/meta.inf"; name="LeapPad Explorer"; eabi="$base/rootfs-eabi/didj/libopengles_lite.so"
+    mkdir -p "$dir/lpad"
+    [[ -e "$have" ]] || for f in "FW Base.lfp" "Language Pack.lf2" "Language Pack EN.lf2" "Keyboard Widget.lf2"; do
+      [[ -s "$dir/lpad/$f" ]] && continue
+      echo "Fetching the LeapPad Explorer firmware ($f) ..." >&2; u="${f// /%20}"
+      if curl -sfL --retry 3 --max-time 900 -o "$dir/lpad/$f.part" "https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapPad1Explorer/$u" &&
+         { unzip -l "$dir/lpad/$f.part" >/dev/null 2>&1 || [[ "$(head -c 3 "$dir/lpad/$f.part")" == BZh ]]; }; then mv "$dir/lpad/$f.part" "$dir/lpad/$f"
+      else rm -f "$dir/lpad/$f.part"; echo "Could not fetch $f - LeapPad Explorer games need it in $dir/lpad" >&2; fi
+    done
+  fi
+  if [[ "$1" != */didj/* && "$1" != */lexplorer/* && "$1" != */lpad/* && ! -e "$have" && ! -s "$dir/$f" ]]; then
     echo "Fetching the $name firmware ..." >&2
     if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \
          "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
@@ -241,7 +253,7 @@ gameflix_gph_firmware() {
     fi
   fi
   case "$1" in
-    */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*|*/didj/*|*/lexplorer/*)
+    */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*|*/didj/*|*/lexplorer/*|*/lpad/*)
       if [[ ! -e "$eabi" ]]; then
         local tmpz; tmpz=$(mktemp)
         echo "Fetching the EABI runtime for $name games ..." >&2
