@@ -205,16 +205,16 @@ gameflix_gph_firmware() {
   # LeapFrog Didj: the system packages of its 1.32 update, which the core installs into fw/didj
   if [[ "$1" == */didj/* ]]; then
     local p
-    [[ -e "$dir/fw/didj/Didj/Base/bin/RealAppManager" ]] && return
-    for p in 0003-000001 0004-000001 0005-000003 0006-000005 0007-000006 0008-000007 0009-000008 000A-000001 000B-000004 000C-000002; do
+    eabi="$base/rootfs-eabi/didj/libopengles_lite.so"; have="$dir/fw/didj/Didj/Base/bin/RealAppManager"
+    [[ -e "$have" ]] || for p in 0003-000001 0004-000001 0005-000003 0006-000005 0007-000006 0008-000007 0009-000008 000A-000001 000B-000004 000C-000002; do
       f="DIDJ-0x000E$p.lfp"; [[ -s "$dir/$f" ]] && continue
       echo "Fetching the Didj firmware ($f) ..." >&2
       if curl -sfL --retry 3 --max-time 600 -o "$dir/$f.part" "https://archive.org/download/didjfirmware132/$f" && unzip -l "$dir/$f.part" >/dev/null 2>&1; then mv "$dir/$f.part" "$dir/$f"
       else rm -f "$dir/$f.part"; echo "Could not fetch $f - Didj games need it in $dir" >&2; fi
     done
-    return
+    name="LeapFrog Didj"
   fi
-  if [[ ! -e "$have" && ! -s "$dir/$f" ]]; then
+  if [[ "$1" != */didj/* && ! -e "$have" && ! -s "$dir/$f" ]]; then
     echo "Fetching the $name firmware ..." >&2
     if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \
          "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
@@ -230,7 +230,7 @@ gameflix_gph_firmware() {
     fi
   fi
   case "$1" in
-    */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*)
+    */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*|*/didj/*)
       if [[ ! -e "$eabi" ]]; then
         local tmpz; tmpz=$(mktemp)
         echo "Fetching the EABI runtime for $name games ..." >&2

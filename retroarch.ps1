@@ -930,18 +930,17 @@ function Install-GphFirmware([string]$local) {
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
   # LeapFrog Didj: the system packages of its 1.32 update, which the core installs into fw\didj
   if ($local -match '\\didj\\') {
-    if (Test-Path (Join-Path $dir 'fw\didj\Didj\Base\bin\RealAppManager')) { return }
-    foreach ($p in '0003-000001','0004-000001','0005-000003','0006-000005','0007-000006','0008-000007','0009-000008','000A-000001','000B-000004','000C-000002') {
+    $name = 'LeapFrog Didj'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
+    if (-not (Test-Path (Join-Path $dir 'fw\didj\Didj\Base\bin\RealAppManager'))) { foreach ($p in '0003-000001','0004-000001','0005-000003','0006-000005','0007-000006','0008-000007','0009-000008','000A-000001','000B-000004','000C-000002') {
       $f = "DIDJ-0x000E$p.lfp"; $zip = Join-Path $dir $f
       if (Test-Path $zip) { continue }
       Write-Host "Fetching the Didj firmware ($f) ..."
       try { Invoke-WebRequest -UseBasicParsing -Uri "https://archive.org/download/didjfirmware132/$f" -OutFile "$zip.part" -TimeoutSec 600; Move-Item -Force "$zip.part" $zip }
       catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - Didj games need it in $dir" }
-    }
-    return
+    } }
   }
   $zip = Join-Path $dir $f
-  if (-not (Test-Path $have) -and -not (Test-Path $zip)) {
+  if ($local -notmatch '\\didj\\' -and -not (Test-Path $have) -and -not (Test-Path $zip)) {
     Write-Host "Fetching the $name firmware ..."
     try {
       if (-not $url) { $url = "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" }
