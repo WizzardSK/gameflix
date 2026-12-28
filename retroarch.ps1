@@ -939,8 +939,19 @@ function Install-GphFirmware([string]$local) {
       catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - Didj games need it in $dir" }
     } }
   }
+  # Leapster Explorer: Firmware Base.lfp and the two language packs, which the core installs into fw\lexplorer
+  if ($local -match '\\lexplorer\\') {
+    $name = 'Leapster Explorer'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
+    if (-not (Test-Path (Join-Path $dir 'fw\lexplorer\LF\Bulk\LanguagePack_en\meta.inf'))) { foreach ($f in 'Firmware Base.lfp','Language Pack.lf2','Language Pack EN.lf2') {
+      $zip = Join-Path $dir $f
+      if (Test-Path $zip) { continue }
+      Write-Host "Fetching the Leapster Explorer firmware ($f) ..."
+      try { Invoke-WebRequest -UseBasicParsing -Uri ("https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapsterExplorer/" + $f.Replace(' ', '%20')) -OutFile "$zip.part" -TimeoutSec 900; Move-Item -Force "$zip.part" $zip }
+      catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - Leapster Explorer games need it in $dir" }
+    } }
+  }
   $zip = Join-Path $dir $f
-  if ($local -notmatch '\\didj\\' -and -not (Test-Path $have) -and -not (Test-Path $zip)) {
+  if ($local -notmatch '\\didj\\' -and $local -notmatch '\\lexplorer\\' -and -not (Test-Path $have) -and -not (Test-Path $zip)) {
     Write-Host "Fetching the $name firmware ..."
     try {
       if (-not $url) { $url = "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" }

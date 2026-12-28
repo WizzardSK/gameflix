@@ -289,6 +289,7 @@ miyoo,archive:miyoo-cfw-collection/Miyoo.CFW.Archive.Collection.zip,Ports,portux
 pandora,archive:tosec-main/OpenPandora/Pandora/Games/OpenPandora Pandora - Games (TOSEC-v2022-06-08).zip,TOSEC,portux_libretro,
 pandora,archive:openhandhelds032019/openhandhelds.zip,openhandhelds,portux_libretro,
 didj,archive:leapfrog-didj-.lfp-worldwide-romset/Leapfrog Didj .lfp Worldwide Romset.zip,Romset,portux_libretro,
+lexplorer,archive:leapster-explorer-roms,Games,portux_libretro,
 bk,archive:tosec-main/Elektronika/BK-0011-411/Games/Elektronika BK-0011-411 - Games (TOSEC-v2014-01-23).zip,TOSEC,bk_libretro,
 bk,archive:tosec-main/Elektronika/BK-0010-0011M/Applications/Elektronika BK-0010-0011M - Applications (TOSEC-v2014-01-23).zip,App,bk_libretro,
 bk,archive:tosec-main/Elektronika/BK-0010-0011M/Demos/[BIN]/Elektronika BK-0010-0011M - Demos - [BIN] (TOSEC-v2024-07-03).zip,Demo [BIN],bk_libretro,
