@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-27. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-28. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**38,196** of **351,078** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**38,198** of **351,094** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -204,6 +204,7 @@ Games on the site without a snap, per platform page, as of 2026-12-27. Regenerat
 | Coleco Colecovision | colecovision | 2 | 728 | 100 % | Coleco_-_ColecoVision |
 | Commander X16 | commanderx16 | 2 | 9 | 78 % | Commander_-_X16 |
 | Yamaha Copera | copera | 2 | 8 | 75 % | Yamaha_-_Copera |
+| LeapFrog Didj | didj | 2 | 16 | 88 % | LeapFrog_-_Didj |
 | e-kara | ekara | 2 | 215 | 99 % | Takara_-_e-kara |
 | Casio FP-1100 | fp1100 | 2 | 4 | 50 % | Casio_-_FP-1100 |
 | DEC PDP-1 | pdp1 | 2 | 3 | 33 % | PDP-1 |
