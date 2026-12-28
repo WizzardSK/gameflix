@@ -76,15 +76,18 @@ def main():
         urllib.request.quote(p) for p in sub.split("/"))
     names = central_names(url, rclone_auth())
     prefix_re = re.compile(r"^[a-z0-9_]+/")
+    # a zip of one folder named as the zip (the LeapFrog Didj set): that folder is the prefix too
+    zb = sub.rsplit("/", 1)[-1]
+    zb = (zb[:-4] if zb.lower().endswith(".zip") else zb) + "/"
     wrote_prefix = False
     lines = []
     for name in names:
         if not wrote_prefix and out_prefix:
             m = prefix_re.match(name)
             with open(out_prefix, "w") as f:
-                f.write((m.group(0) if m else "") + "\n")
+                f.write((zb if name.startswith(zb) else m.group(0) if m else "") + "\n")
             wrote_prefix = True
-        stripped = prefix_re.sub("", name, count=1)
+        stripped = name[len(zb):] if name.startswith(zb) else prefix_re.sub("", name, count=1)
         if stripped and not stripped.endswith("/"):
             lines.append(stripped)
     with open(out_txt, "w") as f:

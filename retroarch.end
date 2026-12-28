@@ -168,7 +168,7 @@ gameflix_x16_rom() {
   return 1
 }
 
-# GP2X, Wiz, Caanoo and OpenPandora (portux_libretro): dynamically linked games run on the device's firmware libraries.
+# GP2X, Wiz, Caanoo, OpenPandora and the LeapFrog Didj (portux_libretro): dynamically linked games run on the device's firmware libraries.
 gameflix_gph_firmware() {
   [[ -d "$sysdir/magiceyes" && ! -e "$sysdir/portux" ]] && mv "$sysdir/magiceyes" "$sysdir/portux"   # the core's former name
   if [[ -d "$radir/config/magiceyes" && ! -e "$radir/config/Portux" ]]; then
@@ -202,6 +202,18 @@ gameflix_gph_firmware() {
        path="gp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2F$f" ;;
   esac
   mkdir -p "$dir"
+  # LeapFrog Didj: the system packages of its 1.32 update, which the core installs into fw/didj
+  if [[ "$1" == */didj/* ]]; then
+    local p
+    [[ -e "$dir/fw/didj/Didj/Base/bin/RealAppManager" ]] && return
+    for p in 0003-000001 0004-000001 0005-000003 0006-000005 0007-000006 0008-000007 0009-000008 000A-000001 000B-000004 000C-000002; do
+      f="DIDJ-0x000E$p.lfp"; [[ -s "$dir/$f" ]] && continue
+      echo "Fetching the Didj firmware ($f) ..." >&2
+      if curl -sfL --retry 3 --max-time 600 -o "$dir/$f.part" "https://archive.org/download/didjfirmware132/$f" && unzip -l "$dir/$f.part" >/dev/null 2>&1; then mv "$dir/$f.part" "$dir/$f"
+      else rm -f "$dir/$f.part"; echo "Could not fetch $f - Didj games need it in $dir" >&2; fi
+    done
+    return
+  fi
   if [[ ! -e "$have" && ! -s "$dir/$f" ]]; then
     echo "Fetching the $name firmware ..." >&2
     if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \

@@ -95,7 +95,8 @@ PY
       aftercolon="${path#*:}"
       localpath="$HOME/mount/$aftercolon"
       if [[ "$localpath" == *.zip ]]; then
-        unzip -l "$localpath" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
+        zb="${localpath##*/}"; zb="${zb%.zip}"   # a zip of one folder named as the zip (LeapFrog Didj set): that folder is the prefix too
+        unzip -l "$localpath" 2>/dev/null | LC_ALL=C awk -v px="$cache/$h.prefix" -v sz="$cache/$h.size" -v zb="$zb/" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); if (!seen) { seen=1; if (index(name,zb)==1) { print zb > px } else if (match(name,/^[a-z0-9_]+\//)) { print substr(name,RSTART,RLENGTH) > px } else { print "" > px } } if (index(name,zb)==1) name=substr(name,length(zb)+1); else sub(/^[a-z0-9_]+\//, "", name); if (name == "") next; print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
         # Mounted listing came back empty (IA intermittently errors on the rclone mount for large restricted zips) -> read the ZIP central directory
         if [[ ! -s "$cache/$h.txt" && "$path" == archive:* ]]; then
           python3 "$ia_ziplist" "$path" "$cache/$h.txt" "$cache/$h.prefix" 2>/dev/null || true
@@ -777,9 +778,9 @@ IFS=";"; for each in "${roms[@]}"; do
     ia_item="${aftercolon%%/*}"
     ia_sub="${aftercolon#$ia_item}"; ia_sub="${ia_sub#/}"
     if [[ -n "$ia_sub" ]]; then
-      src="https://archive.org/download/${ia_item}/$(urlenc "$ia_sub")/${inner_prefix}"
+      src="https://archive.org/download/${ia_item}/$(urlenc "$ia_sub")/$(urlenc "$inner_prefix")"
     else
-      src="https://archive.org/download/${ia_item}/${inner_prefix}"
+      src="https://archive.org/download/${ia_item}/$(urlenc "$inner_prefix")"
     fi
   fi
   src_kv=""; [[ -n "$src" ]] && src_kv="; src=\"${src}\""
