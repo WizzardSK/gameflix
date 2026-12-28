@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-28. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**38,197** of **351,094** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**38,220** of **351,135** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -110,6 +110,7 @@ Games on the site without a snap, per platform page, as of 2026-12-28. Regenerat
 | Commodore Plus-4 | cplus4 | 25 | 1,162 | 98 % | Commodore_-_Plus-4 |
 | Sega Game Gear | gamegear | 25 | 1,694 | 99 % | Sega_-_Game_Gear |
 | Microsoft MSX TurboR | msxturbor | 25 | 83 | 70 % | Microsoft_-_MSX2 |
+| LeapFrog Leapster Explorer | lexplorer | 23 | 41 | 44 % | LeapFrog_-_Leapster_Explorer |
 | Nintendo Family Computer | famicom | 22 | 64 | 66 % | Nintendo_-_Nintendo_Entertainment_System |
 | Sord M5 | m5 | 22 | 67 | 67 % | Sord_-_M5 |
 | Tesla PMD 85 | pmd85 | 22 | 57 | 61 % | Tesla_-_PMD_85 |
