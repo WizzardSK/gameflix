@@ -350,6 +350,8 @@ declare -A tsv_name
 for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv; do [[ -f "$f" ]] || continue
   while IFS=$'\t' read -r e z t; do [[ -n "$e" && "$e" != '#'* ]] && tsv_name[$f:$e]="$t"; done < "$f"
 done
+# Oric-1: the entries of TOSEC's Oric-1 & Atmos lists made for the Oric-1
+oric1_games='Oric-1'
 funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
 # webOS: the app catalog's PDK games that show a picture in the core, with their titles (webos_games.tsv: file, title)
 declare -A webos_name
@@ -618,6 +620,7 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
+  [[ "${rom[0]}" == oric1 ]] && catcount=$(grep -cE "$oric1_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
   [[ "${rom[0]}" == lexplorer ]] && catcount=$(grep -E "$lexplorer_games" "$cachefile" | grep -cvE "$lexplorer_drop")
   [[ "${rom[0]}" == lpad ]] && catcount=$(grep -cE "$lpad_games" "$cachefile")
@@ -678,6 +681,7 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
+    [[ "${rom[0]}" == oric1 && ! "$line" =~ $oric1_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
     [[ "${rom[0]}" == lexplorer && ( ! "$line" =~ $lexplorer_games || "$line" =~ $lexplorer_drop ) ]] && continue
     [[ "${rom[0]}" == lpad && ! "$line" =~ $lpad_games ]] && continue

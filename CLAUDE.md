@@ -484,6 +484,14 @@
 - Snaps: WizzardSK/Atari_-_Falcon (27.12.2026), our own from that batch (named by the list title, 640x480 halved), 456 of 725 archive entries. Left out: 177 stop at EmuTOS's "cannot find the folder or file" (the #AUTO program was not found; not yet understood, it is not the folder depth), 48 + 15 show only the desktop, 29 black/blank. Those entries are still listed (they may run when started by hand).
 - Art: Commons "Atari Falcon 030 (xparent bg).png" (LosHawlos, CC BY-SA 3.0) and "Atari Falcon 030 displayed during an enthusiast meeting in Gdansk.jpg" (Wojciech Pędzich, CC BY-SA 4.0). Logo as text.
 
+## Oric-1 - `oric1`
+
+- Its own system since 29.12.2026 (the user's wish). TOSEC has no Oric-1 folder: its `Oric-1 & Oric Atmos` lists hold both, and the entries with `Oric-1` in their name (`(Oric-1)`, `[Oric-1 Program Book]`, `Oric-1 48K ...`) are the Oric-1's. The `oric1` lists (Games [TAP], Edu [TAP]) have the same sources as those lists and only these entries (`oric1_games` in generate.sh). The `oricatmos` platform has no Games lists, so nothing is left out there. MAME's `oric1_cass` list stays in `oricatmos` (on `orica`).
+- Core `oricutron_libretro oric1` (as Telestrat): the content's options file gets `oricutron_machine = "oric1"`, the ROM is `basic10.rom` from MAME's `oric1` set (already in the launchers' Oricutron mapping). Oricutron loads a tape by itself.
+- Tested 29.12.2026 on the VCS through the core in a ctypes harness (basic10.rom only): 15 of 16 tapes run (Alien Storm, Anagram, Arithmetic, Canonnade, the nine Cross Chase builds, IJK's Backgammon and Reverse); Meteor Run, a type-in, stops at Ready (RUN not typed). Left out: Games [DSK], whose only Oric-1 entry (Xenon 1, SEDORIC 3.0) says "DOS is altered !" on the Oric-1 ROM. The launchers are untested.
+- Snaps: WizzardSK/Tangerine_-_Oric-1 (29.12.2026), our own from that run (frame 9000), 240x224, 7 site keys.
+- Art: Commons "Oric1.jpg" (CC BY-SA 3.0), the white backdrop flood-filled away; the background Canonnade on a dark blue gradient. Logo as text.
+
 ## Oric Telestrat - `telestrat`
 
 - Its own system since 29.12.2026 (the user's wish). TOSEC `Tangerine/Oric Telestrat/` (v2021-12-11), four lists: Games, Demos, Applications, OS (all `[DSK]`). Games has two Cross Chase `.prg` (Orix programs), which the core does not take.

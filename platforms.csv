@@ -384,6 +384,8 @@ samcoupe,archive:tosec-main/MGT/Sam Coupe/Demos/[SAD]/MGT Sam Coupe - Demos - [S
 samcoupe,archive:tosec-main/MGT/Sam Coupe/Demos/[TD0]/MGT Sam Coupe - Demos - [TD0] (TOSEC-v2014-04-11).zip,Demo [TD0],mame_libretro samcoupe -gameflix_lua samboot -flop1,
 samcoupe,archive:mame-sl/mame-sl/samcoupe_flop.zip,MAME,mame_libretro samcoupe -gameflix_lua samboot -flop1,
 samcoupe,archive:mame-sl/mame-sl/samcoupe_cass.zip,Cass MAME,"mame_libretro samcoupe -autoboot_command 'LOAD """"\n' -autoboot_delay 5 -cass",
+oric1,archive:tosec-main/Tangerine/Oric-1 & Oric Atmos/Games/[TAP]/Tangerine Oric-1 & Oric Atmos - Games - [TAP] (TOSEC-v2025-01-15).zip,Games [TAP],oricutron_libretro oric1,
+oric1,archive:tosec-main/Tangerine/Oric-1 & Oric Atmos/Educational/[TAP]/Tangerine Oric-1 & Oric Atmos - Educational - [TAP] (TOSEC-v2024-07-03).zip,Edu [TAP],oricutron_libretro oric1,
 oricatmos,archive:tosec-main/Tangerine/Oric-1 & Oric Atmos/Compilations/Games/[DSK]/Tangerine Oric-1 & Oric Atmos - Compilations - Games - [DSK] (TOSEC-v2021-12-11).zip,TAP,mame_libretro orica -gameflix_lua oric -cass,
 oricatmos,archive:tosec-main/Tangerine/Oric-1 & Oric Atmos/Demos/[DSK]/Tangerine Oric-1 & Oric Atmos - Demos - [DSK] (TOSEC-v2021-12-11).zip,Demo [DSK],"mame_libretro orica -autoboot_command 'CLOAD""""\n' -autoboot_delay 4 -cass",
 oricatmos,archive:tosec-main/Tangerine/Oric-1 & Oric Atmos/Demos/[TAP]/Tangerine Oric-1 & Oric Atmos - Demos - [TAP] (TOSEC-v2025-01-15).zip,Demo [TAP],mame_libretro orica -gameflix_lua oric -cass,
