@@ -197,9 +197,7 @@
 - box64 comes from Debian (sid arm64), with x86-64 libstdc++, libgcc_s, bash
   and libtinfo (trixie amd64), into `~/.cache/gameflix/box64`. A script runs
   under the x86 bash (`BOX64_BASH`).
-- On a musl host (postmarketOS), box64 runs in an installed flatpak runtime
-  (org.kde.Platform, else org.freedesktop.Platform), which supplies glibc,
-  Mesa, SDL2 and OpenAL.
+- The game runs inside RetroArch's process tree (the atarivcs core), so on a musl host (postmarketOS) it uses the glibc of RetroArch's own environment: on the aarch64 Chromebook the glibc rootfs RetroArch runs in since 29.12.2026 (no flatpak; box64's native OpenAL needs `libopenal1` there). Tested 29.12.2026: Bloo Kid through box64, menu at 60 fps.
 - Tested 31.10.2026 on the aarch64 Chromebook:
   - native: Bloo Kid (SDL2), A Path to the Princess (Unity, 3D), Alice
     Sisters (script);
