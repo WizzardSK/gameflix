@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**36,697** of **351,185** games have no snap (89.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**36,721** of **351,209** games have no snap (89.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -129,6 +129,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Sega Advanced Pico Beena | beena | 16 | 122 | 87 % | Sega_-_Beena |
 | Commodore Amiga CD32 | amigacd32 | 15 | 483 | 97 % | Commodore_-_CD32 |
 | Nintendo Game Boy | gb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
+| Oric-1 | oric1 | 15 | 15 | 0 % | Tangerine_-_Oric-1 |
 | Nintendo Super Game Boy | sgb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
@@ -154,6 +155,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Magnavox Odyssey² | odyssey2 | 9 | 353 | 97 % | Magnavox_-_Odyssey2 |
 | Sony Pocket Station | pockstat | 9 | 109 | 92 % | Sony_-_Pocket_Station |
 | Tandy 1000 | t1000 | 9 | 11 | 18 % | Tandy_-_1000 |
+| Oric Telestrat | telestrat | 9 | 9 | 0 % | Tangerine_-_Oric_Telestrat |
 | Luxor ABC 80 | abc80 | 8 | 15 | 47 % | Luxor_-_ABC_80 |
 | Texas Instruments Speak & Read | snread | 8 | 8 | 0 % | Texas_Instruments_-_Speak_and_Read |
 | RCA Studio II | studio2 | 8 | 30 | 73 % | RCA_-_Studio_II |
