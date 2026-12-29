@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**36,721** of **351,209** games have no snap (89.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**36,701** of **351,209** games have no snap (89.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -129,7 +129,6 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Sega Advanced Pico Beena | beena | 16 | 122 | 87 % | Sega_-_Beena |
 | Commodore Amiga CD32 | amigacd32 | 15 | 483 | 97 % | Commodore_-_CD32 |
 | Nintendo Game Boy | gb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
-| Oric-1 | oric1 | 15 | 15 | 0 % | Tangerine_-_Oric-1 |
 | Nintendo Super Game Boy | sgb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
@@ -155,7 +154,6 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Magnavox Odyssey² | odyssey2 | 9 | 353 | 97 % | Magnavox_-_Odyssey2 |
 | Sony Pocket Station | pockstat | 9 | 109 | 92 % | Sony_-_Pocket_Station |
 | Tandy 1000 | t1000 | 9 | 11 | 18 % | Tandy_-_1000 |
-| Oric Telestrat | telestrat | 9 | 9 | 0 % | Tangerine_-_Oric_Telestrat |
 | Luxor ABC 80 | abc80 | 8 | 15 | 47 % | Luxor_-_ABC_80 |
 | Texas Instruments Speak & Read | snread | 8 | 8 | 0 % | Texas_Instruments_-_Speak_and_Read |
 | RCA Studio II | studio2 | 8 | 30 | 73 % | RCA_-_Studio_II |
@@ -202,6 +200,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Sanyo PHC-25 | phc25 | 3 | 27 | 89 % | Sanyo_-_PHC-25 |
 | Epoch Super Casette Vision | scv | 3 | 94 | 97 % | Epoch_-_Super_Cassette_Vision |
 | Sony SMC-777 | smc777 | 3 | 15 | 80 % | Sony_-_SMC-777 |
+| Oric Telestrat | telestrat | 3 | 9 | 67 % | Tangerine_-_Oric_Telestrat |
 | Adventure Vision | advision | 2 | 14 | 86 % | Entex_-_Adventure_Vision |
 | Coleco Colecovision | colecovision | 2 | 728 | 100 % | Coleco_-_ColecoVision |
 | Commander X16 | commanderx16 | 2 | 9 | 78 % | Commander_-_X16 |
@@ -218,6 +217,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Hi-kara | hikara | 1 | 13 | 92 % | Takara_-_Hi-kara |
 | Welback Mega Duck | megaduck | 1 | 50 | 98 % | Welback_-_Mega_Duck |
 | SNK Neo Geo AES | neogeo | 1 | 167 | 99 % | SNK_-_Neo_Geo |
+| Oric-1 | oric1 | 1 | 15 | 93 % | Tangerine_-_Oric-1 |
 | Toshiba Pasopia 7 | pasopia7 | 1 | 3 | 67 % | Toshiba_-_Pasopia_7 |
 | NEC PC-FX | pcfx | 1 | 123 | 99 % | NEC_-_PC-FX |
 | Sega PICO | pico | 1 | 725 | 100 % | Sega_-_PICO |

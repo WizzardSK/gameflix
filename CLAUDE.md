@@ -489,7 +489,7 @@
 - Its own system since 29.12.2026 (the user's wish). TOSEC has no Oric-1 folder: its `Oric-1 & Oric Atmos` lists hold both, and the entries with `Oric-1` in their name (`(Oric-1)`, `[Oric-1 Program Book]`, `Oric-1 48K ...`) are the Oric-1's. The `oric1` lists (Games [TAP], Edu [TAP]) have the same sources as those lists and only these entries (`oric1_games` in generate.sh). The `oricatmos` platform has no Games lists, so nothing is left out there. MAME's `oric1_cass` list stays in `oricatmos` (on `orica`).
 - Core `oricutron_libretro oric1` (as Telestrat): the content's options file gets `oricutron_machine = "oric1"`, the ROM is `basic10.rom` from MAME's `oric1` set (already in the launchers' Oricutron mapping). Oricutron loads a tape by itself.
 - Tested 29.12.2026 on the VCS through the core in a ctypes harness (basic10.rom only): 15 of 16 tapes run (Alien Storm, Anagram, Arithmetic, Canonnade, the nine Cross Chase builds, IJK's Backgammon and Reverse); Meteor Run, a type-in, stops at Ready (RUN not typed). Left out: Games [DSK], whose only Oric-1 entry (Xenon 1, SEDORIC 3.0) says "DOS is altered !" on the Oric-1 ROM. The launchers are untested.
-- Snaps: WizzardSK/Tangerine_-_Oric-1 (29.12.2026), our own from that run (frame 9000), 240x224, 7 site keys.
+- Snaps: WizzardSK/Tangerine_-_Oric-1 (29.12.2026), our own from that run (frame 9000), 240x224, 14 of 15 site keys (named up to the first parenthesis, year included).
 - Art: Commons "Oric1.jpg" (CC BY-SA 3.0), the white backdrop flood-filled away; the background Canonnade on a dark blue gradient. Logo as text.
 
 ## Oric Telestrat - `telestrat`
@@ -498,7 +498,7 @@
 - Core `oricutron_libretro` (WizzardSK/oricutron-libretro, release `libretro-latest`, Linux x86_64/aarch64 + Windows, made 29.12.2026 from the CI build of a6a4d4ea0), fetched like GSplus. The table's core column names the machine (`oricutron_libretro telestrat`); the launchers write the content's options file `config/Oricutron/<name>.opt` with `oricutron_machine` when there is none.
 - ROMs in `system/oricutron/roms`: `telmon24.rom`, `teleass.rom`, `hyperbas.rom` from MAME's `telstrat` set (bash: gameflix_mame_firmware maps them, with `basic10`/`basic11b`/`pravetzt` from `oric1`/`orica`/`prav8d`, for the core's .info firmware list; PowerShell: Set-OricGame). The core needs no `.sym`/`.pch`.
 - Tested 29.12.2026 on the VCS through the core in a ctypes harness (the three ROMs only): Mefies-Toi de Mephisto, QVC 4.2/4.3, Oric Animations and STRATSED reach their screens; Hypercat stops on "valeur incorrecte (ligne 4)". The launchers are untested.
-- Snaps: WizzardSK/Tangerine_-_Oric_Telestrat (29.12.2026), our own from that run (frame 3000), 240x224 like the Oric Atmos repo, 6 site keys.
+- Snaps: WizzardSK/Tangerine_-_Oric_Telestrat (29.12.2026), our own from that run (frame 3000), 240x224 like the Oric Atmos repo, 6 site keys (named up to the first parenthesis, year included).
 - Art: Commons "Oric Telestrat Transparent BG.png" (CC0), the background Mefies-Toi de Mephisto on a dark red gradient. Logo as text.
 
 ## Benesse Pocket Challenge V2 - `pcv2`
