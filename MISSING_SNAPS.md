@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**36,708** of **351,185** games have no snap (89.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**36,707** of **351,185** games have no snap (89.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -207,7 +207,6 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Yamaha Copera | copera | 2 | 8 | 75 % | Yamaha_-_Copera |
 | e-kara | ekara | 2 | 215 | 99 % | Takara_-_e-kara |
 | Casio FP-1100 | fp1100 | 2 | 4 | 50 % | Casio_-_FP-1100 |
-| LeapFrog LeapPad Explorer | lpad | 2 | 51 | 96 % | LeapFrog_-_LeapPad_Explorer |
 | DEC PDP-1 | pdp1 | 2 | 3 | 33 % | PDP-1 |
 | DEC Rainbow 100 | rainbow | 2 | 32 | 94 % | DEC_-_Rainbow_100 |
 | Sega AI Computer | segaai | 2 | 23 | 91 % | Sega_-_AI_Computer |
@@ -217,6 +216,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | LeapFrog Didj | didj | 1 | 16 | 94 % | LeapFrog_-_Didj |
 | Bitcorp Gamate | gamate | 1 | 179 | 99 % | Bitcorp_-_Gamate |
 | Hi-kara | hikara | 1 | 13 | 92 % | Takara_-_Hi-kara |
+| LeapFrog LeapPad Explorer | lpad | 1 | 51 | 98 % | LeapFrog_-_LeapPad_Explorer |
 | Welback Mega Duck | megaduck | 1 | 50 | 98 % | Welback_-_Mega_Duck |
 | SNK Neo Geo AES | neogeo | 1 | 167 | 99 % | SNK_-_Neo_Geo |
 | Toshiba Pasopia 7 | pasopia7 | 1 | 3 | 67 % | Toshiba_-_Pasopia_7 |
