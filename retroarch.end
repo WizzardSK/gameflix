@@ -710,6 +710,8 @@ gameflix_mame_firmware() {
     b11m_bos.rom)                         echo "bk0011m b11m_bos.rom" ;;
     "7800 bios (u).rom")                  echo "a7800 7800.u7" ;;
     dc_boot.bin)                          echo "dcjp mpr-21931.ic501" ;;
+    basic10.rom|basic11b.rom|telmon24.rom|teleass.rom|hyperbas.rom|pravetzt.rom)   # Oricutron's ROMs, the MAME machines' own
+      [[ "$core" == oricutron* ]] && case "$want" in basic10.rom) echo "oric1 $want" ;; basic11b.rom) echo "orica $want" ;; pravetzt.rom) echo "prav8d $want" ;; *) echo "telstrat $want" ;; esac ;;
     bios7.bin)    [[ "$core" == melonds* ]] && echo "nds biosnds7.rom" ;;
     bios9.bin)    [[ "$core" == melonds* ]] && echo "nds biosnds9.rom" ;;
     firmware.bin) [[ "$core" == melonds* ]] && echo "nds firmware.bin" ;;
@@ -1658,6 +1660,7 @@ if [[ "$core" == *libretro* ]]; then
     gsplus_libretro) corerel="https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest" ;;
     livadix_libretro) corerel="https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest" ;;
     portux_libretro) corerel="https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest" ;;
+    oricutron_libretro) corerel="https://github.com/WizzardSK/oricutron-libretro/releases/download/libretro-latest" ;;
     # DOSBox-X: on the buildbot since libretro/dosbox-libretro#158, the fork's release only where the buildbot has no build of it (armhf)
     dosbox_libretro) corerel="https://github.com/WizzardSK/dosboxx-libretro/releases/download/libretro-latest" ;;
   esac
@@ -1921,6 +1924,12 @@ if [[ "$core" == "csp_libretro "* ]]; then
   csp_rom="$rom"
   gameflix_csp_setup "${core#csp_libretro }" "$rom"
   rom="$csp_rom"
+fi
+
+# Oricutron (oricutron_libretro <machine>): the machine through the content's own core options file
+if [[ "$core" == "oricutron_libretro "* ]]; then
+  oric_opt="$radir/config/Oricutron/${rom##*/}"; oric_opt="${oric_opt%.*}.opt"
+  if [[ ! -s "$oric_opt" ]]; then mkdir -p "${oric_opt%/*}"; printf 'oricutron_machine = "%s"\n' "${core#oricutron_libretro }" > "$oric_opt"; fi
 fi
 
 if [[ "$core" == "livadix_libretro macintosh"* ]]; then

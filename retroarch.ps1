@@ -750,7 +750,7 @@ function Resolve-LibretroCore([string]$name) {
   $onBuildbot = {
     try { Invoke-WebRequest -UseBasicParsing -Method Head -Uri $bbzip -TimeoutSec 30 | Out-Null; $true } catch { $false }
   }
-  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'portux_libretro' { 'https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
+  $rel = switch ($name) { 'flashem_libretro' { 'https://github.com/WizzardSK/flashem-libretro/releases/latest/download' } 'eka2l1_libretro' { 'https://github.com/WizzardSK/eka2l1-libretro/releases/latest/download' } 'csp_libretro' { 'https://github.com/WizzardSK/csp-libretro/releases/latest/download' } 'gsplus_libretro' { 'https://github.com/WizzardSK/gsplus-libretro/releases/download/libretro-latest' } 'livadix_libretro' { 'https://github.com/WizzardSK/livadix-libretro/releases/download/libretro-latest' } 'portux_libretro' { 'https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest' } 'oricutron_libretro' { 'https://github.com/WizzardSK/oricutron-libretro/releases/download/libretro-latest' } 'dosbox_libretro' { 'https://github.com/WizzardSK/dosboxx-libretro/releases/latest/download' } default { $null } }
   if (Test-Path $dll) {
     # A fork's core is not in RetroArch's Online Updater, so nothing else would replace it
     if ($rel) {
@@ -873,6 +873,32 @@ function Install-SymbianFirmware {
     Write-Host "Could not fetch the Nokia C7-00 firmware - put C7.rom and C7.RPKG into $dir yourself"
   }
   finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
+# Oricutron (oricutron_libretro <machine>): the machine's ROMs from its MAME set into system\oricutron\roms, and the machine in the content's own options file (as the bash launcher)
+function Set-OricGame([string]$machine, [string]$rom) {
+  $set = switch ($machine) { 'telestrat' { 'telstrat' } 'pravetz' { 'prav8d' } 'oric1' { 'oric1' } default { 'orica' } }
+  $names = switch ($machine) { 'telestrat' { @('telmon24.rom', 'teleass.rom', 'hyperbas.rom') } 'pravetz' { @('pravetzt.rom') } 'oric1' { @('basic10.rom') } default { @('basic11b.rom') } }
+  $dir = Join-Path (Get-RetroArchSystemDir) 'oricutron\roms'
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  if ($names | Where-Object { -not (Test-Path (Join-Path $dir $_)) }) {
+    Write-Host "Fetching the $machine ROMs ..."
+    $zipPath = Join-Path $env:TEMP ('gameflix-oric-' + [guid]::NewGuid() + '.zip')
+    try {
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      Invoke-WebRequest -UseBasicParsing -Uri (Get-MameSysUrl $set) -OutFile $zipPath -TimeoutSec 300
+      $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+      try { foreach ($n in $names) { [IO.Compression.ZipFileExtensions]::ExtractToFile(($zip.Entries | Where-Object { $_.Name -eq $n } | Select-Object -First 1), (Join-Path $dir $n), $true) } }
+      finally { $zip.Dispose() }
+    } catch { Write-Host "Could not fetch the $machine ROMs - put them in $dir yourself" }
+    finally { Remove-Item -Force $zipPath -ErrorAction SilentlyContinue }
+  }
+  $optDir = Join-Path (Split-Path -Parent (Get-RetroArchSystemDir)) 'config\Oricutron'
+  $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
+  if (-not (Test-Path -LiteralPath $opt)) {
+    New-Item -ItemType Directory -Force -Path $optDir | Out-Null
+    Set-Content -LiteralPath $opt -Value "oricutron_machine = `"$machine`""
+  }
 }
 
 # Common Source Code Project (csp_libretro <machine>)
@@ -1705,6 +1731,7 @@ try {
         if ($chd) { $rom = $chd.FullName }
       }
     }
+    if ($coreName -eq 'oricutron_libretro' -and $coreTokens.Count -gt 1) { Set-OricGame $coreTokens[1] $rom }
     if ($coreName -eq 'csp_libretro' -and $coreTokens.Count -gt 1) {
       Install-CspRoms $coreTokens[1]
       $rom = Set-CspGame $coreTokens[1] $rom

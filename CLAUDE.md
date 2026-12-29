@@ -484,6 +484,15 @@
 - Snaps: WizzardSK/Atari_-_Falcon (27.12.2026), our own from that batch (named by the list title, 640x480 halved), 456 of 725 archive entries. Left out: 177 stop at EmuTOS's "cannot find the folder or file" (the #AUTO program was not found; not yet understood, it is not the folder depth), 48 + 15 show only the desktop, 29 black/blank. Those entries are still listed (they may run when started by hand).
 - Art: Commons "Atari Falcon 030 (xparent bg).png" (LosHawlos, CC BY-SA 3.0) and "Atari Falcon 030 displayed during an enthusiast meeting in Gdansk.jpg" (Wojciech Pędzich, CC BY-SA 4.0). Logo as text.
 
+## Oric Telestrat - `telestrat`
+
+- Its own system since 29.12.2026 (the user's wish). TOSEC `Tangerine/Oric Telestrat/` (v2021-12-11), four lists: Games, Demos, Applications, OS (all `[DSK]`). Games has two Cross Chase `.prg` (Orix programs), which the core does not take.
+- Core `oricutron_libretro` (WizzardSK/oricutron-libretro, release `libretro-latest`, Linux x86_64/aarch64 + Windows, made 29.12.2026 from the CI build of a6a4d4ea0), fetched like GSplus. The table's core column names the machine (`oricutron_libretro telestrat`); the launchers write the content's options file `config/Oricutron/<name>.opt` with `oricutron_machine` when there is none.
+- ROMs in `system/oricutron/roms`: `telmon24.rom`, `teleass.rom`, `hyperbas.rom` from MAME's `telstrat` set (bash: gameflix_mame_firmware maps them, with `basic10`/`basic11b`/`pravetzt` from `oric1`/`orica`/`prav8d`, for the core's .info firmware list; PowerShell: Set-OricGame). The core needs no `.sym`/`.pch`.
+- Tested 29.12.2026 on the VCS through the core in a ctypes harness (the three ROMs only): Mefies-Toi de Mephisto, QVC 4.2/4.3, Oric Animations and STRATSED reach their screens; Hypercat stops on "valeur incorrecte (ligne 4)". The launchers are untested.
+- Snaps: WizzardSK/Tangerine_-_Oric_Telestrat (29.12.2026), our own from that run (frame 3000), 240x224 like the Oric Atmos repo, 6 site keys.
+- Art: Commons "Oric Telestrat Transparent BG.png" (CC0), the background Mefies-Toi de Mephisto on a dark red gradient. Logo as text.
+
 ## Benesse Pocket Challenge V2 - `pcv2`
 
 - No-Intro `Benesse - Pocket Challenge V2.zip` (61 `.pc2`, Benesse's educational cartridges) on `mednafen_wswan_libretro` (Beetle Cygne takes `.pc2`). A list of `wswan` until 27.12.2026, its own system since (the user's wish: another device, its own No-Intro platform). No-Intro's Pocket Challenge W (76) is left out: no emulator.
