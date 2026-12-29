@@ -299,6 +299,20 @@ gameflix_gph_firmware() {
       echo "Could not fetch the $name firmware - dynamically linked games need $dir/$f" >&2
     fi
   fi
+  # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): its zip into firmware/, the core unpacks it into fw/gp2x-sd
+  if [[ "$1" == */gp2x/* && -s "$1" ]]; then
+    local g rt=() p; g=$(unzip -p "$1" '*.gpe' '*.GPE' 2>/dev/null | tr -d '\0' | head -c 200000)
+    [[ "$g" == *python* && ! -e "$dir/fw/gp2x-sd/python/python" ]] && rt+=("python-gp2x-2.2.4.zip")
+    [[ "$g" == *jamvm* && ! -e "$dir/fw/gp2x-sd/jamvm/bin/jamvm" ]] && rt+=("java-GP2X-Runtime-1.0b2.0.zip")
+    [[ "$g" == *fxi* && ! -e "$dir/fw/gp2x-sd/fenix/runtime/fxi" ]] && rt+=("fenixb6.zip")
+    for p in "${rt[@]}"; do
+      [[ -s "$dir/$p" ]] && continue
+      echo "Fetching the GP2X runtime $p ..." >&2
+      if curl -sfL --retry 3 --max-time 900 -o "$dir/$p.part" "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Development%2FUtilities%2F$p" &&
+         unzip -l "$dir/$p.part" >/dev/null 2>&1; then mv "$dir/$p.part" "$dir/$p"
+      else rm -f "$dir/$p.part"; echo "Could not fetch $p - the game needs it in $dir" >&2; fi
+    done
+  fi
   case "$1" in
     */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*|*/didj/*|*/lexplorer/*|*/lpad/*)
       if [[ ! -e "$eabi" ]]; then

@@ -1079,6 +1079,30 @@ function Install-GphFirmware([string]$local) {
       Write-Host "Could not fetch the $name firmware - dynamically linked games need $zip"
     }
   }
+  # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): its zip into firmware\, the core unpacks it into fw\gp2x-sd
+  if ($local -match '\\gp2x\\' -and (Test-Path -LiteralPath $local)) {
+    $g = ''
+    try {
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      $za = [IO.Compression.ZipFile]::OpenRead($local)
+      foreach ($e in $za.Entries) { if ($e.Name -match '\.gpe$') { $r = New-Object IO.StreamReader($e.Open()); $g += $r.ReadToEnd(); $r.Close() } }
+      $za.Dispose()
+    } catch { }
+    $rts = @()
+    if ($g -match 'python' -and -not (Test-Path (Join-Path $dir 'fw\gp2x-sd\python\python'))) { $rts += 'python-gp2x-2.2.4.zip' }
+    if ($g -match 'jamvm' -and -not (Test-Path (Join-Path $dir 'fw\gp2x-sd\jamvm\bin\jamvm'))) { $rts += 'java-GP2X-Runtime-1.0b2.0.zip' }
+    if ($g -match 'fxi' -and -not (Test-Path (Join-Path $dir 'fw\gp2x-sd\fenix\runtime\fxi'))) { $rts += 'fenixb6.zip' }
+    foreach ($p in $rts) {
+      $zp = Join-Path $dir $p
+      if ((Test-Path -LiteralPath $zp) -and (Get-Item -LiteralPath $zp).Length -gt 0) { continue }
+      Write-Host "Fetching the GP2X runtime $p ..."
+      try {
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Uri ("https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Development%2FUtilities%2F" + $p) -OutFile "$zp.part" -TimeoutSec 900
+        Move-Item -Force "$zp.part" $zp
+      } catch { Remove-Item -Force "$zp.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $p - the game needs it in $dir" }
+    }
+  }
   if ($eabi -and -not (Test-Path (Join-Path $base $eabiFile))) {
     Write-Host "Fetching the EABI runtime for $name games ..."
     $tmp = Join-Path $env:TEMP ('gameflix-eabi-' + [guid]::NewGuid() + '.zip')
