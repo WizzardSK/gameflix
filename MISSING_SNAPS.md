@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**36,699** of **351,185** games have no snap (89.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**36,697** of **351,185** games have no snap (89.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -62,7 +62,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
-| GamePark GP2X | gp2x | 74 | 448 | 83 % | GamePark_Holdings_-_GP2X |
+| GamePark GP2X | gp2x | 72 | 448 | 84 % | GamePark_Holdings_-_GP2X |
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
 | Camputers Lynx | camplynx | 66 | 93 | 29 % | Camputers_-_Lynx |
 | Atari Lynx | lynx | 66 | 591 | 89 % | Atari_-_Lynx |
