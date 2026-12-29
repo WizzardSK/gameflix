@@ -29,6 +29,81 @@ trap {
 
 # ---- Helpers ----------------------------------------------------------------
 
+# A toast with a progress bar while something downloads (the launcher runs in a hidden window); nothing where WinRT toasts are unavailable
+$ProgressPreference = 'SilentlyContinue'
+$GfToastWatch = {
+  param($Path, $Url, $Auth, $Stop)
+  $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+  for ($i = 0; $i -lt 10 -and -not $Stop.Done; $i++) { Start-Sleep -Milliseconds 100 }
+  if ($Stop.Done) { return }
+  try {
+    $null = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+    $null = [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+    $name = [uri]::UnescapeDataString((($Url -split '\?')[0] -split '/')[-1])
+    $total = 0L
+    try {
+      $rq = [System.Net.HttpWebRequest]::Create($Url); $rq.Method = 'HEAD'; $rq.Timeout = 20000
+      if ($Auth) { $rq.Headers['Authorization'] = $Auth }
+      $rs = $rq.GetResponse(); $total = $rs.ContentLength; $rs.Close()
+    } catch { }
+    $esc = [System.Security.SecurityElement]::Escape("Downloading $name")
+    $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+    $xml.LoadXml("<toast><visual><binding template=`"ToastGeneric`"><text>gameflix</text><text>$esc</text><progress value=`"{value}`" valueStringOverride=`"{size}`" status=`"{status}`"/></binding></visual><audio silent=`"true`"/></toast>")
+    $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
+    $toast.Tag = 'download'; $toast.Group = 'gameflix'
+    $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app)
+    $seq = 0; $shown = $false
+    while (-not $Stop.Done) {
+      $have = 0L
+      foreach ($p in @($Path, "$Path.part")) { if (Test-Path -LiteralPath $p) { $have = [math]::Max($have, (Get-Item -LiteralPath $p).Length) } }
+      $data = New-Object Windows.UI.Notifications.NotificationData
+      $data.SequenceNumber = [uint32](++$seq)
+      if ($have -eq 0) { $data.Values['value'] = 'indeterminate'; $data.Values['size'] = ''; $data.Values['status'] = 'Connecting ...' }
+      elseif ($total -gt 0) { $data.Values['value'] = ([double]$have / $total).ToString([cultureinfo]::InvariantCulture); $data.Values['size'] = ('{0:N1} of {1:N1} MB' -f ($have / 1MB), ($total / 1MB)); $data.Values['status'] = ('{0} %' -f [int](100 * $have / $total)) }
+      else { $data.Values['value'] = 'indeterminate'; $data.Values['size'] = ('{0:N1} MB' -f ($have / 1MB)); $data.Values['status'] = 'Downloading ...' }
+      if (-not $shown) { $toast.Data = $data; $notifier.Show($toast); $shown = $true } else { $null = $notifier.Update($data, 'download', 'gameflix') }
+      for ($i = 0; $i -lt 10 -and -not $Stop.Done; $i++) { Start-Sleep -Milliseconds 100 }
+    }
+    if ($shown) { [Windows.UI.Notifications.ToastNotificationManager]::History.Remove('download', 'gameflix', $app) }
+  } catch { }
+}
+function Start-GfProgress([string]$Path, [string]$Url, [string]$Auth) {
+  try {
+    $stop = [hashtable]::Synchronized(@{ Done = $false })
+    $ps = [PowerShell]::Create().AddScript($GfToastWatch).AddArgument($Path).AddArgument($Url).AddArgument($Auth).AddArgument($stop)
+    return @{ PS = $ps; Stop = $stop; Handle = $ps.BeginInvoke() }
+  } catch { return $null }
+}
+function Stop-GfProgress($h) {
+  if (-not $h) { return }
+  try { $h.Stop.Done = $true; $null = $h.Handle.AsyncWaitHandle.WaitOne(3000); $h.PS.Dispose() } catch { }
+}
+# Invoke-WebRequest with -OutFile shows the toast; everything else passes through
+function Invoke-WebRequest {
+  $out = $null; $uri = $null; $auth = $null
+  for ($i = 0; $i -lt $args.Count - 1; $i++) {
+    switch -regex ([string]$args[$i]) {
+      '^-OutFile:?$' { $out = [string]$args[$i + 1] }
+      '^-Uri:?$'     { $uri = [string]$args[$i + 1] }
+      '^-Headers:?$' { if ($args[$i + 1] -is [hashtable]) { $auth = $args[$i + 1]['Authorization'] } }
+    }
+  }
+  $h = if ($out -and $uri) { Start-GfProgress $out $uri $auth } else { $null }
+  try { Microsoft.PowerShell.Utility\Invoke-WebRequest @args } finally { Stop-GfProgress $h }
+}
+# curl.exe with -o shows the toast; $LASTEXITCODE stays curl's
+function Invoke-GfCurl([string]$Exe, [object[]]$CurlArgs) {
+  $out = $null; $uri = $null; $auth = $null
+  for ($i = 0; $i -lt $CurlArgs.Count; $i++) {
+    $a = [string]$CurlArgs[$i]
+    if ($a -eq '-o' -and $i + 1 -lt $CurlArgs.Count) { $out = [string]$CurlArgs[$i + 1] }
+    elseif ($a -eq '-H' -and $i + 1 -lt $CurlArgs.Count -and ([string]$CurlArgs[$i + 1]) -like 'Authorization:*') { $auth = ([string]$CurlArgs[$i + 1]).Substring(14).Trim() }
+    elseif ($a -match '^https?://') { $uri = $a }
+  }
+  $h = if ($out -and $uri) { Start-GfProgress $out $uri $auth } else { $null }
+  try { & $Exe @CurlArgs } finally { Stop-GfProgress $h }
+}
+
 # PATH as the registry has it. We are started by the play:// handler, i.e. by explorer.exe, whose environment is a snapshot taken at logon
 function Get-RegistryPath {
   $dirs = @()
@@ -190,7 +265,7 @@ if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and
       if ($curl) {
         $cargs = @('-sfL', '--location-trusted', '-o', $chd, "$url/$href")
         if ($auth) { $cargs = @('-H', "Authorization: $auth") + $cargs }
-        & $curl.Source @cargs
+        Invoke-GfCurl $curl.Source $cargs
         if ($LASTEXITCODE -eq 0) { $ok = $true } else { Remove-Item -LiteralPath $chd -Force -ErrorAction SilentlyContinue }
       } else {
         try { Invoke-WebRequest -UseBasicParsing -Uri "$url/$href" -Headers $headers -OutFile $chd; $ok = $true } catch { }
@@ -200,7 +275,7 @@ if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and
   } elseif ($curl) {
     $cargs = @('-sfL', '--location-trusted', '-o', $local, $url)
     if ($auth) { $cargs = @('-H', "Authorization: $auth") + $cargs }
-    & $curl.Source @cargs
+    Invoke-GfCurl $curl.Source $cargs
     $ok = ($LASTEXITCODE -eq 0)
   } else {
     try {
@@ -233,7 +308,7 @@ if ($src -and (Test-Path -LiteralPath $local -PathType Leaf)) {
     if ($curl) {
       $cargs = @('-sfL', '--location-trusted', '-o', $to, $u)
       if ($auth) { $cargs = @('-H', "Authorization: $auth") + $cargs }
-      & $curl.Source @cargs
+      Invoke-GfCurl $curl.Source $cargs
       if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $to -Force -ErrorAction SilentlyContinue }
     } else {
       $headers = @{}; if ($auth) { $headers['Authorization'] = $auth }
@@ -318,7 +393,7 @@ if ($src -like '*atari-falcon_202301*' -or $src -like '*/atari-tt/*') {
       New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
       Write-Host "Fetching $($parts[-1])/$f ..."
       $u = $src + (Url-Enc (($parts[2..($parts.Count-1)] -join '/') + '/' + $f))
-      if ($curl) { & $curl.Source -sfL --retry 3 -o $to $u; $okf = ($LASTEXITCODE -eq 0) }
+      if ($curl) { Invoke-GfCurl $curl.Source @('-sfL', '--retry', '3', '-o', $to, $u); $okf = ($LASTEXITCODE -eq 0) }
       else { try { Invoke-WebRequest -UseBasicParsing -Uri $u -OutFile $to; $okf = $true } catch { $okf = $false } }
       if (-not $okf) { Remove-Item -LiteralPath $to -Force -ErrorAction SilentlyContinue; Write-Error "Download failed: $f"; exit 1 }
     }
@@ -1111,7 +1186,7 @@ function Get-IaFile([string]$url, [string]$out) {
   if ($curl) {
     $cargs = @('-sfL', '--location-trusted', '-o', $out, $url)
     if ($auth) { $cargs = @('-H', "Authorization: $auth") + $cargs }
-    & $curl.Source @cargs
+    Invoke-GfCurl $curl.Source $cargs
     if ($LASTEXITCODE -eq 0) { return $true }
   } else {
     try {

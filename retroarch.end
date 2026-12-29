@@ -8,6 +8,51 @@ cfgsys=$(sed -n 's/^[[:space:]]*system_directory[[:space:]]*=[[:space:]]*"\{0,1\
 case "$cfgsys" in "~/"*) cfgsys="$HOME/${cfgsys#"~/"}" ;; esac
 if [[ "$cfgsys" == /* && -d "$cfgsys" ]]; then sysdir="${cfgsys%/}"; fi
 
+# A desktop notification while something downloads (the launcher runs without a terminal): notify-send, else kdialog
+gameflix_note() {
+  [[ -n "$DISPLAY$WAYLAND_DISPLAY" ]] || return 0
+  if command -v notify-send >/dev/null 2>&1; then
+    local id
+    if id=$(notify-send -a gameflix -i applications-games -p ${note_id:+-r "$note_id"} -t "${2:-0}" gameflix "$1" 2>/dev/null) && [[ "$id" =~ ^[0-9]+$ ]]; then note_id=$id
+    elif [[ -z "$note_id" ]]; then notify-send -a gameflix -t 8000 gameflix "$1" 2>/dev/null; note_id=x; fi
+  elif command -v kdialog >/dev/null 2>&1 && [[ -z "$note_id" ]]; then
+    kdialog --title gameflix --passivepopup "$1" 8 >/dev/null 2>&1 & note_id=x
+  fi
+}
+gameflix_note_close() {
+  [[ "$note_id" =~ ^[0-9]+$ ]] && { gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.CloseNotification "$note_id" >/dev/null 2>&1 || notify-send -a gameflix -r "$note_id" -t 1500 gameflix "$1" 2>/dev/null; }
+  note_id=""
+}
+gameflix_mb() { awk -v b="$1" 'BEGIN { printf (b < 10485760 ? "%.1f" : "%.0f"), b / 1048576 }'; }
+# Every download to a file (curl -o) shows its name, size and percent once it has taken a second
+curl() {
+  local a prev="" out="" url="" hdr=() pid t=0 total="" hf name have line note_id=""
+  for a in "$@"; do
+    [[ "$prev" == -o ]] && out="$a"
+    [[ "$prev" == -H ]] && hdr+=(-H "$a")
+    [[ "$a" == http*://* ]] && url="$a"
+    prev="$a"
+  done
+  [[ -n "$out" && "$out" != - && -n "$url" && -n "$DISPLAY$WAYLAND_DISPLAY" ]] || { command curl "$@"; return; }
+  command curl "$@" & pid=$!
+  name="${url%%\?*}"; name="${name##*/}"; name=$(printf '%b' "${name//%/\\x}")
+  hf=$(mktemp 2>/dev/null) || hf=""
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 1; ((t++))
+    (( t == 1 )) && [[ -n "$hf" ]] && { command curl -sIL --max-time 20 "${hdr[@]}" "$url" > "$hf" 2>/dev/null & }
+    [[ -z "$total" && -s "$hf" ]] && total=$(tr -d '\r' < "$hf" | awk 'tolower($1)=="content-length:" { n = $2 } END { if (n > 0) print n }')
+    have=$(stat -c %s "$out" 2>/dev/null || echo 0)
+    if (( have == 0 )); then line="Connecting ..."
+    elif [[ -n "$total" ]] && (( total > 0 )); then line="$(gameflix_mb "$have") of $(gameflix_mb "$total") MB ($(( have * 100 / total )) %)"
+    else line="$(gameflix_mb "$have") MB"; fi
+    kill -0 "$pid" 2>/dev/null && gameflix_note "Downloading $name"$'\n'"$line"
+  done
+  wait "$pid"; a=$?
+  [[ -n "$hf" ]] && rm -f "$hf"
+  gameflix_note_close "Downloaded $name"
+  return $a
+}
+
 # Firmware. A core that needs a BIOS says which files in its .info, and a missing one is not an error message
 #
 # The list comes from the core's own .info (firmwareN_path, relative to the system directory)
@@ -1930,6 +1975,7 @@ if [[ "$core" == hatarib_libretro ]]; then
 fi
 
 if [[ "$core" == *"libretro"* ]]; then
+  gameflix_note "Starting ${1##*/}" 6000
   "${ra_cmd[@]}" -L "$corepath" "${rom}"
 else
   ${core} "${rom}"
