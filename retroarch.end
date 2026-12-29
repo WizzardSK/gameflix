@@ -270,11 +270,13 @@ gameflix_gph_firmware() {
       else rm -f "$dir/$f.part"; echo "Could not fetch $f - Leapster Explorer games need it in $dir" >&2; fi
     done
   fi
-  # LeapPad Explorer: FW Base.lfp, the two language packs and the keyboard widget into firmware/lpad, which the core installs into fw/lpad
+  # LeapPad Explorer: FW Base.lfp, the two language packs, the keyboard widget and the video titles' movie player into firmware/lpad, which the core installs into fw/lpad
   if [[ "$1" == */lpad/* ]]; then
-    local u; have="$dir/fw/lpad/LF/Bulk/LanguagePack_en/meta.inf"; name="LeapPad Explorer"; eabi="$base/rootfs-eabi/didj/libopengles_lite.so"
+    local u xmv=(); have="$dir/fw/lpad/LF/Bulk/LanguagePack_en/meta.inf"; name="LeapPad Explorer"; eabi="$base/rootfs-eabi/didj/libopengles_lite.so"
     mkdir -p "$dir/lpad"
-    [[ -e "$have" ]] || for f in "FW Base.lfp" "Language Pack.lf2" "Language Pack EN.lf2" "Keyboard Widget.lf2"; do
+    [[ -e "$dir/fw/lpad/LF/Bulk/ProgramFiles/XMV/meta.inf" ]] || xmv=("Video Player (XMV).lf2")
+    { [[ -e "$have" ]] && printf '%s\n' "${xmv[@]}" || printf '%s\n' "FW Base.lfp" "Language Pack.lf2" "Language Pack EN.lf2" "Keyboard Widget.lf2" "${xmv[@]}"; } | while IFS= read -r f; do
+      [[ -n "$f" ]] || continue
       [[ -s "$dir/lpad/$f" ]] && continue
       echo "Fetching the LeapPad Explorer firmware ($f) ..." >&2; u="${f// /%20}"
       if curl -sfL --retry 3 --max-time 900 -o "$dir/lpad/$f.part" "https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapPad1Explorer/$u" &&

@@ -1025,11 +1025,13 @@ function Install-GphFirmware([string]$local) {
       catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - Leapster Explorer games need it in $dir" }
     } }
   }
-  # LeapPad Explorer: FW Base.lfp, the two language packs and the keyboard widget into firmware\lpad, which the core installs into fw\lpad
+  # LeapPad Explorer: FW Base.lfp, the two language packs, the keyboard widget and the video titles' movie player into firmware\lpad, which the core installs into fw\lpad
   if ($local -match '\\lpad\\') {
     $name = 'LeapPad Explorer'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
     $lp = Join-Path $dir 'lpad'; New-Item -ItemType Directory -Force -Path $lp | Out-Null
-    if (-not (Test-Path (Join-Path $dir 'fw\lpad\LF\Bulk\LanguagePack_en\meta.inf'))) { foreach ($f in 'FW Base.lfp','Language Pack.lf2','Language Pack EN.lf2','Keyboard Widget.lf2') {
+    $lpFiles = @(); if (-not (Test-Path (Join-Path $dir 'fw\lpad\LF\Bulk\LanguagePack_en\meta.inf'))) { $lpFiles = @('FW Base.lfp','Language Pack.lf2','Language Pack EN.lf2','Keyboard Widget.lf2') }
+    if (-not (Test-Path (Join-Path $dir 'fw\lpad\LF\Bulk\ProgramFiles\XMV\meta.inf'))) { $lpFiles += 'Video Player (XMV).lf2' }
+    if ($lpFiles.Count) { foreach ($f in $lpFiles) {
       $zip = Join-Path $lp $f
       if (Test-Path $zip) { continue }
       Write-Host "Fetching the LeapPad Explorer firmware ($f) ..."
