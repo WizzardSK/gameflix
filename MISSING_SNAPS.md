@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**37,056** of **351,185** games have no snap (89.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**37,048** of **351,185** games have no snap (89.5 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -148,7 +148,6 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
 | Bandai RX-78 | rx78 | 11 | 51 | 78 % | Bandai_-_Gundam_RX-78 |
-| LeapFrog LeapPad Explorer | lpad | 10 | 51 | 80 % | LeapFrog_-_LeapPad_Explorer |
 | Sharp MZ-2000 | mz2000 | 10 | 19 | 47 % | Sharp_-_MZ-2000 |
 | Sega SG-1000 | sg1000 | 10 | 458 | 98 % | Sega_-_SG-1000 |
 | GCE Vectrex | vectrex | 10 | 325 | 97 % | GCE_-_Vectrex |
@@ -170,7 +169,6 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | GamePark GP32 | gp32 | 6 | 65 | 91 % | GamePark_-_GP32 |
 | Amstrad GX4000 | gx4000 | 6 | 80 | 92 % | Amstrad_-_GX4000 |
 | Java ME (J2ME) | j2me | 6 | 39 | 85 % | Mobile_-_J2ME |
-| LeapFrog Leapster Explorer | lexplorer | 6 | 40 | 85 % | LeapFrog_-_Leapster_Explorer |
 | Pegasus | pegasus | 6 | 12 | 50 % | Technosys_-_Pegasus |
 | Olivetti Prodest PC 128S | pro128s | 6 | 35 | 83 % | Olivetti_-_Prodest_PC_128S |
 | Casio PV-1000 | pv1000 | 6 | 48 | 88 % | Casio_-_PV-1000 |
@@ -185,6 +183,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | Nintendo Gamecube | gamecube | 5 | 590 | 99 % | Nintendo_-_GameCube |
 | Korvet | korvet | 5 | 16 | 69 % | Korvet |
 | Texas Instruments Language Translator | lantrans | 5 | 5 | 0 % | Texas_Instruments_-_Language_Translator |
+| LeapFrog Leapster Explorer | lexplorer | 5 | 40 | 88 % | LeapFrog_-_Leapster_Explorer |
 | NEC PC Engine CD | pcenginecd | 5 | 1,297 | 100 % | NEC_-_PC_Engine_CD_-_TurboGrafx-CD |
 | Sinclair QL | ql | 5 | 27 | 81 % | Sinclair_-_QL |
 | Sega Visual Memory Unit | svmu | 5 | 131 | 96 % | Sega_-_Visual_Memory_Unit |
@@ -198,6 +197,7 @@ Games on the site without a snap, per platform page, as of 2026-12-29. Regenerat
 | VTech CreatiVision | crvision | 3 | 85 | 96 % | VTech_-_CreatiVision |
 | Nintendo Family Disk System | fds | 3 | 816 | 100 % | Nintendo_-_Family_Computer_Disk_System |
 | Hartung Game Master | gmaster | 3 | 55 | 95 % | Hartung_-_Game_Master |
+| LeapFrog LeapPad Explorer | lpad | 3 | 51 | 94 % | LeapFrog_-_LeapPad_Explorer |
 | Mitsubishi Multi 8 | multi8 | 3 | 4 | 25 % | Mitsubishi_-_Multi_8 |
 | Sanyo PHC-25 | phc25 | 3 | 27 | 89 % | Sanyo_-_PHC-25 |
 | Epoch Super Casette Vision | scv | 3 | 94 | 97 % | Epoch_-_Super_Cassette_Vision |
