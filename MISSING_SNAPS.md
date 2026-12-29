@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-28. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2026-12-29. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**38,245** of **351,186** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**38,213** of **351,185** games have no snap (89.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -94,7 +94,6 @@ Games on the site without a snap, per platform page, as of 2026-12-28. Regenerat
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
-| LeapFrog LeapPad Explorer | lpad | 41 | 51 | 20 % | LeapFrog_-_LeapPad_Explorer |
 | Apple III | apple3 | 40 | 148 | 73 % | Apple_-_III |
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
@@ -149,6 +148,7 @@ Games on the site without a snap, per platform page, as of 2026-12-28. Regenerat
 | Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
 | Bandai RX-78 | rx78 | 11 | 51 | 78 % | Bandai_-_Gundam_RX-78 |
+| LeapFrog LeapPad Explorer | lpad | 10 | 51 | 80 % | LeapFrog_-_LeapPad_Explorer |
 | Sharp MZ-2000 | mz2000 | 10 | 19 | 47 % | Sharp_-_MZ-2000 |
 | Sega SG-1000 | sg1000 | 10 | 458 | 98 % | Sega_-_SG-1000 |
 | GCE Vectrex | vectrex | 10 | 325 | 97 % | GCE_-_Vectrex |
@@ -161,7 +161,6 @@ Games on the site without a snap, per platform page, as of 2026-12-28. Regenerat
 | Atari 7800 | atari7800 | 7 | 429 | 98 % | Atari_-_7800 |
 | DAI Personal Computer | dai | 7 | 9 | 22 % | Data_Applications_International_-_DAI_Personal_Computer |
 | Kaypro | kaypro | 7 | 16 | 56 % | Kaypro_-_Kaypro |
-| LeapFrog Leapster Explorer | lexplorer | 7 | 41 | 83 % | LeapFrog_-_Leapster_Explorer |
 | CCE MC-1000 | mc1000 | 7 | 34 | 79 % | CCE_-_MC-1000 |
 | Sega CD | megacd | 7 | 411 | 98 % | Sega_-_Mega-CD_-_Sega_CD |
 | SNK Neo Geo Pocket Color | ngpc | 7 | 381 | 98 % | SNK_-_Neo_Geo_Pocket_Color |
@@ -171,6 +170,7 @@ Games on the site without a snap, per platform page, as of 2026-12-28. Regenerat
 | GamePark GP32 | gp32 | 6 | 65 | 91 % | GamePark_-_GP32 |
 | Amstrad GX4000 | gx4000 | 6 | 80 | 92 % | Amstrad_-_GX4000 |
 | Java ME (J2ME) | j2me | 6 | 39 | 85 % | Mobile_-_J2ME |
+| LeapFrog Leapster Explorer | lexplorer | 6 | 40 | 85 % | LeapFrog_-_Leapster_Explorer |
 | Pegasus | pegasus | 6 | 12 | 50 % | Technosys_-_Pegasus |
 | Olivetti Prodest PC 128S | pro128s | 6 | 35 | 83 % | Olivetti_-_Prodest_PC_128S |
 | Casio PV-1000 | pv1000 | 6 | 48 | 88 % | Casio_-_PV-1000 |
