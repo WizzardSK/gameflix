@@ -897,7 +897,9 @@ function Set-OricGame([string]$machine, [string]$rom) {
   $opt = Join-Path $optDir ([IO.Path]::GetFileNameWithoutExtension($rom) + '.opt')
   if (-not (Test-Path -LiteralPath $opt)) {
     New-Item -ItemType Directory -Force -Path $optDir | Out-Null
-    Set-Content -LiteralPath $opt -Value "oricutron_machine = `"$machine`""
+    $lines = @("oricutron_machine = `"$machine`"")
+    if ((Split-Path -Leaf $rom) -like 'Cross Chase *') { $lines += 'oricutron_dpad = "ijkl"' }
+    Set-Content -LiteralPath $opt -Value $lines
   }
 }
 

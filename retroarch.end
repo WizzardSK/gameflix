@@ -1929,7 +1929,7 @@ fi
 # Oricutron (oricutron_libretro <machine>): the machine through the content's own core options file
 if [[ "$core" == "oricutron_libretro "* ]]; then
   oric_opt="$radir/config/Oricutron/${rom##*/}"; oric_opt="${oric_opt%.*}.opt"
-  if [[ ! -s "$oric_opt" ]]; then mkdir -p "${oric_opt%/*}"; printf 'oricutron_machine = "%s"\n' "${core#oricutron_libretro }" > "$oric_opt"; fi
+  if [[ ! -s "$oric_opt" ]]; then mkdir -p "${oric_opt%/*}"; { printf 'oricutron_machine = "%s"\n' "${core#oricutron_libretro }"; [[ "${rom##*/}" == "Cross Chase "* ]] && echo 'oricutron_dpad = "ijkl"'; } > "$oric_opt"; fi
 fi
 
 if [[ "$core" == "livadix_libretro macintosh"* ]]; then
