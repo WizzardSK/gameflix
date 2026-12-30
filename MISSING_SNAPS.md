@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**34,950** of **351,242** games have no snap (90.0 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**34,983** of **351,285** games have no snap (90.0 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -26,9 +26,9 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | Apple IIGS | apple2gs | 332 | 1,392 | 76 % | Apple_-_IIGS |
 | SAM Coupé | samcoupe | 321 | 870 | 63 % | MGT_-_Sam_Coupe |
 | Tandy TRS-80 | trs80 | 318 | 590 | 46 % | Tandy_-_TRS-80 |
-| Atari Falcon | falcon | 313 | 769 | 59 % | Atari_-_Falcon |
 | Apple II | apple2 | 312 | 8,440 | 96 % | Apple_-_II |
 | Nintendo DSi | dsi | 312 | 1,775 | 82 % | Nintendo_-_Nintendo_DSi |
+| Atari Falcon | falcon | 311 | 767 | 59 % | Atari_-_Falcon |
 | Microsoft MSX1 | msx1 | 297 | 5,021 | 94 % | Microsoft_-_MSX |
 | MAME | mame | 296 | 20,130 | 99 % | MAME |
 | NEC PC-8800 | pc88 | 290 | 2,074 | 86 % | NEC_-_PC-8001_-_PC-8801 |
@@ -97,6 +97,7 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
 | Olivetti Prodest PC 128 | pro128 | 37 | 68 | 46 % | Olivetti_-_Prodest_PC_128 |
+| Nokia MeeGo | meego | 35 | 45 | 22 % | Nokia_-_MeeGo |
 | Sega SC-3000 | sc3000 | 35 | 79 | 56 % | Sega_-_SG-1000 |
 | Tiki 100 | tiki100 | 35 | 82 | 57 % | Tiki_-_Tiki_100 |
 | Nuova Elettronica Z80-NE | z80ne | 35 | 61 | 43 % | Nuova_Elettronica_-_Z80-NE |
@@ -167,7 +168,7 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | Fairchild Channel F | channelf | 6 | 139 | 96 % | Fairchild_-_Channel_F |
 | GamePark GP32 | gp32 | 6 | 65 | 91 % | GamePark_-_GP32 |
 | Amstrad GX4000 | gx4000 | 6 | 80 | 92 % | Amstrad_-_GX4000 |
-| Java ME (J2ME) | j2me | 6 | 39 | 85 % | Mobile_-_J2ME |
+| Java ME | j2me | 6 | 39 | 85 % | Mobile_-_J2ME |
 | Pegasus | pegasus | 6 | 12 | 50 % | Technosys_-_Pegasus |
 | Olivetti Prodest PC 128S | pro128s | 6 | 35 | 83 % | Olivetti_-_Prodest_PC_128S |
 | Casio PV-1000 | pv1000 | 6 | 48 | 88 % | Casio_-_PV-1000 |
@@ -228,11 +229,11 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 
 | | | | | |
 |---|---|---|---|---|
-| Amstrad PCW | Anbernic RS-90 (OpenDingux) | Atari VCS | Atari XEGS | Bandai Playdia |
-| Bandai Super Vision 8000 | Benesse Pocket Challenge V2 | ChaiLove | Commodore VIC-10 | Dingoo A320 (Dingux) |
+| Amstrad PCW | Anbernic RS-90 | Atari VCS | Atari XEGS | Bandai Playdia |
+| Bandai Super Vision 8000 | Benesse Pocket Challenge V2 | ChaiLove | Commodore VIC-10 | Dingoo A320 |
 | Ei Pecom 64 | Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer |
 | Exel EXL 100 | FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo |
-| GamePark GP2X | GamePark GP2X Wiz | GCW Zero (OpenDingux) | Hanimex Pencil II | IBM PCjr |
+| GamePark GP2X | GamePark GP2X Wiz | GCW Zero | Hanimex Pencil II | IBM PCjr |
 | Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad Explorer | LeapFrog LeapPad2 |
 | LeapFrog Leapster Explorer | Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox |
 | Milton Bradley Microvision | MiyooCFW | NEC PC-6000 | NEC PC-8201 | Nichibutsu My Vision |
