@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**36,619** of **351,231** games have no snap (89.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**36,618** of **351,231** games have no snap (89.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -215,7 +215,6 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | Voltmace Database | database | 1 | 19 | 95 % | Voltmace_-_Database |
 | Bitcorp Gamate | gamate | 1 | 179 | 99 % | Bitcorp_-_Gamate |
 | Hi-kara | hikara | 1 | 13 | 92 % | Takara_-_Hi-kara |
-| LeapFrog LeapPad2 | lpad2 | 1 | 13 | 92 % | LeapFrog_-_LeapPad2 |
 | Welback Mega Duck | megaduck | 1 | 50 | 98 % | Welback_-_Mega_Duck |
 | SNK Neo Geo AES | neogeo | 1 | 167 | 99 % | SNK_-_Neo_Geo |
 | Toshiba Pasopia 7 | pasopia7 | 1 | 3 | 67 % | Toshiba_-_Pasopia_7 |
@@ -226,7 +225,7 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (82)
+## Complete (83)
 
 | | | | | |
 |---|---|---|---|---|
@@ -235,15 +234,15 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | Ei Pecom 64 | Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer |
 | Exel EXL 100 | FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo |
 | GamePark GP2X | GamePark GP2X Wiz | GCW Zero (OpenDingux) | Hanimex Pencil II | IBM PCjr |
-| Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad Explorer | Lutro |
-| Mattel HyperScan | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision | MiyooCFW |
-| NEC PC-6000 | NEC PC-8201 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini |
-| Nintendo Sufami Turbo | Oric-1 | Palm webOS | Palson CX 3000 Tele Computer | Panasonic 3DO |
-| RetroFW | Sammy Atomiswave | ScummVM | Sega Chihiro | Sega Hikaru |
-| Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 | Sega MSU-MD |
-| Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 |
-| Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii | Super Acan |
-| Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 | TimeTop GameKing 3 |
-| Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox | Video Information System |
-| VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates |
-| VTech V.Flash | VTech V.Smile Baby |  |  |  |
+| Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad Explorer | LeapFrog LeapPad2 |
+| Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox | Milton Bradley Microvision |
+| MiyooCFW | NEC PC-6000 | NEC PC-8201 | Nichibutsu My Vision | Nintendo Family BASIC |
+| Nintendo Pokémon Mini | Nintendo Sufami Turbo | Oric-1 | Palm webOS | Palson CX 3000 Tele Computer |
+| Panasonic 3DO | RetroFW | Sammy Atomiswave | ScummVM | Sega Chihiro |
+| Sega Hikaru | Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 |
+| Sega MSU-MD | Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V |
+| Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii |
+| Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 |
+| TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
+| Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
+| VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
