@@ -2,11 +2,11 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**35,338** of **351,242** games have no snap (89.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**34,950** of **351,242** games have no snap (90.0 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
-| Atari ST | atarist | 14,545 | 22,789 | 36 % | Atari_-_ST |
+| Atari ST | atarist | 14,157 | 22,789 | 38 % | Atari_-_ST |
 | Commodore Amiga | amiga500 | 1,619 | 29,213 | 94 % | Commodore_-_Amiga |
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
@@ -120,7 +120,7 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | Sega Master System | mastersystem | 19 | 1,885 | 99 % | Sega_-_Master_System_-_Mark_III |
 | Magnavox Odyssey³ | videopacplus | 19 | 83 | 77 % | Philips_-_Videopac |
 | Memotech MTX | mtx | 17 | 61 | 72 % | Memotech_-_MTX512 |
-| Bandai Pippin | pippin | 17 | 187 | 91 % | Bandai_-_Pippin |
+| Apple Pippin | pippin | 17 | 187 | 91 % | Bandai_-_Pippin |
 | Sony PlayStation Portable | psp | 17 | 2,833 | 99 % | Sony_-_PlayStation_Portable |
 | Canon X-07 | x07 | 17 | 88 | 81 % | Canon_-_X-07 |
 | Apple I | apple1 | 16 | 80 | 80 % | Apple_-_I |
