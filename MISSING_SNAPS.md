@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-30. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**35,362** of **351,231** games have no snap (89.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**35,358** of **351,231** games have no snap (89.9 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -89,10 +89,10 @@ Games on the site without a snap, per platform page, as of 2026-12-30. Regenerat
 | EACA Colour Genie | cgenie | 48 | 272 | 82 % | EACA_-_EG2000_Colour_Genie |
 | Radio-86RK | radio86 | 48 | 99 | 52 % | Radio-86RK |
 | Samsung SPC-1000 | spc1000 | 47 | 89 | 47 % | Samsung_-_SPC-1000 |
-| OpenPandora Pandora | pandora | 45 | 194 | 77 % | OpenPandora_-_Pandora |
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
+| OpenPandora Pandora | pandora | 41 | 194 | 79 % | OpenPandora_-_Pandora |
 | Apple III | apple3 | 40 | 148 | 73 % | Apple_-_III |
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
