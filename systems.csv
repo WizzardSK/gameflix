@@ -25,6 +25,7 @@ apple2gs,Apple IIGS,Apple - IIGS
 apple3,Apple III,Apple - III
 lisa,Apple Lisa,Apple - Lisa
 macintosh,Apple Macintosh,Apple - Macintosh
+pippin,Bandai Pippin,Bandai - Pippin
 ,Sinclair & Amstrad,
 zx80,Sinclair ZX80,Sinclair - ZX 80
 zx81,Sinclair ZX81,Sinclair - ZX 81
@@ -147,7 +148,6 @@ pcfx,NEC PC-FX,NEC - PC-FX
 playdia,Bandai Playdia,Bandai - Playdia
 loopy,Casio Loopy,Casio - Loopy
 supracan,Super Acan,Funtech - Super Acan
-pippin,Bandai Pippin,Bandai - Pippin
 nuon,VM Labs Nuon,VM Labs - NUON
 ekara,e-kara,Takara - e-kara
 hikara,Hi-kara,Takara - Hi-kara
