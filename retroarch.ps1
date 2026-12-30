@@ -1067,8 +1067,19 @@ function Install-GphFirmware([string]$local) {
       catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - LeapPad Explorer games need it in $lp" }
     } }
   }
+  # LeapPad2: its Firmware Base (PAD2-0x00220004-001000.lfp) into firmware\lpad2, which the core installs into fw\lpad2; the critical folders no dumped set has the core makes itself
+  if ($local -match '\\lpad2\\') {
+    $name = 'LeapPad2'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
+    $lp = Join-Path $dir 'lpad2'; New-Item -ItemType Directory -Force -Path $lp | Out-Null
+    $f = 'PAD2-0x00220004-001000.lfp'; $zip = Join-Path $lp $f
+    if (-not (Test-Path (Join-Path $dir 'fw\lpad2\LF\Base\bin\AppManager')) -and -not (Test-Path $zip)) {
+      Write-Host "Fetching the LeapPad2 firmware ($f) ..."
+      try { Invoke-WebRequest -UseBasicParsing -Uri "https://archive.org/download/LF-Firmware-Collection/$f" -OutFile "$zip.part" -TimeoutSec 900; Move-Item -Force "$zip.part" $zip }
+      catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - LeapPad2 games need it in $lp" }
+    }
+  }
   $zip = Join-Path $dir $f
-  if ($local -notmatch '\\didj\\' -and $local -notmatch '\\lexplorer\\' -and $local -notmatch '\\lpad\\' -and -not (Test-Path $have) -and -not (Test-Path $zip)) {
+  if ($local -notmatch '\\didj\\' -and $local -notmatch '\\lexplorer\\' -and $local -notmatch '\\lpad\\' -and $local -notmatch '\\lpad2\\' -and -not (Test-Path $have) -and -not (Test-Path $zip)) {
     Write-Host "Fetching the $name firmware ..."
     try {
       if (-not $url) { $url = "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" }
