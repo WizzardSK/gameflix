@@ -45,6 +45,7 @@ cbm2,Commodore CBM-II,Commodore - CBM-II
 c64,Commodore 64,Commodore - 64
 c128,Commodore 128,Commodore - 128
 amiga500,Commodore Amiga,Commodore - Amiga
+amigacdtv,Commodore Amiga CDTV,Commodore - CDTV
 amiga1200,Commodore Amiga CD,Commodore - Amiga
 amigacd32,Commodore Amiga CD32,Commodore - CD32
 ,Nintendo,
@@ -138,7 +139,6 @@ videoart,VideoArt,LJN - VideoArt
 pcenginecd,NEC PC Engine CD,NEC - PC Engine CD - TurboGrafx-CD
 supergrafx,NEC PC Engine 2,NEC - PC Engine SuperGrafx
 ,90s+ consoles,
-amigacdtv,Commodore Amiga CDTV,Commodore - CDTV
 cdi,Philips CD-i,Philips - CD-i
 vis,Video Information System,Tandy - Video Information System
 3do,Panasonic 3DO,The 3DO Company - 3DO
@@ -157,107 +157,106 @@ icanpian,Fisher-Price I Can Play Piano,Fisher-Price - I Can Play Piano
 vflash,VTech V.Flash,VTech - V.Flash
 hyperscan,Mattel HyperScan,Mattel - HyperScan
 vii,Sport Vii,Sport Vii
-,Monochrome computers,
+,70s computers,
 pdp1,DEC PDP-1,PDP-1
 sol20,Processor Technology SOL-20,Processor Technology - SOL-20
 trs80,Tandy TRS-80,Tandy - TRS-80
-sorcerer,Exidy Sorcerer,Exidy - Sorcerer
-z80ne,Nuova Elettronica Z80-NE,Nuova Elettronica - Z80-NE
-osborne1,Osborne 1,Osborne - 1
 nascom,Nascom,Nascom - Nascom
-abc80,Luxor ABC 80,Luxor - ABC 80
-kaypro,Kaypro,Kaypro - Kaypro
-galaxy,Galaksija,Galaksija
-special,Specialist,Specialist
-apogee,Apogee BK-01,Apogee - BK-01
-radio86,Radio-86RK,Radio-86RK
-mikrosha,Mikrosha,Mikrosha
-partner,Partner-01.01,Partner - 01.01
-korvet,Korvet,Korvet
-microtan,Tangerine Microtan 65,Tangerine - Microtan 65
-,Computers up to 8 colors,
-atom,Acorn Atom,Acorn - Atom
-interact,Interact Family Computer,Interact - Family Computer
-spc1000,Samsung SPC-1000,Samsung - SPC-1000
-cgenie,EACA Colour Genie,EACA - EG2000 Colour Genie
-dragon64,Dragon 32/64,Dragon - Dragon 64
-oric1,Oric-1,Tangerine - Oric-1
-oricatmos,Oric Atmos,Tangerine - Oric Atmos
-telestrat,Oric Telestrat,Tangerine - Oric Telestrat
-camplynx,Camputers Lynx,Camputers - Lynx
-orao,Orao,PEL - Orao
-vg5k,Philips VG-5000,Philips - VG-5000
-pegasus,Pegasus,Technosys - Pegasus
-juku,Juku,Juku
-alice,Matra Alice,Matra - Alice
-mc10,Tandy MC-10,Tandy - MC-10
-laser310,VTech Laser,VTech - Laser 310
-bk,Elektronika BK,Elektronika - BK
-pmd85,Tesla PMD 85,Tesla - PMD 85
-lviv,Lviv PK-01,Lviv - PK-01
-mc1000,CCE MC-1000,CCE - MC-1000
-pecom64,Ei Pecom 64,Pecom - 64
-spc1500,Samsung SPC-1500,Samsung - SPC-1500
-orion128,Orion 128,Orion - 128
-mbc55x,Sanyo MBC-55x,Sanyo - MBC-55x
-,Computers with 16 colors,
 videobrain,VideoBrain FamilyComputer,VideoBrain - FamilyComputer
+compclr2,Compucolor II,Compucolor - Compucolor II
+sorcerer,Exidy Sorcerer,Exidy - Sorcerer
+abc80,Luxor ABC 80,Luxor - ABC 80
+interact,Interact Family Computer,Interact - Family Computer
+mz80k,Sharp MZ-80K,Sharp - MZ-80K
+microtan,Tangerine Microtan 65,Tangerine - Microtan 65
+z80ne,Nuova Elettronica Z80-NE,Nuova Elettronica - Z80-NE
+pc80,NEC PC-8000,NEC - PC-8001 - PC-8801
+,1980–1982 computers,
+atom,Acorn Atom,Acorn - Atom
+dai,DAI Personal Computer,Data Applications International - DAI Personal Computer
+coco,Tandy TRS-80 Color Computer,Tandy - TRS-80 Color Computer
+osborne1,Osborne 1,Osborne - 1
+pegasus,Pegasus,Technosys - Pegasus
 super80,Dick Smith Super-80,Dick Smith - Super-80
 bbcmicro,Acorn BBC,Acorn - BBC
 ti99,Texas Instruments TI-99/4A,Texas Instruments - TI-99
+pc60,NEC PC-6000,NEC - PC-6000 - PC-6001
+pc88,NEC PC-8800,NEC - PC-8001 - PC-8801
+mz80b,Sharp MZ-80B,Sharp - MZ-80B
+pasopia,Toshiba Pasopia,Toshiba - Pasopia
+kaypro,Kaypro,Kaypro - Kaypro
+spc1000,Samsung SPC-1000,Samsung - SPC-1000
+cgenie,EACA Colour Genie,EACA - EG2000 Colour Genie
+dragon64,Dragon 32/64,Dragon - Dragon 64
 mbee,MicroBee,Applied Technology - MicroBee
+thomson,Thomson MO/TO,Thomson - MOTO
+rainbow,DEC Rainbow 100,DEC - Rainbow 100
+pc98,NEC PC-9800,NEC - PC-98
+fm7,Fujitsu Micro 7,Fujitsu - Micro 7
+x1,Sharp X1,Sharp - X1
+mz700,Sharp MZ-700,Sharp - MZ-700
+mz2000,Sharp MZ-2000,Sharp - MZ-2000
+phc25,Sanyo PHC-25,Sanyo - PHC-25
+m5,Sord M5,Sord - M5
+,1983–1984 computers,
+galaxy,Galaksija,Galaksija
+oric1,Oric-1,Tangerine - Oric-1
+camplynx,Camputers Lynx,Camputers - Lynx
+alice,Matra Alice,Matra - Alice
+mc10,Tandy MC-10,Tandy - MC-10
+laser310,VTech Laser,VTech - Laser 310
+mbc55x,Sanyo MBC-55x,Sanyo - MBC-55x
 aquarius,Mattel Aquarius,Mattel - Aquarius
 adam,Coleco Adam,Coleco - Adam
 spectravideo,Spectravideo SV-318/SV-328,Spectravideo - SVI-318 - SVI-328
 mtx,Memotech MTX,Memotech - MTX512
 pencil2,Hanimex Pencil II,Hanimex - Pencil II
 electron,Acorn Electron,Acorn - Electron
-exl100,Exel EXL 100,Exel - EXL 100
-compclr2,Compucolor II,Compucolor - Compucolor II
-einstein,Tatung Einstein,Tatung - Einstein
-kc85,Robotron KC 85,Robotron - KC 85
-tvc,Videoton TV Computer,Enterprise - Enterprise
-dai,DAI Personal Computer,Data Applications International - DAI Personal Computer
-t1000,Tandy 1000,Tandy - 1000
-,Computers with extended palette,
-coco,Tandy TRS-80 Color Computer,Tandy - TRS-80 Color Computer
-samcoupe,SAM Coupé,MGT - Sam Coupe
-enterprise,Enterprise 64/128,Enterprise - Enterprise
-vector06,Vector-06C,Vector-06C
-socrates,VTech Socrates,VTech - Socrates
-thomson,Thomson MO/TO,Thomson - MOTO
-rainbow,DEC Rainbow 100,DEC - Rainbow 100
-tiki100,Tiki 100,Tiki - Tiki 100
-pro128,Olivetti Prodest PC 128,Olivetti - Prodest PC 128
-pro128s,Olivetti Prodest PC 128S,Olivetti - Prodest PC 128S
-archimedes,Acorn Archimedes,Acorn - Archimedes
-,Japanese computers,
-pc60,NEC PC-6000,NEC - PC-6000 - PC-6001
-pc80,NEC PC-8000,NEC - PC-8001 - PC-8801
 pc8201,NEC PC-8201,NEC - PC-8201
-pc88,NEC PC-8800,NEC - PC-8001 - PC-8801
-pc98,NEC PC-9800,NEC - PC-98
-fm7,Fujitsu Micro 7,Fujitsu - Micro 7
-fmtowns,Fujitsu FM Towns,Fujitsu - FM Towns
-x1,Sharp X1,Sharp - X1
-x68000,Sharp X68000,Sharp - X68000
-mz80k,Sharp MZ-80K,Sharp - MZ-80K
-mz80b,Sharp MZ-80B,Sharp - MZ-80B
-mz700,Sharp MZ-700,Sharp - MZ-700
-mz800,Sharp MZ-800,Sharp - MZ-800
-mz2000,Sharp MZ-2000,Sharp - MZ-2000
-mz2500,Sharp MZ-2500,Sharp - MZ-2500
 fp1100,Casio FP-1100,Casio - FP-1100
-pasopia,Toshiba Pasopia,Toshiba - Pasopia
 pasopia7,Toshiba Pasopia 7,Toshiba - Pasopia 7
 multi8,Mitsubishi Multi 8,Mitsubishi - Multi 8
-phc25,Sanyo PHC-25,Sanyo - PHC-25
 x07,Canon X-07,Canon - X-07
-m5,Sord M5,Sord - M5
 tutor,Tomy Tutor,Tomy - Tutor
 smc777,Sony SMC-777,Sony - SMC-777
 rx78,Bandai RX-78,Bandai - Gundam RX-78
 pv2000,Casio PV-2000,Casio - PV-2000
+oricatmos,Oric Atmos,Tangerine - Oric Atmos
+orao,Orao,PEL - Orao
+vg5k,Philips VG-5000,Philips - VG-5000
+exl100,Exel EXL 100,Exel - EXL 100
+einstein,Tatung Einstein,Tatung - Einstein
+kc85,Robotron KC 85,Robotron - KC 85
+t1000,Tandy 1000,Tandy - 1000
+tiki100,Tiki 100,Tiki - Tiki 100
+,1985+ computers,
+special,Specialist,Specialist
+bk,Elektronika BK,Elektronika - BK
+pmd85,Tesla PMD 85,Tesla - PMD 85
+mc1000,CCE MC-1000,CCE - MC-1000
+tvc,Videoton TV Computer,Enterprise - Enterprise
+enterprise,Enterprise 64/128,Enterprise - Enterprise
+pro128s,Olivetti Prodest PC 128S,Olivetti - Prodest PC 128S
+mz800,Sharp MZ-800,Sharp - MZ-800
+mz2500,Sharp MZ-2500,Sharp - MZ-2500
+radio86,Radio-86RK,Radio-86RK
+telestrat,Oric Telestrat,Tangerine - Oric Telestrat
+vector06,Vector-06C,Vector-06C
+pro128,Olivetti Prodest PC 128,Olivetti - Prodest PC 128
+mikrosha,Mikrosha,Mikrosha
+partner,Partner-01.01,Partner - 01.01
+korvet,Korvet,Korvet
+pecom64,Ei Pecom 64,Pecom - 64
+spc1500,Samsung SPC-1500,Samsung - SPC-1500
+archimedes,Acorn Archimedes,Acorn - Archimedes
+x68000,Sharp X68000,Sharp - X68000
+apogee,Apogee BK-01,Apogee - BK-01
+juku,Juku,Juku
+lviv,Lviv PK-01,Lviv - PK-01
+socrates,VTech Socrates,VTech - Socrates
+samcoupe,SAM Coupé,MGT - Sam Coupe
+fmtowns,Fujitsu FM Towns,Fujitsu - FM Towns
+orion128,Orion 128,Orion - 128
 ,Arcade,
 mame,MAME,MAME
 vgmplay,VGMPlay,MAME
