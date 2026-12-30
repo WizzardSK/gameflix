@@ -298,16 +298,16 @@ svmu,Sega Visual Memory Unit,Sega - Visual Memory Unit
 pockstat,Sony Pocket Station,Sony - Pocket Station
 ngage,Nokia N-Gage,Nokia - N-Gage
 symbian,Nokia Symbian^3,Nokia - Symbian
-j2me,Java ME (J2ME),Mobile - J2ME
+j2me,Java ME,Mobile - J2ME
 palm,Palm OS,Mobile - Palm OS (Digital)
 gp32,GamePark GP32,GamePark - GP32
 ,Linux portables,
 gp2x,GamePark GP2X,GamePark Holdings - GP2X
 wiz,GamePark GP2X Wiz,GamePark Holdings - GP2X Wiz
 caanoo,GamePark Caanoo,GamePark Holdings - Caanoo
-dingoo,Dingoo A320 (Dingux),Dingoo Technology - Dingoo A320
-gcw0,GCW Zero (OpenDingux),Game Consoles Worldwide - GCW Zero
-rs90,Anbernic RS-90 (OpenDingux),Anbernic - RS-90
+dingoo,Dingoo A320,Dingoo Technology - Dingoo A320
+gcw0,GCW Zero,Game Consoles Worldwide - GCW Zero
+rs90,Anbernic RS-90,Anbernic - RS-90
 retrofw,RetroFW,RetroFW - RetroFW
 funkey,FunKey S,FunKey Project - FunKey S
 miyoo,MiyooCFW,MiyooCFW - MiyooCFW
