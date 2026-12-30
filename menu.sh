@@ -29,8 +29,8 @@ entry() { # PAGE CAPTION BACKGROUND
   ((total += n)); ((platforms++))
 }
 
-echo "<b>Fantasy, Homebrew & Ports</b><br />" >> $menu
-echo "<h3 id=\"Fantasy, Homebrew &amp; Ports\" class=\"section-header\" style=\"width:100%\">Fantasy, Homebrew & Ports</h3>" >> $main
+echo "<b>Fantasy & ports</b><br />" >> $menu
+echo "<h3 id=\"Fantasy &amp; ports\" class=\"section-header\" style=\"width:100%\">Fantasy & ports</h3>" >> $main
 for f in TIC-80:tic80 LowresNX:lowresnx WASM-4:wasm4 PICO-8:pico8 Voxatron:voxatron Lutro:lutro ChaiLove:chailove VaporSpec:vaporspec; do
   entry "${f%%:*}" "${f%%:*}" "${f#*:}"
 done
