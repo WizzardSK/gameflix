@@ -91,6 +91,11 @@ PY
       # awk in the C locale throughout: zips name files in CP437 as often as in UTF-8, and in a UTF-8 locale those names were invalid multibyte data
       unzip -l "$tmp" 2>/dev/null | LC_ALL=C awk -v sz="$cache/$h.size" '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && $3 ~ /^[0-9]{2}:[0-9]{2}$/ {match($0,/^ *[0-9]+ +[0-9-]+ +[0-9:]+ +/); name=substr($0,RLENGTH+1); sub(/^[a-z0-9_]+\//, "", name); print name; print name "\t" $1 > sz}' > "$cache/$h.txt"
       rm -f "$tmp"
+    elif [[ "$path" == archive:*.tar ]]; then
+      # archive:<item>/<file>.tar: the members from archive.org's own listing of the tar (Maemo's Ovi Store mirror, 8 GB: no reading it through the mount)
+      ap="${path#archive:}"; curl -fsSL "https://archive.org/download/$ap/" 2>/dev/null | python3 -c 'import html,re,sys
+for m,s in re.findall(r"<a href=\"[^\"]*\">([^<]+)</a><td><td>[^<]*<td id=\"size\">(\d+)", sys.stdin.read()): print(html.unescape(m) + "\t" + s)' > "$cache/$h.ta"
+      cut -f1 "$cache/$h.ta" > "$cache/$h.txt"; cp "$cache/$h.ta" "$cache/$h.size"; rm -f "$cache/$h.ta"
     elif [[ "$path" == *:* ]]; then
       aftercolon="${path#*:}"
       localpath="$HOME/mount/$aftercolon"
@@ -307,8 +312,14 @@ declare -A oh_games=(
   [caanoo]='dl.openhandhelds.org/caanoo/uploads/Home/Caanoo - Games/Games - Freeware/'
   [dingoo]='dl.openhandhelds.org/dingoo/uploads/Home/Dingoo - Games/Games - Freeware/'
   [miyoo]='Miyoo/Google Drive Backup/'
+  [maemo]='maemo-fremantle-ovi/mirror/downloads.maemo.nokia.com/'
+  [meego]='Nokia_N9_apps_package/Harmattan Games/'
 )
 # Miyoo (MiyooCFW): the collection's Emulators and Other Ports folders are mostly emulators and tools
+# Maemo: the Ovi Store packages that show a picture in portux_libretro; MeeGo: every Harmattan game package but the broken ones and the apps
+maemo_games='^(fremantle1\.2/ovi/(angrybirds_1_4_2|balloonpopperfree_1\.0\.0|bounce_1\.0\.1|galaga_1\.0\.1|pacmance_1_0_5|rockpaperscissors-free_1\.16\.0-1|seven7fortune_0_2_2|siberdrome_1_0_2|zombiemarketsfree_1_1_0)|fremantle/ovi/(offscr-cube_1\.0\.0|spbbrainevolution_2\.1\.3644))_armel\.deb$'
+meego_games='^[^/]+\.deb$'
+meego_drop='^(Doodlegod|airattack|dosbox|emumaster|font_manager|ios7theme|meegotouchhome|nokia-drive-enabler|chessclock)'
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 declare -A oh_skip
 while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv
@@ -320,6 +331,8 @@ oh_game() {
   local pre="${oh_games[$1]}" rest
   [[ "$2" == "$pre"* ]] || return 1
   rest="${2#"$pre"}"
+  [[ "$1" == maemo ]] && { [[ "$rest" =~ $maemo_games ]]; return; }
+  [[ "$1" == meego ]] && { [[ "$rest" =~ $meego_games && ! "$rest" =~ $meego_drop ]]; return; }
   [[ "$1" != miyoo || "$rest" =~ $miyoo_games ]] || return 1
   [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ && -z "${oh_skip[$1/${2##*/}]}" ]]
 }
@@ -351,7 +364,7 @@ while IFS=, read -r p1 p2 p3 _; do
 done < platforms.csv
 # tsv: lists: the entries' titles (third column of the list's file)
 declare -A tsv_name
-for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv maemo_games.tsv meego_games.tsv; do [[ -f "$f" ]] || continue
+for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv; do [[ -f "$f" ]] || continue
   while IFS=$'\t' read -r e z t; do [[ -n "$e" && "$e" != '#'* ]] && tsv_name[$f:$e]="$t"; done < "$f"
 done
 # Oric-1: the entries of TOSEC's Oric-1 & Atmos lists made for the Oric-1
@@ -616,7 +629,7 @@ IFS=";"; for each in "${roms[@]}"; do
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
   (( catcount -= cue_hidden_n ))
   # the openhandhelds zip lists the whole site: count only the games kept below
-  if [[ -n "${oh_games[${rom[0]}]}" ]]; then
+  if [[ -n "${oh_games[${rom[0]}]}" && "${rom[1]}" =~ \.(zip|tar)$ ]]; then
     catcount=0
     while IFS= read -r gl; do oh_game "${rom[0]}" "$gl" && ((catcount++)); done < "$cachefile"
   fi
@@ -626,6 +639,7 @@ IFS=";"; for each in "${roms[@]}"; do
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   [[ "${rom[0]}" == oric1 ]] && catcount=$(grep -cE "$oric1_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
+  [[ "${rom[0]}" == meego && ! "${rom[1]}" =~ \.zip$ ]] && catcount=$(grep -E "$meego_games" "$cachefile" | grep -cvE "$meego_drop")
   [[ "${rom[0]}" == lexplorer && "${rom[1]}" != *cartridges ]] && catcount=$(grep -E "$lexplorer_games" "$cachefile" | grep -cvE "$lexplorer_drop")
   [[ "${rom[0]}" == lpad && "${rom[1]}" != *cartridges ]] && catcount=$(grep -cE "$lpad_games" "$cachefile")
   [[ "${rom[1]}" == *leapster-explorer-cartridges ]] && catcount=$(grep -cxFf <(grep -P "^${rom[0]}\t" leap_carts.tsv | cut -f2) "$cachefile")
@@ -662,7 +676,7 @@ IFS=";"; for each in "${roms[@]}"; do
       set2="${line2##*/}"
     fi
     # GP2X, Wiz and Caanoo games (oh_games): each zip as it was published, with its .gpe and data
-    if [[ -n "${oh_games[${rom[0]}]}" ]]; then
+    if [[ -n "${oh_games[${rom[0]}]}" && "${rom[1]}" =~ \.(zip|tar)$ ]]; then
       oh_game "${rom[0]}" "$line" || continue
       set2="${line2##*/}"
     fi
@@ -688,6 +702,7 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == oric1 && ! "$line" =~ $oric1_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
+    [[ "${rom[0]}" == meego && ! "${rom[1]}" =~ \.zip$ && ( ! "$line" =~ $meego_games || "$line" =~ $meego_drop ) ]] && continue
     if [[ "${rom[1]}" == *leapster-explorer-cartridges ]]; then [[ -n "${leap_cart[${rom[0]};$line]}" ]] || continue
     else
       [[ "${rom[0]}" == lexplorer && ( ! "$line" =~ $lexplorer_games || "$line" =~ $lexplorer_drop ) ]] && continue
