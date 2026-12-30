@@ -151,7 +151,8 @@
   1. buildbot system zips,
   2. the IA BIOS pack,
   3. MAME sets.
-- `gameflix_mame_firmware` maps a file name to a MAME set and member, matched
+- `firmware.tsv` lists every BIOS, firmware and runtime that is not in a core's .info: StudyBox, V.Flash, N-Gage, Symbian, all portux platforms (firmware, EABI runtime, GP2X Python/JamVM/Fenix). Columns and syntax are in its header. Both launchers read it from the site, refreshed weekly: `gameflix_firmware <id>` (retroarch.end) and `Install-Firmware <id>` (retroarch.ps1). A new platform's firmware is a row there, not a function (30.12.2026). archive.org's login is used only when a download fails without it; with it the Symbian 7z member stalled.
+- `mame_firmware.tsv` (read by `gameflix_mame_firmware`) maps a file name to a MAME set and member, matched
   by CRC (libretro `System.dat` against the 0.289 listxml). It covers:
   - 3DO, ColecoVision (`coleco`), Odyssey 2 / Videopac+, Channel F,
   - FDS (`fc_disksys`), Kickstart 1.3 (`a500`), NDS (melonDS only),

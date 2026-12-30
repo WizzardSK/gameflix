@@ -832,49 +832,6 @@ function Get-RetroArchSystemDir {
   return (J $raDir 'system')
 }
 
-# VTech V.Flash (flashem_libretro): a boot ROM in system\flashem, 70004.bin (German) or vflash_us.bin (US)
-function Install-NGageFirmware {
-  $dir = Join-Path (Get-RetroArchSystemDir) 'eka2l1'
-  if (Test-Path (Join-Path $dir 'devices.yml')) { return }
-  New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  Write-Host "Fetching the N-Gage QD firmware ..."
-  $tmp = Join-Path $env:TEMP ('gameflix-ngage-' + [guid]::NewGuid())
-  try {
-    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-    $zip = Join-Path $tmp 'fw.zip'
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://archive.org/download/n-gage-rom-eka-2-l-1-windows-x-86-64/N-GageROM%20%2B%20EKA2L1-Windows-x86_64.zip' -OutFile $zip -TimeoutSec 900
-    Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
-    Copy-Item -Recurse -Force (Join-Path $tmp 'N-GageROM\Data\drives'), (Join-Path $tmp 'N-GageROM\Data\roms') $dir
-    Copy-Item -Force (Join-Path $tmp 'N-GageROM\devices.yml') (Join-Path $dir 'devices.yml')
-  } catch { Write-Host "Could not fetch the N-Gage firmware - install a device into $dir yourself" }
-  finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
-}
-
-# Nokia Symbian^3 (eka2l1_libretro): the Nokia C7-00's firmware (ROM + RPKG, from the EKA2L1 ROM collection on archive.org) into system\eka2l1\firmware.
-function Install-SymbianFirmware {
-  $fw = Join-Path (Join-Path (Get-RetroArchSystemDir) 'eka2l1') 'firmware'
-  $dir = Join-Path $fw 'C7-00'
-  if ((Test-Path (Join-Path $dir 'C7.rom')) -and (Test-Path (Join-Path $dir 'C7.RPKG'))) { return }
-  $list = Join-Path $fw 'installed.txt'
-  if ((Test-Path $list) -and (Select-String -Path $list -Pattern '^C7\.rom ' -Quiet)) { return }
-  New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  Write-Host "Fetching the Nokia C7-00 firmware (116 MB) ..."
-  $tmp = Join-Path $env:TEMP ('gameflix-c7-' + [guid]::NewGuid())
-  try {
-    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-    $arc = Join-Path $tmp 'c7.7z'
-    Invoke-WebRequest -UseBasicParsing -TimeoutSec 1800 -OutFile $arc -Uri 'https://archive.org/download/images-1_202601/Symbian%20OS%20rom.zip/Symbian%20OS%20rom%20dump%20%28for%20eka2l1%20emulator%29%2FSymbian%5E3%20Anna%20Belle%2FC7-00%20%28Symbian%5E3%29.7z'
-    $sz = Get-SevenZip
-    if (-not $sz) { throw 'no 7-Zip' }
-    & $sz.Source e -y -bd "-o$dir" $arc 'C7-00 (Symbian^3)\C7.rom' 'C7-00 (Symbian^3)\C7.RPKG' | Out-Null
-    if (-not (Test-Path (Join-Path $dir 'C7.RPKG'))) { throw 'not unpacked' }
-  } catch {
-    Remove-Item -Force (Join-Path $dir 'C7.rom'), (Join-Path $dir 'C7.RPKG') -ErrorAction SilentlyContinue
-    Write-Host "Could not fetch the Nokia C7-00 firmware - put C7.rom and C7.RPKG into $dir yourself"
-  }
-  finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
-}
-
 # Oricutron (oricutron_libretro <machine>): the machine's ROMs from its MAME set into system\oricutron\roms, and the machine in the content's own options file (as the bash launcher)
 function Set-OricGame([string]$machine, [string]$rom) {
   $set = switch ($machine) { 'telestrat' { 'telstrat' } 'pravetz' { 'prav8d' } 'oric1' { 'oric1' } default { 'orica' } }
@@ -1008,6 +965,110 @@ function Set-CspGame([string]$machine, [string]$rom) {
 }
 
 # GP2X, Wiz, Caanoo and OpenPandora (portux_libretro)
+# A list from the site (firmware.tsv), refetched once a week: its local path, or $null
+function Get-GfList([string]$name) {
+  New-Item -ItemType Directory -Force -Path $CacheDir | Out-Null
+  $lst = Join-Path $CacheDir $name
+  if (-not (Test-Path -LiteralPath $lst) -or (Get-Item -LiteralPath $lst).LastWriteTime -lt (Get-Date).AddDays(-7)) {
+    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -OutFile "$lst.tmp" -Uri "https://wizzardsk.github.io/$name"; Move-Item -Force "$lst.tmp" $lst } catch { Remove-Item -Force "$lst.tmp" -ErrorAction SilentlyContinue }
+  }
+  if (Test-Path -LiteralPath $lst) { return $lst }
+  return $null
+}
+
+# firmware.tsv's check: one |-alternative whose &-parts are all there (a path, or path#regex for a line of a file)
+function Test-FwHave([string]$check) {
+  $sys = Get-RetroArchSystemDir
+  foreach ($alt in $check -split '\|') {
+    $ok = $true
+    foreach ($part in $alt -split '&') {
+      if ($part -match '^(.*?)#(.*)$') {
+        $p = Join-Path $sys $Matches[1]; $re = $Matches[2]
+        if (-not ((Test-Path -LiteralPath $p) -and (Select-String -LiteralPath $p -Pattern $re -Quiet))) { $ok = $false }
+      } else {
+        $p = Join-Path $sys $part
+        if (-not ((Test-Path -LiteralPath $p -PathType Container) -or ((Test-Path -LiteralPath $p -PathType Leaf) -and (Get-Item -LiteralPath $p).Length -gt 0))) { $ok = $false }
+      }
+    }
+    if ($ok) { return $true }
+  }
+  return $false
+}
+
+function Test-FwFile([string]$f, [string]$kind) {
+  if (-not (Test-Path -LiteralPath $f) -or (Get-Item -LiteralPath $f).Length -eq 0) { return $false }
+  $b = [byte[]]::new(32774); $fs = [IO.File]::OpenRead($f); $n = $fs.Read($b, 0, $b.Length); $fs.Dispose()
+  $at = { param($o, [string]$s) ($n -ge $o + $s.Length) -and ([Text.Encoding]::ASCII.GetString($b, $o, $s.Length) -eq $s) }
+  switch ($kind) {
+    'zip' { return (& $at 0 'PK') }
+    'lfp' { return ((& $at 0 'PK') -or (& $at 0 'BZh')) }
+    'iso' { return (& $at 32769 'CD001') }
+    'squashfs' { return (& $at 0 'hsqs') }
+    'gz' { return ($b[0] -eq 0x1f -and $b[1] -eq 0x8b) }
+    'xz' { return (& $at 1 '7zXZ') }
+  }
+  return $true
+}
+
+# Fetches the rows of firmware.tsv with this id that are not there yet (as gameflix_firmware in retroarch.end)
+function Install-Firmware([string]$want) {
+  $lst = Get-GfList 'firmware.tsv'
+  if (-not $lst) { Write-Host 'Could not fetch the firmware list'; return }
+  $sys = Get-RetroArchSystemDir
+  foreach ($line in Get-Content -LiteralPath $lst) {
+    if ($line -match '^#' -or -not $line) { continue }
+    $id, $check, $url, $map, $verify, $label = $line -split "`t"
+    if ($id -ne $want -or (Test-FwHave $check)) { continue }
+    if ($url -like 'oh:*') { $url = 'https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F' + $url.Substring(3) }
+    Write-Host "Fetching $label ..."
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('gf' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    $dl = Join-Path $tmp 'dl'
+    try {
+      # archive.org's login only when a file needs it (No-Intro's sets), as the bash launcher
+      try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $dl -TimeoutSec 1800 }
+      catch { if ($url -notlike 'https://archive.org/*' -or -not (Get-IaFile $url $dl)) { throw 'download' } }
+      if (-not (Test-FwFile $dl ($verify -replace '=.*$', ''))) { throw 'not the file' }
+      $kind = ''; if ($map -match '^(zip|7z):(.*)$') { $kind = $Matches[1]; $map = $Matches[2] }
+      $root = Join-Path $tmp 'x'
+      if ($kind -eq '7z') {
+        $sz = Get-SevenZip; if (-not $sz) { throw 'no 7-Zip' }
+        & $sz.Source x -y -bd "-o$root" $dl | Out-Null
+      }
+      if ($kind -eq 'zip') { Add-Type -AssemblyName System.IO.Compression.FileSystem }
+      foreach ($m in $map -split ';') {
+        $src, $rel = $m -split '=>', 2
+        $dst = Join-Path $sys $rel
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+        if (-not $kind) { Move-Item -Force -LiteralPath $dl -Destination $dst }
+        elseif ($kind -eq 'zip' -and $src -eq '.') { Expand-Archive -LiteralPath $dl -DestinationPath $dst -Force }
+        elseif ($kind -eq 'zip') {
+          $zip = [IO.Compression.ZipFile]::OpenRead($dl)
+          try {
+            $ents = if ($src -like '*`**') { @($zip.Entries | Where-Object { $_.FullName -like $src } | Select-Object -First 1) }
+                    else { @($zip.Entries | Where-Object { $_.FullName -eq $src -or $_.FullName.StartsWith("$src/") }) }
+            if (-not $ents.Count) { throw "no $src" }
+            foreach ($e in $ents) {
+              if (-not $e.Name) { continue }
+              $r = if ($src -like '*`**' -or $e.FullName -eq $src) { '' } else { $e.FullName.Substring($src.Length + 1) }
+              $t = if ($r) { Join-Path $dst $r } else { $dst }
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $t) | Out-Null
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $t, $true)
+            }
+          } finally { $zip.Dispose() }
+        } else {
+          $s = Join-Path $root $src
+          if (Test-Path -LiteralPath $s -PathType Container) { New-Item -ItemType Directory -Force -Path $dst | Out-Null; Copy-Item -Recurse -Force (Join-Path $s '*') $dst }
+          elseif (Test-Path -LiteralPath $s) { Copy-Item -Force -LiteralPath $s -Destination $dst }
+          else { throw "no $src" }
+        }
+        if ($verify -match '^size=(\d+)$' -and (Get-Item -LiteralPath $dst).Length -ne [long]$Matches[1]) { Remove-Item -Force -LiteralPath $dst; throw 'wrong size' }
+      }
+    } catch { Write-Host "Could not fetch $label - see $url" }
+    finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+  }
+}
+
 function Install-GphFirmware([string]$local) {
   $old = Join-Path (Get-RetroArchSystemDir) 'magiceyes'; $new = Join-Path (Get-RetroArchSystemDir) 'portux'   # the core's former name
   if ((Test-Path -LiteralPath $old) -and -not (Test-Path -LiteralPath $new)) { Move-Item -LiteralPath $old -Destination $new }
@@ -1016,81 +1077,10 @@ function Install-GphFirmware([string]$local) {
     Move-Item -LiteralPath $oldCfg -Destination $newCfg
     Get-ChildItem -LiteralPath $newCfg -Filter *.opt | ForEach-Object { (Get-Content -LiteralPath $_.FullName) -replace '^magiceyes_', 'portux_' | Set-Content -LiteralPath $_.FullName }
   }
-  $base = Join-Path (Get-RetroArchSystemDir) 'portux'
-  $dir = Join-Path $base 'firmware'
-  $url = $null; $eabiFile = 'rootfs-eabi\lib\ld-linux.so.3'
-  if ($local -match '\\pandora\\') { $name = 'OpenPandora SuperZaxxon 1.76'; $f = 'SuperZaxxon176.zip'; $have = Join-Path $dir 'fw\pandora\usr\lib'; $url = "https://archive.org/download/openpandora-superzaxxon-firmware/$f"; $eabi = $true; $eabiFile = 'rootfs-eabi\pandora\libSDL-1.2.so.0' }
-  elseif ($local -match '\\webos\\') { $name = 'webOS 3.0.5 (HP TouchPad Doctor)'; $f = 'webosdoctorp305hstnhwifi.jar'; $have = Join-Path $dir 'fw\webos\lib\ld-linux.so.3'; $url = "https://archive.org/download/webOSDoctors/$f"; $eabi = $true; $eabiFile = 'rootfs-eabi\pandora\libpdl.so' }
-  elseif ($local -match '\\wiz\\') { $name = 'Wiz 1.1.0'; $f = 'Wiz_1.1.0_090617.zip'; $have = Join-Path $dir 'fw\wiz\lib'; $path = "wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f"; $eabi = $true }
-  elseif ($local -match '\\gcw0\\') { $name = 'GCW Zero (OpenDingux rescue CD)'; $f = 'opendingux-rescue-cd-v0.3.iso'; $have = Join-Path $dir 'fw\gcw0\lib\ld-uClibc.so.0'; $url = "https://archive.org/download/opendingux-rescue-cd-v0.3/$f"; $eabi = $false }
-  elseif ($local -match '\\retrofw\\') { $name = 'RetroFW 2.3'; $f = 'retrofw-2.3-rootfs.squashfs'; $have = Join-Path $dir 'fw\retrofw\lib\ld-uClibc.so.0'; $url = 'https://github.com/retrofw/retrofw.github.io/releases/download/v2.3/rootfs.squashfs'; $eabi = $false }
-  elseif ($local -match '\\rs90\\') { $name = 'OpenDingux 2022 (RS-90)'; $f = 'rs90-update-2022-09-21.opk'; $have = Join-Path $dir 'fw\rs90\run\udev\data\c13:64'; $url = "https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22/$f"; $eabi = $false }
-  elseif ($local -match '\\funkey\\') { $name = 'FunKey-OS 2.3.0 SDK'; $f = 'FunKey-sdk-2.3.0.tar.gz'; $have = Join-Path $dir 'fw\funkey\lib\ld-musl-armhf.so.1'; $url = "https://github.com/FunKey-Project/FunKey-OS/releases/download/FunKey-OS-2.3.0/$f"; $eabi = $false }
-  elseif ($local -match '\\miyoo\\') { $name = 'MiyooCFW'; $f = 'miyoocfw-rootfs.tar.xz'; $have = Join-Path $dir 'fw\miyoo\lib\ld-uClibc.so.0'; $url = 'https://raw.githubusercontent.com/MiyooCFW/sdcard/fb3b56c071e432e99381b9369e7c35d264bc4390/rootfs.tar.xz'; $eabi = $false }
-  elseif ($local -match '\\dingoo\\') { $name = 'Dingux'; $f = 'Dingux Filesystem and GMENU2X setup pack.zip'; $have = Join-Path $dir 'fw\dingux\lib\ld-uClibc.so.0'; $path = 'dingoo%2Fuploads%2FHome%2FDingoo%20-%20Applications%2FSystem%20Apps%2FDingux%20Filesystem%20and%20GMENU2X%20setup%20pack.zip'; $eabi = $false }
-  elseif ($local -match '\\caanoo\\') { $name = 'Caanoo 1.6.1'; $f = 'v1.6.1_rev167_caanoo.zip'; $have = Join-Path $dir 'fw\caanoo\lib'; $path = "caanoo%2Fuploads%2FHome%2FCaanoo%20-%20Firmwares%2F$f"; $eabi = $true }
-  else { $name = 'GP2X F100 4.0.0'; $f = 'F100_4.0.0_080307.zip'; $have = Join-Path $base 'rootfs\lib\ld-linux.so.2'; $path = "gp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2F$f"; $eabi = $false }
-  New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  # LeapFrog Didj: the system packages of its 1.32 update, which the core installs into fw\didj
-  if ($local -match '\\didj\\') {
-    $name = 'LeapFrog Didj'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
-    if (-not (Test-Path (Join-Path $dir 'fw\didj\Didj\Base\bin\RealAppManager'))) { foreach ($p in '0003-000001','0004-000001','0005-000003','0006-000005','0007-000006','0008-000007','0009-000008','000A-000001','000B-000004','000C-000002') {
-      $f = "DIDJ-0x000E$p.lfp"; $zip = Join-Path $dir $f
-      if (Test-Path $zip) { continue }
-      Write-Host "Fetching the Didj firmware ($f) ..."
-      try { Invoke-WebRequest -UseBasicParsing -Uri "https://archive.org/download/didjfirmware132/$f" -OutFile "$zip.part" -TimeoutSec 600; Move-Item -Force "$zip.part" $zip }
-      catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - Didj games need it in $dir" }
-    } }
-  }
-  # Leapster Explorer: Firmware Base.lfp and the two language packs, which the core installs into fw\lexplorer
-  if ($local -match '\\lexplorer\\') {
-    $name = 'Leapster Explorer'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
-    if (-not (Test-Path (Join-Path $dir 'fw\lexplorer\LF\Bulk\LanguagePack_en\meta.inf'))) { foreach ($f in 'Firmware Base.lfp','Language Pack.lf2','Language Pack EN.lf2') {
-      $zip = Join-Path $dir $f
-      if (Test-Path $zip) { continue }
-      Write-Host "Fetching the Leapster Explorer firmware ($f) ..."
-      try { Invoke-WebRequest -UseBasicParsing -Uri ("https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapsterExplorer/" + $f.Replace(' ', '%20')) -OutFile "$zip.part" -TimeoutSec 900; Move-Item -Force "$zip.part" $zip }
-      catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - Leapster Explorer games need it in $dir" }
-    } }
-  }
-  # LeapPad Explorer: FW Base.lfp, the two language packs, the keyboard widget and the video titles' movie player into firmware\lpad, which the core installs into fw\lpad
-  if ($local -match '\\lpad\\') {
-    $name = 'LeapPad Explorer'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
-    $lp = Join-Path $dir 'lpad'; New-Item -ItemType Directory -Force -Path $lp | Out-Null
-    $lpFiles = @(); if (-not (Test-Path (Join-Path $dir 'fw\lpad\LF\Bulk\LanguagePack_en\meta.inf'))) { $lpFiles = @('FW Base.lfp','Language Pack.lf2','Language Pack EN.lf2','Keyboard Widget.lf2') }
-    if (-not (Test-Path (Join-Path $dir 'fw\lpad\LF\Bulk\ProgramFiles\XMV\meta.inf'))) { $lpFiles += 'Video Player (XMV).lf2' }
-    if ($lpFiles.Count) { foreach ($f in $lpFiles) {
-      $zip = Join-Path $lp $f
-      if (Test-Path $zip) { continue }
-      Write-Host "Fetching the LeapPad Explorer firmware ($f) ..."
-      try { Invoke-WebRequest -UseBasicParsing -Uri ("https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapPad1Explorer/" + $f.Replace(' ', '%20')) -OutFile "$zip.part" -TimeoutSec 900; Move-Item -Force "$zip.part" $zip }
-      catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - LeapPad Explorer games need it in $lp" }
-    } }
-  }
-  # LeapPad2: its Firmware Base (PAD2-0x00220004-001000.lfp) into firmware\lpad2, which the core installs into fw\lpad2; the critical folders no dumped set has the core makes itself
-  if ($local -match '\\lpad2\\') {
-    $name = 'LeapPad2'; $eabi = $true; $eabiFile = 'rootfs-eabi\didj\libopengles_lite.so'
-    $lp = Join-Path $dir 'lpad2'; New-Item -ItemType Directory -Force -Path $lp | Out-Null
-    $f = 'PAD2-0x00220004-001000.lfp'; $zip = Join-Path $lp $f
-    if (-not (Test-Path (Join-Path $dir 'fw\lpad2\LF\Base\bin\AppManager')) -and -not (Test-Path $zip)) {
-      Write-Host "Fetching the LeapPad2 firmware ($f) ..."
-      try { Invoke-WebRequest -UseBasicParsing -Uri "https://archive.org/download/LF-Firmware-Collection/$f" -OutFile "$zip.part" -TimeoutSec 900; Move-Item -Force "$zip.part" $zip }
-      catch { Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $f - LeapPad2 games need it in $lp" }
-    }
-  }
-  $zip = Join-Path $dir $f
-  if ($local -notmatch '\\didj\\' -and $local -notmatch '\\lexplorer\\' -and $local -notmatch '\\lpad\\' -and $local -notmatch '\\lpad2\\' -and -not (Test-Path $have) -and -not (Test-Path $zip)) {
-    Write-Host "Fetching the $name firmware ..."
-    try {
-      if (-not $url) { $url = "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path" }
-      Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$zip.part" -TimeoutSec 1800
-      Move-Item -Force "$zip.part" $zip
-    } catch {
-      Remove-Item -Force "$zip.part" -ErrorAction SilentlyContinue
-      Write-Host "Could not fetch the $name firmware - dynamically linked games need $zip"
-    }
-  }
-  # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): its zip into firmware\, the core unpacks it into fw\gp2x-sd
+  $p = 'gp2x'
+  foreach ($k in 'pandora','webos','wiz','caanoo','gcw0','retrofw','rs90','funkey','miyoo','dingoo','didj','lexplorer','lpad2','lpad') { if ($local -match "\\$k\\") { $p = $k; break } }
+  Install-Firmware "portux-$p"
+  # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): the core unpacks its zip into fw\gp2x-sd
   if ($local -match '\\gp2x\\' -and (Test-Path -LiteralPath $local)) {
     $g = ''
     try {
@@ -1099,29 +1089,7 @@ function Install-GphFirmware([string]$local) {
       foreach ($e in $za.Entries) { if ($e.Name -match '\.gpe$') { $r = New-Object IO.StreamReader($e.Open()); $g += $r.ReadToEnd(); $r.Close() } }
       $za.Dispose()
     } catch { }
-    $rts = @()
-    if ($g -match 'python' -and -not (Test-Path (Join-Path $dir 'fw\gp2x-sd\python\python'))) { $rts += 'python-gp2x-2.2.4.zip' }
-    if ($g -match 'jamvm' -and -not (Test-Path (Join-Path $dir 'fw\gp2x-sd\jamvm\bin\jamvm'))) { $rts += 'java-GP2X-Runtime-1.0b2.0.zip' }
-    if ($g -match 'fxi' -and -not (Test-Path (Join-Path $dir 'fw\gp2x-sd\fenix\runtime\fxi'))) { $rts += 'fenixb6.zip' }
-    foreach ($p in $rts) {
-      $zp = Join-Path $dir $p
-      if ((Test-Path -LiteralPath $zp) -and (Get-Item -LiteralPath $zp).Length -gt 0) { continue }
-      Write-Host "Fetching the GP2X runtime $p ..."
-      try {
-        New-Item -ItemType Directory -Force -Path $dir | Out-Null
-        Invoke-WebRequest -UseBasicParsing -Uri ("https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Development%2FUtilities%2F" + $p) -OutFile "$zp.part" -TimeoutSec 900
-        Move-Item -Force "$zp.part" $zp
-      } catch { Remove-Item -Force "$zp.part" -ErrorAction SilentlyContinue; Write-Host "Could not fetch $p - the game needs it in $dir" }
-    }
-  }
-  if ($eabi -and -not (Test-Path (Join-Path $base $eabiFile))) {
-    Write-Host "Fetching the EABI runtime for $name games ..."
-    $tmp = Join-Path $env:TEMP ('gameflix-eabi-' + [guid]::NewGuid() + '.zip')
-    try {
-      Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip' -OutFile $tmp -TimeoutSec 600
-      Expand-Archive -LiteralPath $tmp -DestinationPath $base -Force
-    } catch { Write-Host "Could not fetch the EABI runtime - $name games need $base\rootfs-eabi" }
-    finally { Remove-Item -Force $tmp -ErrorAction SilentlyContinue }
+    foreach ($rt in 'python','jamvm','fxi') { if ($g -match $rt) { Install-Firmware "gp2x-$rt" } }
   }
   # webOS: the Palm Pre device and the screen rotation per app (webos_opts.tsv, as the bash launcher)
   if ($local -match '\\webos\\') {
@@ -1207,41 +1175,6 @@ function Set-LivadixMac([string]$machine, [string]$rom) {
   if (-not ($lines | Where-Object { $_ -match '^livadix_machine\s*=' })) { $lines += 'livadix_machine = "macintosh_auto"' }
   Set-Content -LiteralPath $opt -Encoding ASCII -Value $lines
   return $ok
-}
-
-# Fukutake StudyBox (mesen2_libretro): the cassette deck's BIOS as system\StudyBox.bin, out of No-Intro's StudyBox set (256 KB, no header).
-function Install-StudyBoxBios {
-  $dir = Get-RetroArchSystemDir
-  $bin = Join-Path $dir 'StudyBox.bin'
-  if (Test-Path $bin) { return }
-  New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  $tmp = Join-Path ([IO.Path]::GetTempPath()) ('gf' + [guid]::NewGuid().ToString('N'))
-  New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-  try {
-    Write-Host "Fetching the StudyBox BIOS ..."
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zipPath = Join-Path $tmp 'b.zip'
-    if (-not (Get-IaFile 'https://archive.org/download/ni-roms/roms/Fukutake%20Publishing%20-%20StudyBox.zip/%5BBIOS%5D%20StudyBox%20%28Japan%29%20%28Unl%29.zip' $zipPath)) { throw 'download' }
-    $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
-    try {
-      $ent = $zip.Entries | Where-Object { $_.Name -like '*.nes' } | Select-Object -First 1
-      if (-not $ent -or $ent.Length -ne 262144) { throw 'not the BIOS' }
-      [IO.Compression.ZipFileExtensions]::ExtractToFile($ent, $bin, $true)
-    } finally { $zip.Dispose() }
-  } catch {
-    Remove-Item -Force $bin -ErrorAction SilentlyContinue
-    Write-Host "Could not fetch the StudyBox BIOS - put StudyBox.bin in $dir yourself"
-  } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
-}
-
-function Install-VFlashBios {
-  $dir = Join-Path (Get-RetroArchSystemDir) 'flashem'
-  if ((Test-Path (Join-Path $dir '70004.bin')) -or (Test-Path (Join-Path $dir 'vflash_us.bin'))) { return }
-  New-Item -ItemType Directory -Force -Path $dir | Out-Null
-  Write-Host "Fetching the V.Flash boot ROM (US) ..."
-  try {
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://archive.org/download/vtech-vflash-nor-dump/A29L160ATV%40TSOP48.BIN' -OutFile (Join-Path $dir 'vflash_us.bin') -TimeoutSec 300
-  } catch { Write-Host "Could not fetch the boot ROM - put 70004.bin or vflash_us.bin in $dir yourself" }
 }
 
 # Download $url to $out, with the Internet Archive session when rclone has one.
@@ -1753,10 +1686,10 @@ try {
   elseif ($core -like '*libretro*') {
     if ($local -match '\\ps3\\') { Install-Ps3Key $rom }
     $dll = Resolve-LibretroCore $coreName
-    if ($coreName -eq 'flashem_libretro') { Install-VFlashBios }
+    if ($coreName -eq 'flashem_libretro') { Install-Firmware 'vflash' }
     if ($coreName -eq 'portux_libretro') { Install-GphFirmware $local }
-    if ($coreName -eq 'mesen2_libretro' -and $local -match '\\studybox\\') { Install-StudyBoxBios }
-    if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-SymbianFirmware } else { Install-NGageFirmware } }
+    if ($coreName -eq 'mesen2_libretro' -and $local -match '\\studybox\\') { Install-Firmware 'studybox' }
+    if ($coreName -eq 'eka2l1_libretro') { if ($local -match '\\symbian\\') { Install-Firmware 'symbian' } else { Install-Firmware 'ngage' } }
     if ($coreName -eq 'livadix_libretro' -and $coreTokens.Count -gt 1) {
       if (-not (Set-LivadixMac $coreTokens[1] $rom)) { throw 'The Macintosh is missing a file, see above.' }
     }

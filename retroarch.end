@@ -110,6 +110,90 @@ gameflix_bios_index() {
   [[ -s "$bios_index" ]]
 }
 
+# A list from the site (firmware.tsv, mame_firmware.tsv), refetched once a week: prints its local path.
+gameflix_list() {
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" lst
+  lst="$cache/$1"; mkdir -p "$cache"
+  if [[ ! -s "$lst" || -n "$(find "$lst" -mtime +7 2>/dev/null)" ]]; then
+    curl -sfL --max-time 60 -o "$lst.tmp" "https://wizzardsk.github.io/$1" && mv "$lst.tmp" "$lst"
+    rm -f "$lst.tmp"
+  fi
+  [[ -s "$lst" ]] && printf '%s\n' "$lst"
+}
+
+# firmware.tsv's check: one |-alternative whose &-parts are all there (a path, or path#regex for a line of a file).
+gameflix_fw_have() {
+  local alt part ok
+  local -a alts parts
+  IFS='|' read -ra alts <<< "$1"
+  for alt in "${alts[@]}"; do
+    ok=1; IFS='&' read -ra parts <<< "$alt"
+    for part in "${parts[@]}"; do
+      if [[ "$part" == *#* ]]; then grep -qs -- "${part#*#}" "$sysdir/${part%%#*}" || ok=0
+      else [[ -d "$sysdir/$part" || -s "$sysdir/$part" ]] || ok=0; fi
+    done
+    (( ok )) && return 0
+  done
+  return 1
+}
+
+gameflix_fw_verify() {
+  case "$2" in
+    zip) unzip -l "$1" >/dev/null 2>&1 ;;
+    lfp) unzip -l "$1" >/dev/null 2>&1 || [[ "$(head -c 3 "$1")" == BZh ]] ;;
+    iso) [[ "$(dd if="$1" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]] ;;
+    squashfs) [[ "$(head -c 4 "$1")" == hsqs ]] ;;
+    gz) gzip -t "$1" 2>/dev/null ;;
+    xz) [[ "$(head -c 5 "$1" | tail -c 4)" == 7zXZ ]] ;;
+    *) [[ -s "$1" ]] ;;
+  esac
+}
+
+# Fetches the rows of firmware.tsv with this id that are not there yet.
+gameflix_firmware() {
+  local lst id check url map verify label tmp kind m ms src dst root fa mnt rc
+  lst=$(gameflix_list firmware.tsv) || { echo "Could not fetch the firmware list" >&2; return 1; }
+  while IFS=$'\t' read -r id check url map verify label; do
+    [[ "$id" == "$1" ]] || continue
+    gameflix_fw_have "$check" && continue
+    [[ "$url" == oh:* ]] && url="https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F${url#oh:}"
+    echo "Fetching $label ..." >&2
+    tmp=$(mktemp -d); rc=1; ia_auth=""
+    # archive.org's login only when a file needs it (No-Intro's sets): with it some zip members stalled
+    if { curl -sfL --retry 3 --max-time 1800 -o "$tmp/dl" "$url" ||
+         { [[ "$url" == https://archive.org/* ]] && gameflix_ia_auth && [[ -n "$ia_auth" ]] &&
+           curl -sfL --location-trusted --retry 3 --max-time 1800 -H "Authorization: $ia_auth" -o "$tmp/dl" "$url"; }; } &&
+       gameflix_fw_verify "$tmp/dl" "${verify%%=*}"; then
+      kind=""; [[ "$map" == zip:* || "$map" == 7z:* ]] && { kind="${map%%:*}"; map="${map#*:}"; }
+      root="$tmp/x"; mkdir -p "$root"; rc=0
+      if [[ "$kind" == 7z ]]; then   # the whole archive: 7-Zip, bsdtar, or mounted with fuse-archive
+        if command -v 7z >/dev/null; then 7z x -y -bd -o"$root" "$tmp/dl" >/dev/null || rc=1
+        elif command -v bsdtar >/dev/null; then bsdtar -xf "$tmp/dl" -C "$root" || rc=1
+        elif fa=$(gameflix_fuse_archive); then mnt="$tmp/mnt"; mkdir -p "$mnt"; "$fa" "$tmp/dl" "$mnt" && root="$mnt" || rc=1
+        else rc=1; fi
+      fi
+      IFS=";" read -ra ms <<< "$map"
+      for m in "${ms[@]}"; do
+        (( rc == 0 )) || break
+        src="${m%%=>*}"; dst="$sysdir/${m#*=>}"; mkdir -p "$(dirname "$dst")"
+        if [[ -z "$kind" ]]; then mv "$tmp/dl" "$dst" || rc=1
+        elif [[ "$kind" == zip && "$src" == . ]]; then unzip -oq "$tmp/dl" -d "$dst" || rc=1
+        elif [[ "$kind" == zip && "$src" == *'*'* ]]; then unzip -p "$tmp/dl" "$src" > "$dst" && [[ -s "$dst" ]] || rc=1
+        else
+          [[ "$kind" == zip ]] && { unzip -oq "$tmp/dl" "$src" "$src/*" -d "$root" 2>/dev/null; [[ -e "$root/$src" ]] || rc=1; }
+          if [[ -d "$root/$src" ]]; then mkdir -p "$dst" && cp -r "$root/$src/." "$dst/" || rc=1
+          else cp "$root/$src" "$dst" || rc=1; fi
+        fi
+        [[ "$verify" == size=* && $rc == 0 ]] && [[ $(stat -c %s "$dst" 2>/dev/null) != "${verify#size=}" ]] && { rm -f "$dst"; rc=1; }
+      done
+      [[ -n "$mnt" && "$root" == "$mnt" ]] && { fusermount -u "$mnt" 2>/dev/null || umount "$mnt"; }
+    fi
+    rm -rf "$tmp"; mnt=""
+    (( rc == 0 )) || echo "Could not fetch $label - see $url" >&2
+  done < "$lst"
+  return 0
+}
+
 gameflix_fetch_firmware() {
   local corebin="$1" infofile="" line path key href missing=0
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix"
@@ -219,125 +303,18 @@ gameflix_gph_firmware() {
   if [[ -d "$radir/config/magiceyes" && ! -e "$radir/config/Portux" ]]; then
     mv "$radir/config/magiceyes" "$radir/config/Portux"; sed -i 's/^magiceyes_/portux_/' "$radir/config/Portux/"*.opt 2>/dev/null
   fi
-  local base="$sysdir/portux" dir="$sysdir/portux/firmware" f have path name url eabi="$base/rootfs-eabi/lib/ld-linux.so.3"
+  local p g
   case "$1" in
-    */pandora/*) name="OpenPandora SuperZaxxon 1.76"; f="SuperZaxxon176.zip"; have="$dir/fw/pandora/usr/lib"
-                 url="https://archive.org/download/openpandora-superzaxxon-firmware/$f"
-                 eabi="$base/rootfs-eabi/pandora/libSDL-1.2.so.0" ;;
-    */webos/*) name="webOS 3.0.5 (HP TouchPad Doctor)"; f="webosdoctorp305hstnhwifi.jar"; have="$dir/fw/webos/lib/ld-linux.so.3"
-               url="https://archive.org/download/webOSDoctors/$f"
-               eabi="$base/rootfs-eabi/pandora/libpdl.so" ;;
-    */wiz/*) name="Wiz 1.1.0"; f="Wiz_1.1.0_090617.zip"; have="$dir/fw/wiz/lib"
-             path="wiz%2Fuploads%2FHome%2FWIZ%20-%20Firmwares%2F$f" ;;
-    */caanoo/*) name="Caanoo 1.6.1"; f="v1.6.1_rev167_caanoo.zip"; have="$dir/fw/caanoo/lib"
-                path="caanoo%2Fuploads%2FHome%2FCaanoo%20-%20Firmwares%2F$f" ;;
-    */gcw0/*) name="GCW Zero (OpenDingux rescue CD)"; f="opendingux-rescue-cd-v0.3.iso"; have="$dir/fw/gcw0/lib/ld-uClibc.so.0"
-              url="https://archive.org/download/opendingux-rescue-cd-v0.3/$f" ;;
-    */retrofw/*) name="RetroFW 2.3"; f="retrofw-2.3-rootfs.squashfs"; have="$dir/fw/retrofw/lib/ld-uClibc.so.0"
-                 url="https://github.com/retrofw/retrofw.github.io/releases/download/v2.3/rootfs.squashfs" ;;
-    */rs90/*) name="OpenDingux 2022 (RS-90)"; f="rs90-update-2022-09-21.opk"; have="$dir/fw/rs90/run/udev/data/c13:64"
-              url="https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22/$f" ;;
-    */funkey/*) name="FunKey-OS 2.3.0 SDK"; f="FunKey-sdk-2.3.0.tar.gz"; have="$dir/fw/funkey/lib/ld-musl-armhf.so.1"
-                url="https://github.com/FunKey-Project/FunKey-OS/releases/download/FunKey-OS-2.3.0/$f" ;;
-    */miyoo/*) name="MiyooCFW"; f="miyoocfw-rootfs.tar.xz"; have="$dir/fw/miyoo/lib/ld-uClibc.so.0"
-               url="https://raw.githubusercontent.com/MiyooCFW/sdcard/fb3b56c071e432e99381b9369e7c35d264bc4390/rootfs.tar.xz" ;;
-    */dingoo/*) name="Dingux"; f="Dingux Filesystem and GMENU2X setup pack.zip"; have="$dir/fw/dingux/lib/ld-uClibc.so.0"
-                path="dingoo%2Fuploads%2FHome%2FDingoo%20-%20Applications%2FSystem%20Apps%2FDingux%20Filesystem%20and%20GMENU2X%20setup%20pack.zip" ;;
-    *) name="GP2X F100 4.0.0"; f="F100_4.0.0_080307.zip"; have="$base/rootfs/lib/ld-linux.so.2"
-       path="gp2x%2Fuploads%2FHome%2Fgp2x%20-%20Firmwares%2F$f" ;;
+    */pandora/*) p=pandora ;; */webos/*) p=webos ;; */wiz/*) p=wiz ;; */caanoo/*) p=caanoo ;; */gcw0/*) p=gcw0 ;;
+    */retrofw/*) p=retrofw ;; */rs90/*) p=rs90 ;; */funkey/*) p=funkey ;; */miyoo/*) p=miyoo ;; */dingoo/*) p=dingoo ;;
+    */didj/*) p=didj ;; */lexplorer/*) p=lexplorer ;; */lpad2/*) p=lpad2 ;; */lpad/*) p=lpad ;; *) p=gp2x ;;
   esac
-  mkdir -p "$dir"
-  # LeapFrog Didj: the system packages of its 1.32 update, which the core installs into fw/didj
-  if [[ "$1" == */didj/* ]]; then
-    local p
-    eabi="$base/rootfs-eabi/didj/libopengles_lite.so"; have="$dir/fw/didj/Didj/Base/bin/RealAppManager"
-    [[ -e "$have" ]] || for p in 0003-000001 0004-000001 0005-000003 0006-000005 0007-000006 0008-000007 0009-000008 000A-000001 000B-000004 000C-000002; do
-      f="DIDJ-0x000E$p.lfp"; [[ -s "$dir/$f" ]] && continue
-      echo "Fetching the Didj firmware ($f) ..." >&2
-      if curl -sfL --retry 3 --max-time 600 -o "$dir/$f.part" "https://archive.org/download/didjfirmware132/$f" && unzip -l "$dir/$f.part" >/dev/null 2>&1; then mv "$dir/$f.part" "$dir/$f"
-      else rm -f "$dir/$f.part"; echo "Could not fetch $f - Didj games need it in $dir" >&2; fi
-    done
-    name="LeapFrog Didj"
-  fi
-  # Leapster Explorer: Firmware Base.lfp and the two language packs, which the core installs into fw/lexplorer
-  if [[ "$1" == */lexplorer/* ]]; then
-    local u; have="$dir/fw/lexplorer/LF/Bulk/LanguagePack_en/meta.inf"; name="Leapster Explorer"; eabi="$base/rootfs-eabi/didj/libopengles_lite.so"
-    [[ -e "$have" ]] || for f in "Firmware Base.lfp" "Language Pack.lf2" "Language Pack EN.lf2"; do
-      [[ -s "$dir/$f" ]] && continue
-      echo "Fetching the Leapster Explorer firmware ($f) ..." >&2; u="${f// /%20}"
-      if curl -sfL --retry 3 --max-time 900 -o "$dir/$f.part" "https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapsterExplorer/$u" &&
-         { unzip -l "$dir/$f.part" >/dev/null 2>&1 || [[ "$(head -c 3 "$dir/$f.part")" == BZh ]]; }; then mv "$dir/$f.part" "$dir/$f"
-      else rm -f "$dir/$f.part"; echo "Could not fetch $f - Leapster Explorer games need it in $dir" >&2; fi
-    done
-  fi
-  # LeapPad Explorer: FW Base.lfp, the two language packs, the keyboard widget and the video titles' movie player into firmware/lpad, which the core installs into fw/lpad
-  if [[ "$1" == */lpad/* ]]; then
-    local u xmv=(); have="$dir/fw/lpad/LF/Bulk/LanguagePack_en/meta.inf"; name="LeapPad Explorer"; eabi="$base/rootfs-eabi/didj/libopengles_lite.so"
-    mkdir -p "$dir/lpad"
-    [[ -e "$dir/fw/lpad/LF/Bulk/ProgramFiles/XMV/meta.inf" ]] || xmv=("Video Player (XMV).lf2")
-    { [[ -e "$have" ]] && printf '%s\n' "${xmv[@]}" || printf '%s\n' "FW Base.lfp" "Language Pack.lf2" "Language Pack EN.lf2" "Keyboard Widget.lf2" "${xmv[@]}"; } | while IFS= read -r f; do
-      [[ -n "$f" ]] || continue
-      [[ -s "$dir/lpad/$f" ]] && continue
-      echo "Fetching the LeapPad Explorer firmware ($f) ..." >&2; u="${f// /%20}"
-      if curl -sfL --retry 3 --max-time 900 -o "$dir/lpad/$f.part" "https://archive.org/download/didj-leapsterexplorer-leappadexplorer/EnglishLeapPad1Explorer/$u" &&
-         { unzip -l "$dir/lpad/$f.part" >/dev/null 2>&1 || [[ "$(head -c 3 "$dir/lpad/$f.part")" == BZh ]]; }; then mv "$dir/lpad/$f.part" "$dir/lpad/$f"
-      else rm -f "$dir/lpad/$f.part"; echo "Could not fetch $f - LeapPad Explorer games need it in $dir/lpad" >&2; fi
-    done
-  fi
-  # LeapPad2: its Firmware Base (PAD2-0x00220004-001000.lfp) into firmware/lpad2, which the core installs into fw/lpad2; the critical folders no dumped set has (language packs, widgets) the core makes itself
-  if [[ "$1" == */lpad2/* ]]; then
-    have="$dir/fw/lpad2/LF/Base/bin/AppManager"; name="LeapPad2"; eabi="$base/rootfs-eabi/didj/libopengles_lite.so"; f="PAD2-0x00220004-001000.lfp"
-    mkdir -p "$dir/lpad2"
-    if [[ ! -e "$have" && ! -s "$dir/lpad2/$f" ]]; then
-      echo "Fetching the LeapPad2 firmware ($f) ..." >&2
-      if curl -sfL --retry 3 --max-time 900 -o "$dir/lpad2/$f.part" "https://archive.org/download/LF-Firmware-Collection/$f" &&
-         unzip -l "$dir/lpad2/$f.part" >/dev/null 2>&1; then mv "$dir/lpad2/$f.part" "$dir/lpad2/$f"
-      else rm -f "$dir/lpad2/$f.part"; echo "Could not fetch $f - LeapPad2 games need it in $dir/lpad2" >&2; fi
-    fi
-  fi
-  if [[ "$1" != */didj/* && "$1" != */lexplorer/* && "$1" != */lpad/* && "$1" != */lpad2/* && ! -e "$have" && ! -s "$dir/$f" ]]; then
-    echo "Fetching the $name firmware ..." >&2
-    if curl -sfL --retry 3 --max-time 1800 -o "$dir/$f.part" \
-         "${url:-https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2F$path}" &&
-       { { [[ "$f" == *.iso ]] && [[ "$(dd if="$dir/$f.part" bs=1 skip=32769 count=5 2>/dev/null)" == CD001 ]]; } ||
-         { [[ "$f" == *.squashfs || "$f" == *.opk ]] && [[ "$(head -c 4 "$dir/$f.part")" == hsqs ]]; } ||
-         { [[ "$f" == *.xz ]] && [[ "$(head -c 5 "$dir/$f.part" | tail -c 4)" == 7zXZ ]]; } ||
-         { [[ "$f" == *.tar.gz ]] && gzip -t "$dir/$f.part" 2>/dev/null; } ||
-         unzip -l "$dir/$f.part" >/dev/null 2>&1; }; then
-      mv "$dir/$f.part" "$dir/$f"
-    else
-      rm -f "$dir/$f.part"
-      echo "Could not fetch the $name firmware - dynamically linked games need $dir/$f" >&2
-    fi
-  fi
-  # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): its zip into firmware/, the core unpacks it into fw/gp2x-sd
+  gameflix_firmware "portux-$p"
+  # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): the core unpacks its zip into fw/gp2x-sd
   if [[ "$1" == */gp2x/* && -s "$1" ]]; then
-    local g rt=() p; g=$(unzip -p "$1" '*.gpe' '*.GPE' 2>/dev/null | tr -d '\0' | head -c 200000)
-    [[ "$g" == *python* && ! -e "$dir/fw/gp2x-sd/python/python" ]] && rt+=("python-gp2x-2.2.4.zip")
-    [[ "$g" == *jamvm* && ! -e "$dir/fw/gp2x-sd/jamvm/bin/jamvm" ]] && rt+=("java-GP2X-Runtime-1.0b2.0.zip")
-    [[ "$g" == *fxi* && ! -e "$dir/fw/gp2x-sd/fenix/runtime/fxi" ]] && rt+=("fenixb6.zip")
-    for p in "${rt[@]}"; do
-      [[ -s "$dir/$p" ]] && continue
-      echo "Fetching the GP2X runtime $p ..." >&2
-      if curl -sfL --retry 3 --max-time 900 -o "$dir/$p.part" "https://archive.org/download/openhandhelds032019/openhandhelds.zip/openhandhelds%2Fdl.openhandhelds.org%2Fgp2x%2Fuploads%2FHome%2Fgp2x%20-%20Development%2FUtilities%2F$p" &&
-         unzip -l "$dir/$p.part" >/dev/null 2>&1; then mv "$dir/$p.part" "$dir/$p"
-      else rm -f "$dir/$p.part"; echo "Could not fetch $p - the game needs it in $dir" >&2; fi
-    done
+    g=$(unzip -p "$1" '*.gpe' '*.GPE' 2>/dev/null | tr -d '\0' | head -c 200000)
+    for p in python jamvm fxi; do [[ "$g" == *$p* ]] && gameflix_firmware "gp2x-$p"; done
   fi
-  case "$1" in
-    */wiz/*|*/caanoo/*|*/pandora/*|*/webos/*|*/didj/*|*/lexplorer/*|*/lpad/*|*/lpad2/*)
-      if [[ ! -e "$eabi" ]]; then
-        local tmpz; tmpz=$(mktemp)
-        echo "Fetching the EABI runtime for $name games ..." >&2
-        if curl -sfL --retry 3 --max-time 600 -o "$tmpz" \
-             "https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip" &&
-           unzip -oq "$tmpz" -d "$base"; then :
-        else
-          echo "Could not fetch the EABI runtime - $name games need $base/rootfs-eabi" >&2
-        fi
-        rm -f "$tmpz"
-      fi ;;
-  esac
   # webOS apps made for the phones run as a Palm Pre, and games drawing for a turned device get the core's screen rotation
   case "$1" in
     */webos/*)
@@ -358,40 +335,7 @@ gameflix_gph_firmware() {
 }
 
 # VTech V.Flash (flashem_libretro): the core wants a boot ROM in system/flashem, 70004.bin (German) or vflash_us.bin (US).
-gameflix_vflash_bios() {
-  local dir="$sysdir/flashem"
-  [[ -s "$dir/70004.bin" || -s "$dir/vflash_us.bin" ]] && return 0
-  mkdir -p "$dir"
-  echo "Fetching the V.Flash boot ROM (US) ..." >&2
-  if curl -sfL --max-time 300 -o "$dir/vflash_us.bin.part" \
-       "https://archive.org/download/vtech-vflash-nor-dump/A29L160ATV%40TSOP48.BIN" &&
-     [[ $(stat -c %s "$dir/vflash_us.bin.part" 2>/dev/null) == 2097152 ]]; then
-    mv "$dir/vflash_us.bin.part" "$dir/vflash_us.bin"
-    return 0
-  fi
-  rm -f "$dir/vflash_us.bin.part"
-  echo "Could not fetch the boot ROM - put 70004.bin or vflash_us.bin in $dir yourself" >&2
-  return 1
-}
-
 # Fukutake StudyBox (mesen2_libretro): the cassette deck's BIOS as system/StudyBox.bin, where Mesen looks for it.
-gameflix_studybox_bios() {
-  local dir="$sysdir" tmp rc=1
-  [[ -s "$dir/StudyBox.bin" ]] && return 0
-  mkdir -p "$dir"; tmp=$(mktemp -d)
-  echo "Fetching the StudyBox BIOS ..." >&2
-  gameflix_ia_auth
-  if curl -sfL --location-trusted --max-time 300 ${ia_auth:+-H "Authorization: $ia_auth"} -o "$tmp/b.zip" \
-       "https://archive.org/download/ni-roms/roms/Fukutake%20Publishing%20-%20StudyBox.zip/%5BBIOS%5D%20StudyBox%20%28Japan%29%20%28Unl%29.zip" &&
-     unzip -p "$tmp/b.zip" '*.nes' > "$tmp/StudyBox.bin" &&
-     [[ $(stat -c %s "$tmp/StudyBox.bin" 2>/dev/null) == 262144 ]]; then
-    mv "$tmp/StudyBox.bin" "$dir/StudyBox.bin" && rc=0
-  fi
-  rm -rf "$tmp"
-  [[ $rc -eq 0 ]] || echo "Could not fetch the StudyBox BIOS - put StudyBox.bin into $dir yourself" >&2
-  return $rc
-}
-
 # Bandai Pippin (livadix_libretro): the console's ROM in system/livadix, known to the core by its content.
 gameflix_pippin_rom() {
   local dir="$sysdir/livadix" tmp
@@ -463,52 +407,7 @@ gameflix_livadix_mac() {
 }
 
 # Nokia N-Gage (eka2l1_libretro): the core runs on a device installed under system/eka2l1 (devices.yml, drives/z, roms).
-gameflix_ngage_firmware() {
-  local dir="$sysdir/eka2l1" tmp
-  [[ -s "$dir/devices.yml" ]] && return 0
-  mkdir -p "$dir"
-  tmp=$(mktemp -d)
-  echo "Fetching the N-Gage QD firmware ..." >&2
-  if curl -sfL --max-time 900 -o "$tmp/fw.zip" \
-       "https://archive.org/download/n-gage-rom-eka-2-l-1-windows-x-86-64/N-GageROM%20%2B%20EKA2L1-Windows-x86_64.zip" &&
-     unzip -oq "$tmp/fw.zip" 'N-GageROM/Data/*' 'N-GageROM/devices.yml' -d "$tmp" &&
-     cp -r "$tmp/N-GageROM/Data/drives" "$tmp/N-GageROM/Data/roms" "$dir/" &&
-     cp "$tmp/N-GageROM/devices.yml" "$dir/devices.yml"; then
-    rm -rf "$tmp"
-    return 0
-  fi
-  rm -rf "$tmp"
-  echo "Could not fetch the N-Gage firmware - install a device into $dir yourself" >&2
-  return 1
-}
-
 # Nokia Symbian^3 (eka2l1_libretro): the games run on a Nokia C7-00.
-gameflix_symbian_firmware() {
-  local dir="$sysdir/eka2l1/firmware/C7-00" tmp fa mnt rc=1
-  [[ -s "$dir/C7.rom" && -s "$dir/C7.RPKG" ]] && return 0
-  grep -qs '^C7.rom ' "$sysdir/eka2l1/firmware/installed.txt" && return 0
-  mkdir -p "$dir"
-  tmp=$(mktemp -d)
-  echo "Fetching the Nokia C7-00 firmware (116 MB) ..." >&2
-  if curl -sfL --max-time 1800 -o "$tmp/c7.7z" \
-       "https://archive.org/download/images-1_202601/Symbian%20OS%20rom.zip/Symbian%20OS%20rom%20dump%20%28for%20eka2l1%20emulator%29%2FSymbian%5E3%20Anna%20Belle%2FC7-00%20%28Symbian%5E3%29.7z"; then
-    if command -v 7z >/dev/null; then
-      7z e -y -bd -o"$dir" "$tmp/c7.7z" 'C7-00 (Symbian^3)/C7.rom' 'C7-00 (Symbian^3)/C7.RPKG' >/dev/null && rc=0
-    elif command -v bsdtar >/dev/null; then
-      bsdtar -xf "$tmp/c7.7z" -C "$tmp" && mv "$tmp/C7-00 (Symbian^3)/C7.rom" "$tmp/C7-00 (Symbian^3)/C7.RPKG" "$dir/" && rc=0
-    elif fa=$(gameflix_fuse_archive); then
-      mnt="$tmp/mnt"; mkdir -p "$mnt"
-      if "$fa" "$tmp/c7.7z" "$mnt"; then
-        cp "$mnt/C7-00 (Symbian^3)/C7.rom" "$mnt/C7-00 (Symbian^3)/C7.RPKG" "$dir/" && rc=0
-        fusermount -u "$mnt" 2>/dev/null || umount "$mnt"
-      fi
-    fi
-  fi
-  rm -rf "$tmp"
-  [[ $rc -eq 0 ]] || { rm -f "$dir/C7.rom" "$dir/C7.RPKG"; echo "Could not fetch the Nokia C7-00 firmware - put C7.rom and C7.RPKG into $dir yourself" >&2; }
-  return $rc
-}
-
 # Common Source Code Project (csp_libretro <machine>): one core for the machines of Takeda's emulators.
 gameflix_csp_roms() {
   local dir="$sysdir/csp/$1" tmp set="$1" pairs pair member name skip rc=0
@@ -720,27 +619,11 @@ gameflix_mame_member_for() {
 
 # Pulls one named file out of a MAME set, downloading the set once per core.
 gameflix_mame_firmware() {
-  local core="$1" want="${2,,}"
-  case "$want" in
-    panafz10.bin|panafz1.bin)             echo "3do $want" ;;
-    colecovision.rom|coleco.rom|os7.u2)   echo "coleco 313_10031-4005_73108a.u2" ;;
-    o2rom.bin)                            echo "videopac o2bios.rom" ;;
-    c52.bin)                              echo "videopacf c52.rom" ;;
-    g7400.bin)                            echo "videopacp g7400.bin" ;;
-    jopac.bin)                            echo "jopac jopac.bin" ;;
-    sl31253.bin|sl31254.bin|sl90025.bin)  echo "channelf ${want%.bin}.rom" ;;
-    disksys.rom)                          echo "fc_disksys rp2c33a-01a.bin" ;;
-    kick34005.a500)                       echo "a500 315093-02.u2" ;;
-    monit10.rom)                          echo "bk0010 monit10.rom" ;;
-    b11m_bos.rom)                         echo "bk0011m b11m_bos.rom" ;;
-    "7800 bios (u).rom")                  echo "a7800 7800.u7" ;;
-    dc_boot.bin)                          echo "dcjp mpr-21931.ic501" ;;
-    basic10.rom|basic11b.rom|telmon24.rom|teleass.rom|hyperbas.rom|pravetzt.rom)   # Oricutron's ROMs, the MAME machines' own
-      [[ "$core" == oricutron* ]] && case "$want" in basic10.rom) echo "oric1 $want" ;; basic11b.rom) echo "orica $want" ;; pravetzt.rom) echo "prav8d $want" ;; *) echo "telstrat $want" ;; esac ;;
-    bios7.bin)    [[ "$core" == melonds* ]] && echo "nds biosnds7.rom" ;;
-    bios9.bin)    [[ "$core" == melonds* ]] && echo "nds biosnds9.rom" ;;
-    firmware.bin) [[ "$core" == melonds* ]] && echo "nds firmware.bin" ;;
-  esac
+  local core="$1" want="${2,,}" lst f c set member
+  lst=$(gameflix_list mame_firmware.tsv) || return 0
+  while IFS=$'\t' read -r f c set member; do
+    [[ "$f" == "$want" && "$core" == $c ]] && { echo "$set $member"; return 0; }
+  done < "$lst"
 }
 
 gameflix_from_mame_set() {
@@ -1761,7 +1644,7 @@ if [[ "$core" == *libretro* ]]; then
     exit 1
   fi
   # Whatever core we ended up with - the one asked for, the one fetched, or the near-name fallback - it is the one whose firmware has to be there.
-  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_vflash_bios ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_studybox_bios ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_symbian_firmware ;; *) gameflix_ngage_firmware ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */portux_libretro.so) gameflix_gph_firmware "$1" ;; esac
+  case "$corepath" in */x16emu_libretro.so) gameflix_x16_rom ;; */flashem_libretro.so) gameflix_firmware vflash ;; */mesen2_libretro.so) case "$1" in */studybox/*) gameflix_firmware studybox ;; esac ;; */eka2l1_libretro.so) case "$1" in */symbian/*) gameflix_firmware symbian ;; *) gameflix_firmware ngage ;; esac ;; */livadix_libretro.so) [[ "$core" == *" macintosh"* ]] || gameflix_pippin_rom ;; */portux_libretro.so) gameflix_gph_firmware "$1" ;; esac
   gameflix_fetch_firmware "$(basename "$corepath" .so)"
   case "$1" in */chihiro/*) gameflix_chihiro_files ;; */ps3/*) LC_ALL=C gameflix_ps3_dkey "$1" ;; esac
 fi
