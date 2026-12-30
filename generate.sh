@@ -364,7 +364,7 @@ while IFS=, read -r p1 p2 p3 _; do
 done < platforms.csv
 # tsv: lists: the entries' titles (third column of the list's file)
 declare -A tsv_name
-for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv; do [[ -f "$f" ]] || continue
+for f in $(grep -o "tsv:[^,]*" platforms.csv | cut -c5- | sort -u); do [[ -f "$f" ]] || continue
   while IFS=$'\t' read -r e z t; do [[ -n "$e" && "$e" != '#'* ]] && tsv_name[$f:$e]="$t"; done < "$f"
 done
 # Oric-1: the entries of TOSEC's Oric-1 & Atmos lists made for the Oric-1
@@ -624,6 +624,30 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ -s "$cache/$cachehash.size" ]]; then
     while IFS=$'\t' read -r sn sb; do [[ -n "$sn" && "$sb" =~ ^[0-9]+$ ]] && game_size[$sn]=$sb; done < "$cache/$cachehash.size"
   fi
+  # Atari Falcon Archive / Atari TT: a game is a folder of the zip that falcon_files.tsv can start, its files' sizes summed; src goes down to the folder above
+  if [[ "${rom[1]}" == archive:atari-falcon_202301/* || "${rom[1]}" == archive:atari-tt/* ]]; then
+    case "${rom[2]}" in Games) fbase='Atari Falcon/ARCHIVE/' fsec=GAMES/ ;; Demos) fbase='Atari Falcon/ARCHIVE/' fsec=DEMOS/ ;; *) fbase='Atari TT/tos306uk/' fsec='' ;; esac
+    printf '%s\n' "$fbase" > "$cache/$cachehash.prefix"; cachefile="$cache/$cachehash.${rom[2]}.falcon"
+    python3 - "$cache/$cachehash.size" "$fbase" "$fsec" falcon_files.tsv > "$cachefile.size" <<'PY'
+import sys
+size, base, sec, files = sys.argv[1:]
+top = base.rstrip("/").rsplit("/", 1)[-1] + "/"
+keys = {l.split("\t")[0][len(top):] for l in open(files, encoding="utf-8") if l.startswith(top + sec)}
+tot = {}
+for l in open(size, encoding="utf-8", errors="surrogateescape"):
+    n, _, b = l.rstrip("\n").rpartition("\t")
+    b2 = base.split("/", 1)[1]  # the listing may have cut the zip's own folder ("Atari Falcon/")
+    if n.startswith(base): r = n[len(base):].split("/")
+    elif n.startswith(b2): r = n[len(b2):].split("/")
+    else: continue
+    for d in range(1, len(r)):
+        e = "/".join(r[:d])
+        if e in keys: tot[e] = tot.get(e, 0) + int(b or 0); break
+for e in sorted(tot): print(e + "\t" + str(tot[e]))
+PY
+    cut -f1 "$cachefile.size" > "$cachefile"; game_size=()
+    while IFS=$'\t' read -r sn sb; do game_size[$sn]=$sb; done < "$cachefile.size"
+  fi
   # A cue sheet's tracks ("Game.bin", "Game (Track 2).bin" beside "Game.cue") are not shown: the game is its .cue, with their sizes added
   cue_merge "$cachefile"
   catcount=$(grep -c . "$cachefile" 2>/dev/null); catcount=${catcount:-0}
@@ -720,6 +744,10 @@ IFS=";"; for each in "${roms[@]}"; do
       line2="$line"; display_name="${tsv_name[${rom[1]#tsv:}:$line]:-${line##*/}}"
       display_name="${display_name//&/&amp;}"; display_name="${display_name//</&lt;}"; display_name="${display_name//>/&gt;}"
     fi
+    # a Falcon Archive game is shown by its folder's name, a demo with its group's ("JOINT (ABSENCE)")
+    if [[ "${rom[1]}" == archive:atari-falcon_202301/* || "${rom[1]}" == archive:atari-tt/* ]]; then
+      line2="$line"; IFS=/ read -ra fp <<< "$line"; display_name="${fp[-1]}"; [[ "${rom[2]}" == Demos ]] && display_name+=" (${fp[1]})"
+    fi
     # An Atari VCS entry is a folder named after the game
     if [[ "${rom[0]}" == atarivcs ]]; then line2="$line"; display_name="${line//_ /: }"; fi
     if [[ -n "$softlist" && -n "${mame_name[$softlist:$line2]}" ]]; then
@@ -772,6 +800,7 @@ IFS=";"; for each in "${roms[@]}"; do
     [[ "${rom[0]}" == atarivcs && "$line" == *.* ]] && thumbname="$line"
     [[ "${rom[0]}" == vgmplay && -z "$thumbname" && -n "${vgm_snap[$line2]}" ]] && thumbname="${vgm_snap[$line2]}"
     # a tsv: entry is a folder path; its snap is named after the title, with the thumbnail tool's characters replaced
+    [[ "${rom[1]}" == archive:atari-falcon_202301/* || "${rom[1]}" == archive:atari-tt/* ]] && { thumbname="${display_name//&amp;/&}"; thumbname="${thumbname//[&*\/:\`<>?\\|\"]/_}"; }
     [[ "${rom[1]}" == tsv:* ]] && { thumbname="${tsv_name[${rom[1]#tsv:}:$line]:-${line##*/}}"; thumbname="${thumbname//[&*\/:\`<>?\\|\"]/_}"; }
     if [[ -n "$thumbname" ]]; then
       echo "\"${js_line}	${js_name}	${thumbname}\"," >&$html_fd
