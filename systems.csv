@@ -302,6 +302,7 @@ symbian,Nokia Symbian^3,Nokia - Symbian
 j2me,Java ME (J2ME),Mobile - J2ME
 palm,Palm OS,Mobile - Palm OS (Digital)
 webos,Palm webOS,Palm - webOS
+maemo,Nokia Maemo,Nokia - Maemo
 gp32,GamePark GP32,GamePark - GP32
 ,Linux handhelds,
 gp2x,GamePark GP2X,GamePark Holdings - GP2X

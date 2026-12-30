@@ -351,7 +351,7 @@ while IFS=, read -r p1 p2 p3 _; do
 done < platforms.csv
 # tsv: lists: the entries' titles (third column of the list's file)
 declare -A tsv_name
-for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv; do [[ -f "$f" ]] || continue
+for f in falcon_games.tsv falcon_demos.tsv falcon_tt.tsv maemo_games.tsv; do [[ -f "$f" ]] || continue
   while IFS=$'\t' read -r e z t; do [[ -n "$e" && "$e" != '#'* ]] && tsv_name[$f:$e]="$t"; done < "$f"
 done
 # Oric-1: the entries of TOSEC's Oric-1 & Atmos lists made for the Oric-1

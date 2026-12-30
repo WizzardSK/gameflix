@@ -1162,6 +1162,7 @@ symbian,archive:symbian-games,Symbian^3,eka2l1_libretro,
 j2me,archive:ni-roms/roms/Mobile - J2ME.zip,NoIntro,squirreljme_libretro,jar
 palm,archive:ni-roms/roms/Mobile - Palm OS (Digital).zip,NoIntro,mu_libretro,prc
 webos,archive:webosappcatalog,Catalog,portux_libretro,
+maemo,tsv:maemo_games.tsv,Ovi Store,portux_libretro,
 studio2,archive:mame-sl/mame-sl/studio2.zip,MAME,mame_libretro studio2 -gameflix_lua studio2 -cart,
 juicebox,archive:mame-sl/mame-sl/juicebox.zip,MAME,mame_libretro juicebox,
 hyperscan,archive:mame-software-list-chds-2/hyperscan,MAME,mame_libretro hyprscan -cdrom,
