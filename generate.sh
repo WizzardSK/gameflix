@@ -33,7 +33,7 @@ mounted_file=$(mktemp)
 
 # Mount each unique IA item once: archive:ni-roms -> ~/mount/ni-roms
 while IFS= read -r path; do
-  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* || "$path" == wiki:* || "$path" == tsv:* ]] && continue
+  [[ "$path" != *:* || "$path" == https://* || "$path" == github:* || "$path" == tsv:* ]] && continue
   aftercolon="${path#*:}"; item="${aftercolon%%/*}"
   if ! grep -qx "$item" "$mounted_file" 2>/dev/null; then
     ((item_count++))
@@ -67,21 +67,6 @@ for a in json.load(sys.stdin).get("assets", []): print(a["name"] + "\t" + str(a[
     elif [[ "$path" == tsv:* ]]; then
       # tsv:<file>: the list kept in the repo (entry, size, title; a "#src" line gives the download URL), the Atari Falcon Archive's game folders
       grep -v '^#' "${path#tsv:}" | cut -f1 > "$cache/$h.txt"; grep -v '^#' "${path#tsv:}" | cut -f1,2 > "$cache/$h.size"
-    elif [[ "$path" == wiki:* ]]; then
-      # wiki:<host>/<ext>: the files of that extension uploaded to a MediaWiki (the FunKey wiki's .opk), each one game, fetched through Special:Redirect/file
-      wk="${path#wiki:}"
-      python3 - "https://${wk%%/*}/w/api.php" "${wk#*/}" > "$cache/$h.wk" 2>/dev/null <<'PY'
-import json, sys, urllib.parse, urllib.request
-api, ext, cont = sys.argv[1], "." + sys.argv[2].lower(), {}
-while True:
-    q = {"action": "query", "list": "allimages", "aiprop": "size", "ailimit": "500", "format": "json", **cont}
-    d = json.load(urllib.request.urlopen(urllib.request.Request(api + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "gameflix"})))
-    for f in d["query"]["allimages"]:
-        if f["name"].lower().endswith(ext): print(f["name"] + "\t" + str(f["size"]))
-    if "continue" not in d: break
-    cont = d["continue"]
-PY
-      cut -f1 "$cache/$h.wk" > "$cache/$h.txt"; cp "$cache/$h.wk" "$cache/$h.size"; rm -f "$cache/$h.wk"
     elif [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
       tmp=$(mktemp); wget -q "$url" -O "$tmp"
@@ -366,7 +351,7 @@ for f in $(grep -o "tsv:[^,]*" platforms.csv | cut -c5- | sort -u); do [[ -f "$f
 done
 # Oric-1: the entries of TOSEC's Oric-1 & Atmos lists made for the Oric-1
 oric1_games='Oric-1'
-# FunKey S: the games and game engines among the wiki's .opk (all versions), also those that need the original game's data; not the emulators and apps
+# FunKey S: the games and game engines among the FunKey wiki's .opk (all versions, our archive.org copy), also those that need the original game's data
 funkey_games='^(Bibi|Cannon[Bb]all([-_][^.]*)?|Cannonball_v0\.3_funkey-s|Cave_Story-V1|Commander-[^.]*|Crafti-V1|Dinothawr-V[12]|Divi-Dead|Doom|Ganbare-Natuskian|Heboris_funkey-s|PrBoom[-_][^.]*|Quake_II-V1|Quake_funkey-s|TyrQuake-V[23]|Tyrquake_v0\.61_funkey-s|TriSpace-V[12]|VVVVVV(-V2)?|Wolfenstein_3D|Worship_Vector|XRick-V1)\.opk$'
 # webOS: the app catalog's PDK games that show a picture in the core, with their titles (webos_games.tsv: file, title)
 declare -A webos_name
@@ -828,9 +813,6 @@ PY
     src="https://github.com/${gh_spec%@*}/releases/download/${gh_spec##*@}/"
   elif [[ "${rom[1]}" == tsv:* ]]; then
     src=$(sed -n 's/^#src\t//p' "${rom[1]#tsv:}")
-  elif [[ "${rom[1]}" == wiki:* ]]; then
-    wk="${rom[1]#wiki:}"
-    src="https://${wk%%/*}/wiki/Special:Redirect/file/"
   elif [[ "${rom[1]}" == archive:* ]]; then
     if [[ -f "$cache/$cachehash.path" ]]; then
       eff_path=$(<"$cache/$cachehash.path")
