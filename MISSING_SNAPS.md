@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**33,897** of **351,285** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**33,902** of **351,291** games have no snap (90.3 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -183,6 +183,7 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Nintendo Gamecube | gamecube | 5 | 590 | 99 % | Nintendo_-_GameCube |
 | Korvet | korvet | 5 | 16 | 69 % | Korvet |
 | Texas Instruments Language Translator | lantrans | 5 | 5 | 0 % | Texas_Instruments_-_Language_Translator |
+| Miyoo Mini | miyoomini | 5 | 6 | 17 % | Miyoo_-_Mini |
 | NEC PC Engine CD | pcenginecd | 5 | 1,297 | 100 % | NEC_-_PC_Engine_CD_-_TurboGrafx-CD |
 | Sinclair QL | ql | 5 | 27 | 81 % | Sinclair_-_QL |
 | Sega Visual Memory Unit | svmu | 5 | 131 | 96 % | Sega_-_Visual_Memory_Unit |
