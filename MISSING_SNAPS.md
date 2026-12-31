@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**34,947** of **351,285** games have no snap (90.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**34,932** of **351,285** games have no snap (90.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -104,7 +104,6 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Apple Lisa | lisa | 29 | 39 | 26 % | Apple_-_Lisa |
 | Atari 2600 | atari2600 | 27 | 4,197 | 99 % | Atari_-_2600 |
 | Robotron KC 85 | kc85 | 26 | 182 | 86 % | Robotron_-_KC_85 |
-| Nokia MeeGo | meego | 26 | 45 | 42 % | Nokia_-_MeeGo |
 | Spectravideo SV-318/SV-328 | spectravideo | 26 | 214 | 88 % | Spectravideo_-_SVI-318_-_SVI-328 |
 | Commodore Plus-4 | cplus4 | 25 | 1,162 | 98 % | Commodore_-_Plus-4 |
 | Sega Game Gear | gamegear | 25 | 1,694 | 99 % | Sega_-_Game_Gear |
@@ -132,12 +131,13 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
 | Microsoft MSX2+ | msx2+ | 14 | 59 | 76 % | Microsoft_-_MSX2 |
-| OpenPandora Pandora | pandora | 14 | 194 | 93 % | OpenPandora_-_Pandora |
 | Fisher-Price I Can Play Piano | icanpian | 13 | 13 | 0 % | Fisher-Price_-_I_Can_Play_Piano |
 | Sanyo MBC-55x | mbc55x | 13 | 15 | 13 % | Sanyo_-_MBC-55x |
+| Nokia MeeGo | meego | 13 | 45 | 71 % | Nokia_-_MeeGo |
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
 | Texas Instruments Speak & Spell | snspell | 13 | 13 | 0 % | Texas_Instruments_-_Speak_and_Spell |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
+| OpenPandora Pandora | pandora | 12 | 194 | 94 % | OpenPandora_-_Pandora |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
 | Bandai WonderSwan Color | wswanc | 12 | 456 | 97 % | Bandai_-_WonderSwan_Color |
