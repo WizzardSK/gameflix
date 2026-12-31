@@ -1165,6 +1165,7 @@ j2me,archive:ni-roms/roms/Mobile - J2ME.zip,NoIntro,squirreljme_libretro,jar
 palm,archive:ni-roms/roms/Mobile - Palm OS (Digital).zip,NoIntro,mu_libretro,prc
 webos,archive:webosappcatalog,Catalog,portux_libretro,
 maemo,archive:maemo-fremantle-ovi/maemo-fremantle-ovi.tar,Ovi Store,portux_libretro,
+n800,archive:maemo-diablo-n800-games,Diablo Extras,portux_libretro,
 meego,archive:nokia-n-9-apps-package-meego/Nokia_N9_apps_package_meego.zip,Harmattan Games,portux_libretro,
 meego,archive:maemomeegorepo/MeeGo 1.2 Harmattan/Games,MeeGo Repo,portux_libretro,
 studio2,archive:mame-sl/mame-sl/studio2.zip,MAME,mame_libretro studio2 -gameflix_lua studio2 -cart,

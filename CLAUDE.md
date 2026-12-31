@@ -648,6 +648,14 @@
 - Snaps: WizzardSK/Nokia_-_Maemo (30.12.2026), our own from the core's smoke host on the VCS (3000 frames, a few presses), 800x480 halved to 400x240, named by the package file without `.deb`.
 - Art: Commons "Nokia N900-1.jpg" (Ilya Voyager, CC BY-SA 3.0), cut out of its white backdrop; the background Angry Birds on a dark blue gradient. Logo as text.
 
+## Nokia N800 - `n800`
+
+- Source: our archive.org item `maemo-diablo-n800-games` (31.12.2026, the user's decision): 14 game packages of the Maemo 4.1 Diablo Extras repository (from the Wayback Machine, repository.maemo.org is gone) that show a picture in the core, and the four data packages three of them need (anagramarama-data, -data-pt, cdogs-sdl-data, madbomber-data). `generate.sh` lists the item's `*_armel.deb`, under the file name: Anagramarama, Barrage, Berusky, Biloba, Blob Wars, C-Dogs SDL, Crimson Fields, FloboPuyo, Fred, GNU Robbo, Hex-a-Hop, Kwarto, Mad Bomber, Pipepanic.
+- Core `portux_libretro`, the same N900 mode as `maemo` (the Diablo packages are hildon packages too) on the same libraries: `portux-n800` in `firmware.tsv` is the three `portux-maemo` rows plus the four data packages into `portux/firmware/maemo`, which the core unpacks with the others. The core also installs a game's `<package>-data*.deb` lying beside it (libretro 04a7111), for a mounted item.
+- Tested 31.12.2026 on the VCS through the core's smoke host, all 47 Diablo game packages fetched from the Wayback Machine (2400 frames, a few presses), on the N900 libraries with the data packages: 19 showed a picture, 14 are listed. Left out: abuse (stops at its data dialog), formido (loading screen), maelstrom (small broken window), mmagnetic and mtetrinet (no game picture), and the 28 without a picture.
+- Snaps: WizzardSK/Nokia_-_N800 (31.12.2026), our own from that run, halved (400x240, 320x240 or 320x200 by the game's mode), named by the package file without `.deb`.
+- Art: Commons "N800.png" (Troseph, CC BY-SA 3.0, already cut out), Mad Bomber on its screen; the thumbnail on a dark blue gradient, the background Mad Bomber's menu on it. Logo as text, like Maemo's.
+
 ## Nokia MeeGo - `meego`
 
 - Core: portux_libretro (MeeGo Harmattan of the Nokia N9: the core sees a Harmattan package by its dependencies and runs it as `meego`).

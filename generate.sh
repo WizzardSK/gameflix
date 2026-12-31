@@ -658,6 +658,7 @@ PY
   fi
   [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]] && catcount=$(grep -cE "$pandora_oh_re" "$cachefile")
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
+  [[ "${rom[0]}" == n800 ]] && catcount=$(grep -c "_armel\.deb$" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
   [[ "${rom[0]}" == oric1 ]] && catcount=$(grep -cE "$oric1_games" "$cachefile")
@@ -721,6 +722,7 @@ PY
     # the PCSX2x6 collection keeps each game's folder (media, dongle, bootloader) beside its .acgame; the .acgame is the game, shown without its game ID
     [[ "${rom[0]}" == namco2x6 && "$line" != *.acgame ]] && continue
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
+    [[ "${rom[0]}" == n800 && "$line" != *_armel.deb ]] && continue
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == oric1 && ! "$line" =~ $oric1_games ]] && continue
