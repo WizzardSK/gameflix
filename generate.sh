@@ -350,9 +350,6 @@ lexplorer_drop='^Finding Dory '
 # LeapPad Explorer: the same item's packages for the LeapPad Explorer (480x272)
 lpad_games='\(LeapPad Explorer\).*\.tar$'
 # LeapPad2: the cartridge dumps whose package is PADS (the LeapPad2 family's; the Leapster and LeapPad Explorer refuse them)
-# Leap cartridge dumps (leapster-explorer-cartridges): the platform each one runs on, by its package (leap_carts.tsv: platform, zip)
-declare -A leap_cart
-while IFS=$'\t' read -r p f; do [[ -n "$f" ]] && leap_cart[$p;$f]=1; done < leap_carts.tsv
 ste_re='\[STE\]|\(STE\)|\(STe\)'
 falcon_re='\[Falcon\]|\(Falcon\)'; tt_re='\[TT\]'
 # Atari ST family: a list of atariste or falcon with an Atari ST source takes its entries marked for that machine, the atarist list with that source leaves them out
@@ -668,9 +665,8 @@ PY
   [[ "${rom[0]}" == oric1 ]] && catcount=$(grep -cE "$oric1_games" "$cachefile")
   [[ "${rom[0]}" == rs90 ]] && catcount=$(grep -cE "$rs90_games" "$cachefile")
   [[ "${rom[0]}" == meego && ! "${rom[1]}" =~ \.zip$ ]] && catcount=$(grep -E "$meego_games" "$cachefile" | grep -cvE "$meego_drop")
-  [[ "${rom[0]}" == lexplorer && "${rom[1]}" != *cartridges ]] && catcount=$(grep -E "$lexplorer_games" "$cachefile" | grep -cvE "$lexplorer_drop")
-  [[ "${rom[0]}" == lpad && "${rom[1]}" != *cartridges ]] && catcount=$(grep -cE "$lpad_games" "$cachefile")
-  [[ "${rom[1]}" == *leapster-explorer-cartridges ]] && catcount=$(grep -cxFf <(grep -P "^${rom[0]}\t" leap_carts.tsv | cut -f2) "$cachefile")
+  [[ "${rom[0]}" == lexplorer && "${rom[2]}" == "Leapster Explorer" ]] && catcount=$(grep -E "$lexplorer_games" "$cachefile" | grep -cvE "$lexplorer_drop")
+  [[ "${rom[0]}" == lexplorer && "${rom[2]}" == "LeapPad Explorer" ]] && catcount=$(grep -cE "$lpad_games" "$cachefile")
   [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos_games.tsv) "$cachefile")
   # Atari ST family: STE, Falcon and TT software of TOSEC's ST lists ([STE], [Falcon], [TT]; not "[f STE]", a fix for it) in its machine's lists
   st_re="${st_pick[${rom[0]};${rom[2]}]}"
@@ -733,11 +729,8 @@ PY
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
     [[ "${rom[1]}" == github:OnionUI/* && ! "$line" =~ $miyoomini_onion ]] && continue
     [[ "${rom[0]}" == meego && ! "${rom[1]}" =~ \.zip$ && ( ! "$line" =~ $meego_games || "$line" =~ $meego_drop ) ]] && continue
-    if [[ "${rom[1]}" == *leapster-explorer-cartridges ]]; then [[ -n "${leap_cart[${rom[0]};$line]}" ]] || continue
-    else
-      [[ "${rom[0]}" == lexplorer && ( ! "$line" =~ $lexplorer_games || "$line" =~ $lexplorer_drop ) ]] && continue
-      [[ "${rom[0]}" == lpad && ! "$line" =~ $lpad_games ]] && continue
-    fi
+    [[ "${rom[0]}" == lexplorer && "${rom[2]}" == "Leapster Explorer" && ( ! "$line" =~ $lexplorer_games || "$line" =~ $lexplorer_drop ) ]] && continue
+    [[ "${rom[0]}" == lexplorer && "${rom[2]}" == "LeapPad Explorer" && ! "$line" =~ $lpad_games ]] && continue
     [[ "${rom[0]}" == webos && -z "${webos_name[$line]}" ]] && continue
     if [[ -n "$st_re" ]]; then [[ "$line" =~ $st_re ]] || continue
     elif [[ "${rom[0]}" == atarist && -n "${st_drop[${rom[1]}]}" ]]; then [[ "$line" =~ ${st_drop[${rom[1]}]} ]] && continue; fi

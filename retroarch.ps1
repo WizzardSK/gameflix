@@ -1078,7 +1078,7 @@ function Install-GphFirmware([string]$local) {
     Get-ChildItem -LiteralPath $newCfg -Filter *.opt | ForEach-Object { (Get-Content -LiteralPath $_.FullName) -replace '^magiceyes_', 'portux_' | Set-Content -LiteralPath $_.FullName }
   }
   $p = 'gp2x'
-  foreach ($k in 'pandora','webos','wiz','caanoo','gcw0','retrofw','rs90','funkey','miyoomini','miyoo','dingoo','didj','lexplorer','lpad2','lpad','maemo','n800','meego','zaurus') { if ($local -match "\\$k\\") { $p = $k; break } }
+  foreach ($k in 'pandora','webos','wiz','caanoo','gcw0','retrofw','rs90','funkey','miyoomini','miyoo','dingoo','didj','lexplorer','maemo','n800','meego','zaurus') { if ($local -match "\\$k\\") { $p = $k; break } }
   Install-Firmware "portux-$p"
   # GP2X games started by a script on a runtime from the SD card (Python, JamVM, Fenix): the core unpacks its zip into fw\gp2x-sd
   if ($local -match '\\gp2x\\' -and (Test-Path -LiteralPath $local)) {
