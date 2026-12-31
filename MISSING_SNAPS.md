@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**33,783** of **351,754** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**33,764** of **351,754** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -45,9 +45,9 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Nokia Symbian^3 | symbian | 160 | 347 | 54 % | Nokia_-_Symbian |
 | IBM PC 5150 | ibm5150 | 155 | 700 | 78 % | DOS |
 | Compucolor II | compclr2 | 126 | 220 | 43 % | Compucolor_-_Compucolor_II |
-| OpenPandora | pandora | 126 | 348 | 64 % | OpenPandora_-_Pandora |
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
 | Commodore PET | pet | 122 | 309 | 61 % | Commodore_-_PET |
+| OpenPandora | pandora | 120 | 348 | 66 % | OpenPandora_-_Pandora |
 | MicroBee | mbee | 116 | 710 | 84 % | Applied_Technology_-_MicroBee |
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
@@ -114,7 +114,6 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Commodore Plus-4 | cplus4 | 25 | 1,162 | 98 % | Commodore_-_Plus-4 |
 | Sega Game Gear | gamegear | 25 | 1,694 | 99 % | Sega_-_Game_Gear |
 | Microsoft MSX TurboR | msxturbor | 25 | 83 | 70 % | Microsoft_-_MSX2 |
-| Sharp Zaurus | zaurus | 25 | 28 | 11 % | Sharp_-_Zaurus |
 | Nintendo Family Computer | famicom | 22 | 64 | 66 % | Nintendo_-_Nintendo_Entertainment_System |
 | Sord M5 | m5 | 22 | 67 | 67 % | Sord_-_M5 |
 | Tesla PMD 85 | pmd85 | 22 | 57 | 61 % | Tesla_-_PMD_85 |
@@ -146,6 +145,7 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
 | Bandai WonderSwan Color | wswanc | 12 | 456 | 97 % | Bandai_-_WonderSwan_Color |
+| Sharp Zaurus | zaurus | 12 | 28 | 57 % | Sharp_-_Zaurus |
 | Sinclair ZX80 | zx80 | 12 | 19 | 37 % | Sinclair_-_ZX_80 |
 | Mattel Intellivision | intellivision | 11 | 608 | 98 % | Mattel_-_Intellivision |
 | Atari Jaguar CD | jaguarcd | 11 | 36 | 69 % | Atari_-_Jaguar |
