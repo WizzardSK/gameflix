@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**34,279** of **351,721** games have no snap (90.3 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**34,270** of **351,727** games have no snap (90.3 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -26,9 +26,9 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Apple IIGS | apple2gs | 332 | 1,392 | 76 % | Apple_-_IIGS |
 | SAM Coupé | samcoupe | 321 | 870 | 63 % | MGT_-_Sam_Coupe |
 | Tandy TRS-80 | trs80 | 318 | 590 | 46 % | Tandy_-_TRS-80 |
+| Atari Falcon | falcon | 317 | 773 | 59 % | Atari_-_Falcon |
 | Apple II | apple2 | 312 | 8,440 | 96 % | Apple_-_II |
 | Nintendo DSi | dsi | 312 | 1,775 | 82 % | Nintendo_-_Nintendo_DSi |
-| Atari Falcon | falcon | 311 | 767 | 59 % | Atari_-_Falcon |
 | Microsoft MSX1 | msx1 | 297 | 5,021 | 94 % | Microsoft_-_MSX |
 | MAME | mame | 296 | 20,130 | 99 % | MAME |
 | NEC PC-8800 | pc88 | 290 | 2,074 | 86 % | NEC_-_PC-8001_-_PC-8801 |
@@ -44,7 +44,7 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Jupiter Ace | jupace | 161 | 266 | 39 % | Jupiter_Cantab_-_Jupiter_Ace |
 | Nokia Symbian^3 | symbian | 160 | 347 | 54 % | Nokia_-_Symbian |
 | IBM PC 5150 | ibm5150 | 155 | 700 | 78 % | DOS |
-| OpenPandora | pandora | 148 | 348 | 57 % | OpenPandora_-_Pandora |
+| OpenPandora | pandora | 133 | 348 | 62 % | OpenPandora_-_Pandora |
 | Compucolor II | compclr2 | 126 | 220 | 43 % | Compucolor_-_Compucolor_II |
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
 | Commodore PET | pet | 122 | 309 | 61 % | Commodore_-_PET |
