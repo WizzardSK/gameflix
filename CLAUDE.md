@@ -593,8 +593,8 @@
 - Source: `github:joyrider3774/miyoo_mini_games@v1.1`, joyrider3774's GitHub release of six Onion OS port zips (Blips, Blockdude, Formula1, Rubido, Sokoban, Znax), each `Roms/PORTS/Games/<dir>/` with the binary and its bundled libraries, and `Roms/PORTS/Shortcuts/<category>/<name>.notfound`, the launch script (GameDir, GameExecutable, Arguments).
 - Core `portux_libretro` (device 7, Miyoo Mini: SigmaStar SSD202D, armhf glibc, `/lib/ld-linux-armhf.so.3`), libretro ef86ac5..ee93123 (31.12.2026): the core unpacks the zip into `<saves>/portux/cache/miyoomini/<zip>`, reads the shortcut and runs the program from its folder with its `lib/` first. The ports' stock libSDL (which needs the device's MI libraries) is replaced by the core's SDL shim; keys as the stock SDL's (A = Space, B = LCtrl, X = LShift, Y = LAlt, L1 = e, R1 = t, L2 = Tab, R2 = Backspace, Select = RCtrl, Start = Return, Menu = Esc).
 - Runtime: `portux_rootfs-armhf.zip` from the core's release (Debian Buster armhf glibc 2.28 + the hard-float SDL/SDL_image/SDL_ttf/SDL_mixer stand-ins), unpacked into `system/portux/rootfs-armhf` (`portux-miyoomini` in `firmware.tsv`). It is in the core's release only from the first release after ee93123: until then the launchers' fetch fails.
-- Tested 31.12.2026 on the VCS through the core's smoke host: Znax reaches its menu with sound. The other five are listed untested.
-- Snaps: WizzardSK/Miyoo_-_Mini (31.12.2026), our own from the core's smoke host, 320x240 (the mode the ports ask for), named by the zip without `.zip`.
+- Tested 31.12.2026 on the VCS through the core's smoke host: all six reach their menus with sound (Formula1 its game screen).
+- Snaps: WizzardSK/Miyoo_-_Mini (31.12.2026), our own from the core's smoke host, 6 of 6, 320x240 (the mode the ports ask for), named by the zip without `.zip`.
 - Art: no free picture of the Miyoo Mini exists (Commons, Openverse): the console picture is drawn (a light grey body, Znax's menu on its screen); the thumbnail is it on a dark blue gradient, the background Znax's menu on the same gradient. Logo as text.
 
 ## FunKey S - `funkey`
