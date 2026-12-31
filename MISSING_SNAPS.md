@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**33,896** of **351,291** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**34,272** of **351,688** games have no snap (90.3 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -41,6 +41,7 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Nintendo Game Boy Color | gbc | 185 | 4,961 | 96 % | Nintendo_-_Game_Boy_Color |
 | Nintendo Super NES | snes | 181 | 5,898 | 97 % | Nintendo_-_Super_Nintendo_Entertainment_System |
 | Videoton TV Computer | tvc | 174 | 952 | 82 % | Enterprise_-_Enterprise |
+| OpenPandora | pandora | 166 | 348 | 52 % | OpenPandora_-_Pandora |
 | Jupiter Ace | jupace | 161 | 266 | 39 % | Jupiter_Cantab_-_Jupiter_Ace |
 | Nokia Symbian^3 | symbian | 160 | 347 | 54 % | Nokia_-_Symbian |
 | IBM PC 5150 | ibm5150 | 155 | 700 | 78 % | DOS |
@@ -62,9 +63,11 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
+| Dingoo A320 | dingoo | 75 | 139 | 46 % | Dingoo_Technology_-_Dingoo_A320 |
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
 | Camputers Lynx | camplynx | 66 | 93 | 29 % | Camputers_-_Lynx |
 | Atari Lynx | lynx | 66 | 591 | 89 % | Atari_-_Lynx |
+| GamePark GP2X | gp2x | 64 | 448 | 86 % | GamePark_Holdings_-_GP2X |
 | Nintendo DS | nds | 64 | 1,518 | 96 % | Nintendo_-_Nintendo_DS |
 | Nintendo Wii U | wiiu | 64 | 238 | 73 % | Nintendo_-_Wii_U |
 | FinalBurn Neo | fbneo | 63 | 7,073 | 99 % | MAME |
@@ -90,9 +93,11 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Radio-86RK | radio86 | 48 | 99 | 52 % | Radio-86RK |
 | Samsung SPC-1000 | spc1000 | 47 | 89 | 47 % | Samsung_-_SPC-1000 |
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
+| GamePark Caanoo | caanoo | 43 | 120 | 64 % | GamePark_Holdings_-_Caanoo |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
 | Apple III | apple3 | 40 | 148 | 73 % | Apple_-_III |
+| GamePark GP2X Wiz | wiz | 40 | 120 | 67 % | GamePark_Holdings_-_GP2X_Wiz |
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
 | Olivetti Prodest PC 128 | pro128 | 37 | 68 | 46 % | Olivetti_-_Prodest_PC_128 |
@@ -136,7 +141,6 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
 | Texas Instruments Speak & Spell | snspell | 13 | 13 | 0 % | Texas_Instruments_-_Speak_and_Spell |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
-| OpenPandora | pandora | 12 | 194 | 94 % | OpenPandora_-_Pandora |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
 | Bandai WonderSwan Color | wswanc | 12 | 456 | 97 % | Bandai_-_WonderSwan_Color |
@@ -225,25 +229,24 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | NEC PC Engine 2 | supergrafx | 1 | 16 | 94 % | NEC_-_PC_Engine_SuperGrafx |
 | Sharp X1 | x1 | 1 | 446 | 100 % | Sharp_-_X1 |
 
-## Complete (86)
+## Complete (83)
 
 | | | | | |
 |---|---|---|---|---|
 | Amstrad PCW | Anbernic RS-90 | Atari VCS | Atari XEGS | Bandai Playdia |
-| Bandai Super Vision 8000 | Benesse Pocket Challenge V2 | ChaiLove | Commodore VIC-10 | Dingoo A320 |
-| Ei Pecom 64 | Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer |
-| Exel EXL 100 | FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo |
-| GamePark GP2X | GamePark GP2X Wiz | GCW Zero | Hanimex Pencil II | IBM PCjr |
-| Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad2 | LeapPad Explorer |
-| Leapster Explorer | Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox |
-| Milton Bradley Microvision | Miyoo Mini | MiyooCFW | NEC PC-6000 | NEC PC-8201 |
-| Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Nokia Maemo |
-| Oric-1 | Palm webOS | Palson CX 3000 Tele Computer | Panasonic 3DO | RetroFW |
-| Sammy Atomiswave | ScummVM | Sega Chihiro | Sega Hikaru | Sega Lindbergh |
-| Sega Model 1 | Sega Model 2 | Sega Model 3 | Sega MSU-MD | Sega Multivision |
-| Sega Naomi 1 | Sega Naomi 2 | Sega ST-V | Sharp MZ-2500 | Sharp MZ-80B |
-| SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii | Super Acan | Tangerine Microtan 65 |
-| Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 | TimeTop GameKing 3 | Tomy Tutor |
-| Triforce | Unisonic Champion 2711 | Uzebox | Video Information System | VideoArt |
-| VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon | VTech Socrates | VTech V.Flash |
-| VTech V.Smile Baby |  |  |  |  |
+| Bandai Super Vision 8000 | Benesse Pocket Challenge V2 | ChaiLove | Commodore VIC-10 | Ei Pecom 64 |
+| Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer | Exel EXL 100 |
+| FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GCW Zero | Hanimex Pencil II |
+| IBM PCjr | Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad2 |
+| LeapPad Explorer | Leapster Explorer | Lutro | Mattel HyperScan | Mattel Juice Box |
+| Microsoft Xbox | Milton Bradley Microvision | Miyoo Mini | MiyooCFW | NEC PC-6000 |
+| NEC PC-8201 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo |
+| Nokia Maemo | Nokia N800 | Oric-1 | Palm webOS | Palson CX 3000 Tele Computer |
+| Panasonic 3DO | RetroFW | Sammy Atomiswave | ScummVM | Sega Chihiro |
+| Sega Hikaru | Sega Lindbergh | Sega Model 1 | Sega Model 2 | Sega Model 3 |
+| Sega MSU-MD | Sega Multivision | Sega Naomi 1 | Sega Naomi 2 | Sega ST-V |
+| Sharp MZ-2500 | Sharp MZ-80B | SNK Neo Geo Pocket | Sony PlayStation Vita | Sport Vii |
+| Super Acan | Tangerine Microtan 65 | Texas Instruments TI-99/4A | Tiger Game.com | TimeTop GameKing 1 & 2 |
+| TimeTop GameKing 3 | Tomy Tutor | Triforce | Unisonic Champion 2711 | Uzebox |
+| Video Information System | VideoArt | VideoBrain FamilyComputer | Vircon32 | VM Labs Nuon |
+| VTech Socrates | VTech V.Flash | VTech V.Smile Baby |  |  |
