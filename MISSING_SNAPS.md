@@ -2,11 +2,11 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**34,932** of **351,285** games have no snap (90.1 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**33,898** of **351,285** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
-| Atari ST | atarist | 14,157 | 22,789 | 38 % | Atari_-_ST |
+| Atari ST | atarist | 13,125 | 22,789 | 42 % | Atari_-_ST |
 | Commodore Amiga | amiga500 | 1,619 | 29,213 | 94 % | Commodore_-_Amiga |
 | Philips CD-i | cdi | 1,542 | 2,976 | 48 % | Philips_-_CD-i |
 | Amstrad CPC | amstradcpc | 919 | 14,827 | 94 % | Amstrad_-_CPC |
@@ -77,8 +77,8 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Nintendo Entertainment System | nes | 60 | 12,159 | 100 % | Nintendo_-_Nintendo_Entertainment_System |
 | Exidy Sorcerer | sorcerer | 60 | 129 | 53 % | Exidy_-_Sorcerer |
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
-| Atari STE | atariste | 59 | 210 | 72 % | Atari_-_ST |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
+| Atari STE | atariste | 57 | 210 | 73 % | Atari_-_ST |
 | Microsoft Windows 9x | win9x | 56 | 664 | 92 % | Microsoft_-_Windows_9x |
 | Sony PlayStation 1 | psx | 55 | 7,042 | 99 % | Sony_-_PlayStation |
 | Tatung Einstein | einstein | 52 | 113 | 54 % | Tatung_-_Einstein |
