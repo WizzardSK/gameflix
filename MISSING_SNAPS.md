@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**33,898** of **351,285** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**33,897** of **351,285** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -133,10 +133,10 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Microsoft MSX2+ | msx2+ | 14 | 59 | 76 % | Microsoft_-_MSX2 |
 | Fisher-Price I Can Play Piano | icanpian | 13 | 13 | 0 % | Fisher-Price_-_I_Can_Play_Piano |
 | Sanyo MBC-55x | mbc55x | 13 | 15 | 13 % | Sanyo_-_MBC-55x |
-| Nokia MeeGo | meego | 13 | 45 | 71 % | Nokia_-_MeeGo |
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
 | Texas Instruments Speak & Spell | snspell | 13 | 13 | 0 % | Texas_Instruments_-_Speak_and_Spell |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
+| Nokia MeeGo | meego | 12 | 45 | 73 % | Nokia_-_MeeGo |
 | OpenPandora Pandora | pandora | 12 | 194 | 94 % | OpenPandora_-_Pandora |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
