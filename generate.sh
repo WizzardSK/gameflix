@@ -314,12 +314,15 @@ declare -A oh_games=(
   [miyoo]='Miyoo/Google Drive Backup/'
   [maemo]='maemo-fremantle-ovi/mirror/downloads.maemo.nokia.com/'
   [meego]='Nokia_N9_apps_package/Harmattan Games/'
+  [zaurus]='ZaurusFeed/'
 )
 # Miyoo (MiyooCFW): the collection's Emulators and Other Ports folders are mostly emulators and tools
 # Maemo: the Ovi Store packages that show a picture in portux_libretro; MeeGo: every Harmattan game package but the broken ones and the apps
 maemo_games='^(fremantle1\.2/ovi/(angrybirds_1_4_2|balloonpopperfree_1\.0\.0|bounce_1\.0\.1|galaga_1\.0\.1|pacmance_1_0_5|rockpaperscissors-free_1\.16\.0-1|seven7fortune_0_2_2|siberdrome_1_0_2|zombiemarketsfree_1_1_0)|fremantle/ovi/(offscr-cube_1\.0\.0|spbbrainevolution_2\.1\.3644))_armel\.deb$'
 meego_games='^[^/]+\.deb$'
 meego_drop='^(Doodlegod|airattack|dosbox|emumaster|font_manager|ios7theme|meegotouchhome|nokia-drive-enabler|chessclock)'
+# Sharp Zaurus: the games of the collection's Qtopia packages
+zaurus_games='^(Non-IPKs/5500CD/Applications/qpe-(go|mindbreaker|minesweep|qasteroids|snake|wordgame)_[^/]*|(atomic|bing|darkStar|jcards|opie-tetrix|pdamaze|prboom|puzz-le|qpe-eloadrunner|qpe-fifteen|qpe-mightycharms|qpe-quake|raycast|Rubik|same|shufflewords|sokoban|SpaceMission|sprint1x|StrangeMazeN|TopGun|xrick)_[^/]*)\.ipk$'
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 # Pandora games from the openhandhelds mirror: every .pnd and .zip of its games folder
 pandora_oh_re='^dl\.openhandhelds\.org/pandora/uploads/Home/Pandora - Games/.*\.(pnd|zip)$'
@@ -329,6 +332,7 @@ oh_game() {
   [[ "$2" == "$pre"* ]] || return 1
   rest="${2#"$pre"}"
   [[ "$1" == maemo ]] && { [[ "$rest" =~ $maemo_games ]]; return; }
+  [[ "$1" == zaurus ]] && { [[ "$rest" =~ $zaurus_games ]]; return; }
   [[ "$1" == meego ]] && { [[ "$rest" =~ $meego_games && ! "$rest" =~ $meego_drop ]]; return; }
   [[ "$1" != miyoo || "$rest" =~ $miyoo_games ]] || return 1
   [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ ]]

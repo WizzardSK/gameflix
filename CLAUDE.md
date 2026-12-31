@@ -663,3 +663,12 @@
 - Firmware: `portux-meego` rows in `firmware.tsv`: the EABI runtime zip (its `rootfs-eabi/meego` holds the hard-float X11/SDL/GLES stand-ins) and the N9 firmware PR1.3 (`DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin`, 1.2 GB, archive.org `dfl-61-harmattan-40.2012.21-3-pr-legacy-003-oem-1-958-arm`), which the core stages into `firmware/fw/meego` once (stamp `.firmware`).
 - Snaps: WizzardSK/Nokia_-_MeeGo (30.12.2026), from the core's smoke host on the VCS, 800x480 halved to 400x240, named by the package file without `.deb`.
 - Art: Commons "Blue Nokia N9.jpg" (Bytearray render, CC BY-SA 3.0), cut out of its wooden table as the convex hull of its blue body; the thumbnail on a dark blue gradient, the background Angry Birds' menu on it. Logo as text, like Maemo's.
+
+## Sharp Zaurus - `zaurus`
+
+- Source: archive.org `sharp-zaurus-collection` (`SharpZaurus.zip`, folder `ZaurusFeed`, 360 `.ipk`, mostly apps and libraries). `oh_games[zaurus]` and `zaurus_games` in generate.sh list its 28 games (Qtopia packages), under the file name, all of them, also those that do not run yet (31.12.2026, the user's wish: add the platform now and fix the games one by one).
+- Core `portux_libretro` (device 0 with `MAGICEYES_DEVICE=zaurus`, set by the core for a Qtopia `.ipk`): the package is unpacked into the cache and its app runs with `-qws` (Qt/Embedded 2.3.2 as its own server) on a 640x480 framebuffer (the SL-C860's VGA screen, landscape), `/dev/ts` as the touch screen. libretro b986aab..9f16b0a (31.12.2026). Not in a core release yet.
+- Firmware: `portux-zaurus` in `firmware.tsv` fetches Cacko 1.23 for the SL-C860 (archive.org `sharp-zaurus-sl-c-860-cacko-1.23`, 34 MB zip) as `portux/firmware/cacko123.zip`; the core stages its root (JFFS2 in `initrd.bin`), the default `/home` and `/var` tarballs and `/usr` (squashfs 2.1 `usr.bin`) into `firmware/fw/zaurus`.
+- Tested 31.12.2026 on the VCS through the core's smoke host: Snake, MindBreaker and QAsteroids play. Fifteen, Go and Minesweep never paint their window (the server's background covers it); touch has no visible effect yet.
+- Snaps: WizzardSK/Sharp_-_Zaurus (31.12.2026), our own from that run, 640x480 halved, named by the package file without `.ipk`.
+- Art: Commons "Zaurus sl-c860.JPG" (Elvis, CC BY-SA 3.0), the SL-C860 with Qtopia on its screen, cut out of the wooden table; the thumbnail on a dark blue gradient, the background Snake's title on it. Logo as text.
