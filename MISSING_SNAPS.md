@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**33,897** of **351,291** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**33,896** of **351,291** games have no snap (90.4 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -136,14 +136,14 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Nintendo 64DD | n64dd | 13 | 19 | 32 % | Nintendo_-_Nintendo_64DD |
 | Texas Instruments Speak & Spell | snspell | 13 | 13 | 0 % | Texas_Instruments_-_Speak_and_Spell |
 | Nintendo 3DS | 3ds | 12 | 153 | 92 % | Nintendo_-_Nintendo_3DS |
-| Nokia MeeGo | meego | 12 | 45 | 73 % | Nokia_-_MeeGo |
-| OpenPandora Pandora | pandora | 12 | 194 | 94 % | OpenPandora_-_Pandora |
+| OpenPandora | pandora | 12 | 194 | 94 % | OpenPandora_-_Pandora |
 | Processor Technology SOL-20 | sol20 | 12 | 27 | 56 % | Processor_Technology_-_SOL-20 |
 | VTech V.Smile | vsmile | 12 | 325 | 96 % | VTech_-_V.Smile |
 | Bandai WonderSwan Color | wswanc | 12 | 456 | 97 % | Bandai_-_WonderSwan_Color |
 | Sinclair ZX80 | zx80 | 12 | 19 | 37 % | Sinclair_-_ZX_80 |
 | Mattel Intellivision | intellivision | 11 | 608 | 98 % | Mattel_-_Intellivision |
 | Atari Jaguar CD | jaguarcd | 11 | 36 | 69 % | Atari_-_Jaguar |
+| Nokia MeeGo | meego | 11 | 45 | 76 % | Nokia_-_MeeGo |
 | Sharp MZ-800 | mz800 | 11 | 16 | 31 % | Sharp_-_MZ-800 |
 | Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
@@ -234,8 +234,8 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Ei Pecom 64 | Emerson Arcadia 2001 | Entex Select-A-Game | Epoch Cassette Vision | Epoch Game Pocket Computer |
 | Exel EXL 100 | FunKey S | Gaelco PowerVR | Gakken Compact Vision TV Boy | GamePark Caanoo |
 | GamePark GP2X | GamePark GP2X Wiz | GCW Zero | Hanimex Pencil II | IBM PCjr |
-| Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad Explorer | LeapFrog LeapPad2 |
-| LeapFrog Leapster Explorer | Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox |
+| Interton VC 4000 | Juku | LeapFrog Didj | LeapFrog LeapPad2 | LeapPad Explorer |
+| Leapster Explorer | Lutro | Mattel HyperScan | Mattel Juice Box | Microsoft Xbox |
 | Milton Bradley Microvision | Miyoo Mini | MiyooCFW | NEC PC-6000 | NEC PC-8201 |
 | Nichibutsu My Vision | Nintendo Family BASIC | Nintendo Pokémon Mini | Nintendo Sufami Turbo | Nokia Maemo |
 | Oric-1 | Palm webOS | Palson CX 3000 Tele Computer | Panasonic 3DO | RetroFW |
