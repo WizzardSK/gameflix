@@ -81,9 +81,6 @@ while True:
     if "continue" not in d: break
     cont = d["continue"]
 PY
-      # the wiki (Miraheze) answers GitHub's runners with nothing at times: then the last listing kept in the repo, wiki_<host>_<ext>.tsv (name, size)
-      fb="wiki_${wk%%/*}_${wk#*/}.tsv"
-      [[ ! -s "$cache/$h.wk" && -s "$fb" ]] && cp "$fb" "$cache/$h.wk"
       cut -f1 "$cache/$h.wk" > "$cache/$h.txt"; cp "$cache/$h.wk" "$cache/$h.size"; rm -f "$cache/$h.wk"
     elif [[ "$path" == https://* ]]; then
       url="${path%%#*}"; subdir="${path#*#}"; [ "$subdir" = "$path" ] && subdir=""
@@ -369,7 +366,8 @@ for f in $(grep -o "tsv:[^,]*" platforms.csv | cut -c5- | sort -u); do [[ -f "$f
 done
 # Oric-1: the entries of TOSEC's Oric-1 & Atmos lists made for the Oric-1
 oric1_games='Oric-1'
-funkey_games='^(Bibi|Crafti-V1|Dinothawr-V2|Ganbare-Natuskian|Heboris_funkey-s|TriSpace-V2|Worship_Vector|XRick-V1)\.opk$'
+# FunKey S: the games and game engines among the wiki's .opk (all versions), also those that need the original game's data; not the emulators and apps
+funkey_games='^(Bibi|Cannon[Bb]all([-_][^.]*)?|Cannonball_v0\.3_funkey-s|Cave_Story-V1|Commander-[^.]*|Crafti-V1|Dinothawr-V[12]|Divi-Dead|Doom|Ganbare-Natuskian|Heboris_funkey-s|PrBoom[-_][^.]*|Quake_II-V1|Quake_funkey-s|TyrQuake-V[23]|Tyrquake_v0\.61_funkey-s|TriSpace-V[12]|VVVVVV(-V2)?|Wolfenstein_3D|Worship_Vector|XRick-V1)\.opk$'
 # webOS: the app catalog's PDK games that show a picture in the core, with their titles (webos_games.tsv: file, title)
 declare -A webos_name
 while IFS=$'\t' read -r f t; do [[ -n "$f" ]] && webos_name[$f]="$t"; done < webos_games.tsv
