@@ -153,7 +153,7 @@ function generateFileLinks(romPath, imagePath) {
         // a third field names the thumbnail where it is not the file's own
         // name (Lindbergh, Chihiro: the snap of the MAME set, generate.sh);
         // "repo/name" takes it from another snap repo (VGMPlay: a console
-        // soundtrack's game, vgmplay_snaps.tsv)
+        // soundtrack's game, scripts/vgmplay_snaps.py)
         var obrazok = fileName.split("\t")[2] || "";
         return { subor: subor, nazov: nazov, obrazok: obrazok };
     }, function (g, i) {

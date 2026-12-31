@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes vgmplay_snaps.tsv: a snap for VGMPlay soundtracks that have none in
+"""Writes, for generate.sh (run on the deployed pages every time), a snap for VGMPlay soundtracks that have none in
 the MAME repo under their own name.
 
-    python3 scripts/vgmplay_snaps.py <site checkout> [vgmplay_snaps.tsv]
+    python3 scripts/vgmplay_snaps.py <site checkout or URL> [out.tsv]
 
 MAME's vgmplay software list has the soundtracks of console, computer and
 arcade games, named <game>_<system> for the non-arcade ones (sonic_md,
@@ -27,7 +27,7 @@ import sys
 import urllib.request
 
 site = sys.argv[1]
-out = sys.argv[2] if len(sys.argv) > 2 else 'vgmplay_snaps.tsv'
+out = sys.argv[2] if len(sys.argv) > 2 else '/dev/stdout'
 
 # system suffix -> snap repo
 REPO = {}
@@ -99,9 +99,12 @@ def rank(name):
 
 
 def page_entries(page):
-    html = open(f'{site}/{page}.html', encoding='utf-8', errors='replace').read()
+    if site.startswith('http'):
+        html = urllib.request.urlopen(f'{site}/{page}.html').read().decode('utf-8', 'replace')
+    else:
+        html = open(f'{site}/{page}.html', encoding='utf-8', errors='replace').read()
     out = []
-    for m in re.finditer(r'fileNames\s*=\s*\[(.*?)\]\s*;?\s*\n?\s*generateFileLinks', html, re.S):
+    for m in re.finditer(r'fileNames\s*=\s*\[(.*?)\]\s*;', html, re.S):
         out += json.loads('[' + m.group(1).strip().rstrip(',') + ']', strict=False)
     return out
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# Writes mame_renames.tsv: for each of the site's older MAME lists, the sets
+# Prints, for generate.sh (which runs it on progettosnaps' renameSET every time): for each of the site's older MAME lists, the sets
 # MAME renamed since that list's version and the name each has now. The snaps
 # in WizzardSK/MAME are named after today's sets, so a list from MAME 0.78
 # would look for "blkhearj.png" where the snap is "blkheartj.png".
 #
 # The input is AntoPISA's allMAMErenamed.txt (progettosnaps renameSET, every
 # rename from MAME 0.1 on, with the machine's ID and the version):
-#   python3 scripts/gen_mame_renames.py allMAMErenamed.txt > mame_renames.tsv
+#   python3 scripts/gen_mame_renames.py allMAMErenamed.txt (generate.sh reads its output)
 # Columns: list folder, set name in that list, set name now.
 #
 # A rename belongs to a machine (its ID); a name can pass from one machine to

@@ -225,9 +225,11 @@ declare -A mame_parent
 while IFS=$'\t' read -r sn par; do [[ -n "$sn" ]] && mame_parent["$sn"]="$par"; done < "$arcade_mame_parent"
 # Sets MAME no longer has, by the set whose snap they take (Magical Truck Adventure's old bad dump, in the Model 3 list)
 mame_parent[mgtrkbad]=magtruck
-# Sets MAME renamed since an older list's version
+# Sets MAME renamed since an older list's version, from progettosnaps' renameSET (scripts/gen_mame_renames.py)
 declare -A mame_ren
-while IFS=$'\t' read -r fo sn now; do [[ -n "$sn" ]] && mame_ren["$fo:$sn"]="$now"; done < mame_renames.tsv
+rs=$(curl -fsSL https://www.progettosnaps.net/renameset/ 2>/dev/null | grep -o 'pS_renameSET_[0-9]*\.zip' | head -1); rt=$(mktemp)
+[[ -n "$rs" ]] && curl -fsSL -o "$rt" "https://www.progettosnaps.net/download/?tipo=renameset&file=$rs" 2>/dev/null
+while IFS=$'\t' read -r fo sn now; do [[ -n "$sn" ]] && mame_ren["$fo:$sn"]="$now"; done < <(unzip -p "$rt" allMAMErenamed.txt 2>/dev/null | python3 scripts/gen_mame_renames.py /dev/stdin); rm -f "$rt"
 
 # Sega Lindbergh and Chihiro: MAME emulates neither
 game_key() { local s="$1"; s="${s%% (*}"; s="${s%% [*}"; s=" ${s,,} "; s="${s// iii / 3 }"; s="${s// ii / 2 }"; s="${s// iv / 4 }"; s="${s//&/and}"; REPLY="${s//[^a-z0-9]/}"; }
@@ -284,9 +286,12 @@ mame_snap_of() {
     fi
   done
 }
-# VGMPlay soundtracks without a MAME snap of their own: their game's snap, in that system's repo or the MAME set's (scripts/vgmplay_snaps.py)
+# VGMPlay soundtracks without a MAME snap of their own: their game's snap, in that system's repo or the MAME set's (scripts/vgmplay_snaps.py on the deployed pages)
 declare -A vgm_snap
-while IFS=$'\t' read -r vn vs; do [[ -n "$vs" ]] && vgm_snap["$vn"]="$vs"; done < vgmplay_snaps.tsv
+if [[ -z "$ONLY" || "$ONLY" == vgmplay ]]; then
+  vt=$(mktemp); python3 scripts/vgmplay_snaps.py https://wizzardsk.github.io "$vt" >&2
+  while IFS=$'\t' read -r vn vs; do [[ -n "$vs" ]] && vgm_snap["$vn"]="$vs"; done < "$vt"; rm -f "$vt"
+fi
 # GPH handhelds from the openhandhelds mirror (one zip of the whole site): the games are the zips under each device's freeware categories.
 declare -A oh_games=(
   [gp2x]='dl.openhandhelds.org/gp2x/uploads/Home/gp2x - Games/Games - Freeware/'
