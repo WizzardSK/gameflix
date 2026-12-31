@@ -1241,19 +1241,22 @@ function Get-MameDeps([string]$driver, [int]$col) {
 
 # Fetch the MAME system ROM sets a driver needs into $BiosDir; sets RetroArch's system dirs already hold are left alone.
 $MameSysBase = 'https://archive.org/download/mame-roms-non-merged/MAME%20ROMs%20%28non-merged%29'
+# The item's update folders after its 0.281 base up to the core's MAME, newest first; a set is taken from the newest one holding it, else from the base (as the bash launcher)
+$MameSysUpd = @('0.288 to v0.289', '0.287 to v0.288', '0.285 to v0.287', '0.284 to v0.285', '0.283 to v0.284', '0.282 to v0.283', '0.281 to v0.282')
 function Get-MameSysUrl([string]$set) {
   $set = $set -replace '\.zip$', ''
-  New-Item -ItemType Directory -Force -Path $CacheDir | Out-Null
-  $t = Join-Path $CacheDir 'mame_latest.tsv'
-  if (-not (Test-Path -LiteralPath $t) -or (Get-Item -LiteralPath $t).LastWriteTime -lt (Get-Date).AddDays(-30)) {
-    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -OutFile $t -Uri 'https://wizzardsk.github.io/mame_latest.tsv' } catch { }
-  }
-  if (Test-Path -LiteralPath $t) {
-    foreach ($line in [IO.File]::ReadLines($t)) {
-      $f = $line -split "`t"
-      if ($f[0] -eq $set) { return "$MameSysBase%20$([uri]::EscapeDataString($f[1]))/$set.zip" }
+  $urls = @($MameSysUpd | ForEach-Object { "$MameSysBase%20%28v$($_ -replace ' ', '%20')%29%20-%20Update/$set.zip" })
+  try {
+    Add-Type -AssemblyName System.Net.Http
+    $client = New-Object System.Net.Http.HttpClient
+    $client.Timeout = [TimeSpan]::FromSeconds(30)
+    $tasks = @($urls | ForEach-Object { $client.SendAsync((New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Head, $_))) })
+    try { [void][System.Threading.Tasks.Task]::WaitAll([System.Threading.Tasks.Task[]]$tasks) } catch { }
+    for ($i = 0; $i -lt $tasks.Count; $i++) {
+      if ($tasks[$i].Status -eq 'RanToCompletion' -and $tasks[$i].Result.IsSuccessStatusCode) { $client.Dispose(); return $urls[$i] }
     }
-  }
+    $client.Dispose()
+  } catch { }
   return "$MameSysBase/$set.zip"
 }
 function Install-MameBios([string]$driver) {

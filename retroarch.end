@@ -60,21 +60,20 @@ bios_pack_url="https://archive.org/download/retroarch_bios_pack/extract_to_sytem
 mame_rom_url="https://archive.org/download/mame-merged/mame-merged"
 # The merged set above is MAME 0.268; the core is newer
 mame_sys_base="https://archive.org/download/mame-roms-non-merged/MAME%20ROMs%20%28non-merged%29"
+# The item's update folders after its 0.281 base up to the core's MAME, newest first; a set is taken from the newest one holding it, else from the base
+mame_sys_upd=("0.288 to v0.289" "0.287 to v0.288" "0.285 to v0.287" "0.284 to v0.285" "0.283 to v0.284" "0.282 to v0.283" "0.281 to v0.282")
 gameflix_mame_sys_url() {
-  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" t upd
-  t="$cache/mame_latest.tsv"
-  if [[ ! -s "$t" ]] || [[ -n "$(find "$t" -mtime +30 2>/dev/null)" ]]; then
-    mkdir -p "$cache"
-    curl -sfL --max-time 60 -o "$t.tmp" "https://wizzardsk.github.io/mame_latest.tsv" && mv "$t.tmp" "$t"
-    rm -f "$t.tmp"
-  fi
-  upd=$(awk -F'\t' -v s="${1%.zip}" '$1 == s { print $2; exit }' "$t" 2>/dev/null)
-  if [[ -n "$upd" ]]; then
-    upd="${upd// /%20}"; upd="${upd//(/%28}"; upd="${upd//)/%29}"
-    echo "$mame_sys_base%20$upd/${1%.zip}.zip"
-  else
-    echo "$mame_sys_base/${1%.zip}.zip"
-  fi
+  local s="${1%.zip}" d i u
+  d=$(mktemp -d)
+  for i in "${!mame_sys_upd[@]}"; do
+    u="${mame_sys_upd[$i]}"; u="$mame_sys_base%20%28v${u// /%20}%29%20-%20Update/$s.zip"
+    curl -sIL --max-time 30 -o /dev/null -w '%{http_code}' "$u" > "$d/$i" 2>/dev/null &
+  done
+  wait
+  for i in "${!mame_sys_upd[@]}"; do
+    [[ "$(cat "$d/$i" 2>/dev/null)" == 200 ]] && { u="${mame_sys_upd[$i]}"; rm -rf "$d"; echo "$mame_sys_base%20%28v${u// /%20}%29%20-%20Update/$s.zip"; return 0; }
+  done
+  rm -rf "$d"; echo "$mame_sys_base/$s.zip"
 }
 system_zip_url="https://buildbot.libretro.com/assets/system"
 

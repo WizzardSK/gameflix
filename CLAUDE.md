@@ -41,7 +41,7 @@
     `retroarch.end`. Swap it for the new one and check with `bash -n`.
   - After changing cores in `platforms.csv`, apply the same change to the core
     column of the deployed `retroarch.sh` and `launch.tsv`.
-  - Copy `retroarch.ps1` and `mame_latest.tsv` to the site (`mame_deps.tsv` is made by `generate.sh`, 31.12.2026).
+  - Copy `retroarch.ps1` to the site (`mame_deps.tsv` is made by `generate.sh`, 31.12.2026).
 - `generate.sh` escapes `$` in list names inside the case patterns. Before that
   fix, `Demo [$B]` never matched.
 
@@ -157,7 +157,7 @@
   - BK monitors, 7800, `dc_boot`.
 - No known source: Amiga 3.x/CD32 Kickstarts, BS-X (Satellaview/Sufami), Palm
   ROMs, BK BASIC10/FOCAL10, FreeDOS HDD CHDs.
-- MAME system ROMs come from `mame-roms-non-merged` (MAME 0.289: base folder 0.281 plus update folders; `mame_latest.tsv`, made by `scripts/gen_mame_latest.py` (kept in the repo: archive.org serves the item's 17 MB metadata in about 4 minutes, too slow for every run, 31.12.2026), names the newest update folder of each set changed since). The older "latest" set `mame-roms-non-merged-latest_202609` had apple2gs with megaii.chr where 0.289 wants `344s0047.bin`. Sets fetched before are listed in `.gameflix-recent`, from 0.289 in `.gameflix-0289`, so each is fetched once more (6.12.2026).
+- MAME system ROMs come from `mame-roms-non-merged` (MAME 0.289: base folder 0.281 plus update folders). The launchers (gameflix_mame_sys_url / Get-MameSysUrl) ask archive.org for the set in every update folder at once (HEAD, 1.5-3 s each, in parallel) and take the newest that has it, else the base; the folder names are `mame_sys_upd` / `$MameSysUpd`, to extend when the core's MAME changes (0.286 has no folder of its own: `0.285 to v0.287`). Since 31.12.2026 (the user's wish), before it `mame_latest.tsv` from `scripts/gen_mame_latest.py`; tested on apple2gs, macqd605, neogeo (0.289 folder) and pippin (base) with the same results as the file. The older "latest" set `mame-roms-non-merged-latest_202609` had apple2gs with megaii.chr where 0.289 wants `344s0047.bin`. Sets fetched before are listed in `.gameflix-recent`, from 0.289 in `.gameflix-0289`, so each is fetched once more (6.12.2026).
 - ROMs newer than every set: lisa, smc777, pc9801.
 
 ## Other launcher behaviour
