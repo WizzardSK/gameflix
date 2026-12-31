@@ -335,6 +335,8 @@ oh_game() {
 }
 # GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are these .opk, the ones that show a picture in portux_libretro
 gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyrian_r1055|puzzletube|SameGoo|SDLQuake2|snowman|spout|supertux)\.opk$'
+# Onion's Ports Collection (Miyoo Mini): the .7z ports that show a picture in portux_libretro
+miyoomini_onion='^(Diablo\.-\.Shareware\.devilutionX|Exhumed\.-\.Demo\.PCExhumed|Hocoslamfy|Hydra\.Castle\.Labyrinth|Man20s|OpenTyrian|Powder)\.7z$'
 # RetroFW's repacked .opk that show a picture in the core
 rs90_games='\.opk$'
 # Leapster Explorer: the item's packages for the Leapster Explorer (and the Multi one), not those for the LeapPad Explorer
@@ -723,6 +725,7 @@ PY
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
     [[ "${rom[0]}" == oric1 && ! "$line" =~ $oric1_games ]] && continue
     [[ "${rom[0]}" == rs90 && ! "$line" =~ $rs90_games ]] && continue
+    [[ "${rom[1]}" == github:OnionUI/* && ! "$line" =~ $miyoomini_onion ]] && continue
     [[ "${rom[0]}" == meego && ! "${rom[1]}" =~ \.zip$ && ( ! "$line" =~ $meego_games || "$line" =~ $meego_drop ) ]] && continue
     if [[ "${rom[1]}" == *leapster-explorer-cartridges ]]; then [[ -n "${leap_cart[${rom[0]};$line]}" ]] || continue
     else
@@ -747,6 +750,8 @@ PY
     fi
     # An Atari VCS entry is a folder named after the game
     if [[ "${rom[0]}" == atarivcs ]]; then line2="$line"; display_name="${line//_ /: }"; fi
+    # an Onion port is named with dots for spaces ("Hydra.Castle.Labyrinth.7z")
+    [[ "${rom[1]}" == github:OnionUI/* ]] && display_name="${line2//./ }"
     if [[ -n "$softlist" && -n "${mame_name[$softlist:$line2]}" ]]; then
       display_name="${mame_name[$softlist:$line2]}"
     elif [[ -n "$arcade_src" && -n "${mame_name[$arcade_src:$set2]}" ]]; then
