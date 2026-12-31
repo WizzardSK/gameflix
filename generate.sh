@@ -321,11 +321,8 @@ maemo_games='^(fremantle1\.2/ovi/(angrybirds_1_4_2|balloonpopperfree_1\.0\.0|bou
 meego_games='^[^/]+\.deb$'
 meego_drop='^(Doodlegod|airattack|dosbox|emumaster|font_manager|ios7theme|meegotouchhome|nokia-drive-enabler|chessclock)'
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
-declare -A oh_skip
-while IFS=$'\t' read -r op on; do [[ -n "$on" && "$op" != \#* ]] && oh_skip["$op/$on"]=1; done < openhandhelds_skip.tsv
-# Pandora games from the openhandhelds mirror that show a picture in portux_libretro (member paths)
-declare -A pandora_oh
-while IFS= read -r l; do [[ -n "$l" ]] && pandora_oh[$l]=1; done < pandora_oh_games.txt
+# Pandora games from the openhandhelds mirror: every .pnd and .zip of its games folder
+pandora_oh_re='^dl\.openhandhelds\.org/pandora/uploads/Home/Pandora - Games/.*\.(pnd|zip)$'
 # 0 when $2 (a line of the listing) is one of platform $1's games
 oh_game() {
   local pre="${oh_games[$1]}" rest
@@ -334,7 +331,7 @@ oh_game() {
   [[ "$1" == maemo ]] && { [[ "$rest" =~ $maemo_games ]]; return; }
   [[ "$1" == meego ]] && { [[ "$rest" =~ $meego_games && ! "$rest" =~ $meego_drop ]]; return; }
   [[ "$1" != miyoo || "$rest" =~ $miyoo_games ]] || return 1
-  [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ && -z "${oh_skip[$1/${2##*/}]}" ]]
+  [[ "$rest" =~ ^[^/]+/[^/]+\.zip$ ]]
 }
 # GCW Zero (OpenDingux): the RG350 item is mostly emulators; its games are these .opk, the ones that show a picture in portux_libretro
 gcw0_games='^(apricots|Biniax2|blockrage|CaveStory|freedink|oda_freedoom|opentyrian_r1055|puzzletube|SameGoo|SDLQuake2|snowman|spout|supertux)\.opk$'
@@ -657,7 +654,7 @@ PY
     catcount=0
     while IFS= read -r gl; do oh_game "${rom[0]}" "$gl" && ((catcount++)); done < "$cachefile"
   fi
-  [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]] && catcount=$(grep -cxFf pandora_oh_games.txt "$cachefile")
+  [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]] && catcount=$(grep -cE "$pandora_oh_re" "$cachefile")
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
@@ -705,7 +702,7 @@ PY
       set2="${line2##*/}"
     fi
     if [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]]; then
-      [[ -n "${pandora_oh[$line]}" ]] || continue
+      [[ "$line" =~ $pandora_oh_re ]] || continue
       set2="${line2##*/}"
     fi
     [[ -n "$arcade_src" && -n "${mame_nogame[$set2]}" ]] && continue
