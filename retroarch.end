@@ -110,7 +110,7 @@ gameflix_bios_index() {
   [[ -s "$bios_index" ]]
 }
 
-# A list from the site (firmware.tsv, mame_firmware.tsv), refetched once a week: prints its local path.
+# A list from the site (firmware.tsv), refetched once a week: prints its local path.
 gameflix_list() {
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix" lst
   lst="$cache/$1"; mkdir -p "$cache"
@@ -619,10 +619,10 @@ gameflix_mame_member_for() {
 
 # Pulls one named file out of a MAME set, downloading the set once per core.
 gameflix_mame_firmware() {
-  local core="$1" want="${2,,}" lst f c set member
-  lst=$(gameflix_list mame_firmware.tsv) || return 0
-  while IFS=$'\t' read -r f c set member; do
-    [[ "$f" == "$want" && "$core" == $c ]] && { echo "$set $member"; return 0; }
+  local core="$1" want="${2,,}" lst id f c set member
+  lst=$(gameflix_list firmware.tsv) || return 0
+  while IFS=$'\t' read -r id f c set member; do
+    [[ "$id" == mame && "$f" == "$want" && "$core" == $c ]] && { echo "$set $member"; return 0; }
   done < "$lst"
 }
 

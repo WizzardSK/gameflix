@@ -1223,7 +1223,7 @@ function Install-Ps3Key([string]$image) {
   Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
 }
 
-# mame_deps.tsv (made by scripts/gen_mame_deps.py)
+# mame_deps.tsv (made by generate.sh with scripts/gen_mame_deps.py)
 function Get-MameDeps([string]$driver, [int]$col) {
   New-Item -ItemType Directory -Force -Path $CacheDir | Out-Null
   $deps = Join-Path $CacheDir 'mame_deps.tsv'

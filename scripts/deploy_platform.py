@@ -84,7 +84,7 @@ for name in ('retroarch.sh', 'urls.sh', 'launch.tsv'):
     print('deploy_platform: %s: %d lines of %s replaced by %d' % (name, len(at), key, len(new)))
 
 shutil.copyfile(os.path.join(build, key + '.html'), os.path.join(site, key + '.html'))
-shutil.copyfile(os.path.join(build, 'mame_deps.tsv'), os.path.join(site, 'mame_deps.tsv'))
+if os.path.exists(os.path.join(build, 'mame_deps.tsv')): shutil.copyfile(os.path.join(build, 'mame_deps.tsv'), os.path.join(site, 'mame_deps.tsv'))
 
 # the count from the build's menu line into a copy of the deployed menu
 pattern = re.compile(r'^(<a href="%s\.html" target="main">.*</a> <small>)([0-9]*)(</small><br />)$' % re.escape(key))

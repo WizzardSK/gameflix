@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Writes mame_deps.tsv: for every MAME driver the launcher starts, the zips of
+# Prints mame_deps.tsv (generate.sh, at every run): for every MAME driver the launcher starts, the zips of
 # the MAME sets it needs - its own, its parent's (a clone's ROMs are in the
 # parent's zip in a merged set), its BIOS chain, and the ROM-carrying devices
 # of its default configuration and of the slot cards the launcher plugs in

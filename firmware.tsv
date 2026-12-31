@@ -5,6 +5,7 @@
 # url: oh: = a file in the openhandhelds mirror zip (openhandhelds032019).
 # map: [zip:|7z:]src=>dst;... src in the archive (a folder, one glob for one file, . = all of it) to dst in the system dir; =>dst saves the download itself.
 # verify: zip, lfp (zip or bzip2), iso, squashfs, gz, xz, size=N (of the one dst), - (none).
+# id mame: a file a core's .info wants, taken from a MAME set (retroarch.end gameflix_mame_firmware): mame, file, core (glob), set, member.
 studybox	StudyBox.bin	https://archive.org/download/ni-roms/roms/Fukutake%20Publishing%20-%20StudyBox.zip/%5BBIOS%5D%20StudyBox%20%28Japan%29%20%28Unl%29.zip	zip:*.nes=>StudyBox.bin	size=262144	the StudyBox BIOS
 vflash	flashem/70004.bin|flashem/vflash_us.bin	https://archive.org/download/vtech-vflash-nor-dump/A29L160ATV%40TSOP48.BIN	=>flashem/vflash_us.bin	size=2097152	the V.Flash boot ROM (US)
 ngage	eka2l1/devices.yml	https://archive.org/download/n-gage-rom-eka-2-l-1-windows-x-86-64/N-GageROM%20%2B%20EKA2L1-Windows-x86_64.zip	zip:N-GageROM/Data/drives=>eka2l1/drives;N-GageROM/Data/roms=>eka2l1/roms;N-GageROM/devices.yml=>eka2l1/devices.yml	zip	the N-Gage QD firmware
@@ -66,3 +67,30 @@ portux-n800	portux/firmware/maemo/tworld-data_1.3.0-5maemo2_all.deb	https://arch
 portux-meego	portux/rootfs-eabi/meego/libX11.so.6	https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip	zip:.=>portux	zip	the EABI runtime for Nokia MeeGo (N9) games
 portux-meego	portux/firmware/fw/meego/.firmware|portux/firmware/DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin	https://archive.org/download/dfl-61-harmattan-40.2012.21-3-pr-legacy-003-oem-1-958-arm/DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin	=>portux/firmware/DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin	size=1248135798	the Nokia N9 firmware PR1.3 (1.2 GB, MeeGo Harmattan's libraries)
 portux-zaurus	portux/firmware/fw/zaurus/home/QtPalmtop/lib/libqte.so.2|portux/firmware/cacko123.zip	https://archive.org/download/sharp-zaurus-sl-c-860-cacko-1.23/SHARP%20Zaurus%20SL-C860%20-%20Cacko%201.23.zip	=>portux/firmware/cacko123.zip	zip	the Sharp Zaurus SL-C860 Cacko 1.23 firmware
+mame	panafz10.bin	*	3do	panafz10.bin
+mame	panafz1.bin	*	3do	panafz1.bin
+mame	colecovision.rom	*	coleco	313_10031-4005_73108a.u2
+mame	coleco.rom	*	coleco	313_10031-4005_73108a.u2
+mame	os7.u2	*	coleco	313_10031-4005_73108a.u2
+mame	o2rom.bin	*	videopac	o2bios.rom
+mame	c52.bin	*	videopacf	c52.rom
+mame	g7400.bin	*	videopacp	g7400.bin
+mame	jopac.bin	*	jopac	jopac.bin
+mame	sl31253.bin	*	channelf	sl31253.rom
+mame	sl31254.bin	*	channelf	sl31254.rom
+mame	sl90025.bin	*	channelf	sl90025.rom
+mame	disksys.rom	*	fc_disksys	rp2c33a-01a.bin
+mame	kick34005.a500	*	a500	315093-02.u2
+mame	monit10.rom	*	bk0010	monit10.rom
+mame	b11m_bos.rom	*	bk0011m	b11m_bos.rom
+mame	7800 bios (u).rom	*	a7800	7800.u7
+mame	dc_boot.bin	*	dcjp	mpr-21931.ic501
+mame	basic10.rom	oricutron*	oric1	basic10.rom
+mame	basic11b.rom	oricutron*	orica	basic11b.rom
+mame	pravetzt.rom	oricutron*	prav8d	pravetzt.rom
+mame	telmon24.rom	oricutron*	telstrat	telmon24.rom
+mame	teleass.rom	oricutron*	telstrat	teleass.rom
+mame	hyperbas.rom	oricutron*	telstrat	hyperbas.rom
+mame	bios7.bin	melonds*	nds	biosnds7.rom
+mame	bios9.bin	melonds*	nds	biosnds9.rom
+mame	firmware.bin	melonds*	nds	firmware.bin

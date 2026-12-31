@@ -15,7 +15,7 @@ mkdir -p ~/{gameflix,rom,gamelists,zip,zips,mount} ~/gamelists/{tic80,wasm4,lowr
 echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="filterBar"><input type="text" id="filterInput" placeholder="Filter..." style="width:100%;box-sizing:border-box"></div>' > ~/gameflix/systems.html
 echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"><div id="navlinks"></div></div>' > ~/gameflix/main.html
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
-for file in retroarch.sh retroarch.ps1 mame_deps.tsv mame_latest.tsv firmware.tsv mame_firmware.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
+for file in retroarch.sh retroarch.ps1 mame_latest.tsv firmware.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
 mkdir -p ~/gameflix/fonts && cp fonts/* ~/gameflix/fonts/
 mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/ && { [[ ! -f falcon_files.tsv ]] || cp falcon_files.tsv ~/gameflix/; }
 echo 'gameflix_lookup_src() { src=""; case "$1" in' > ~/gameflix/urls.sh
@@ -857,3 +857,8 @@ cat retroarch.end >> ~/gameflix/retroarch.sh; cp favicon.png ~/gameflix/
 echo '  esac; }' >> ~/gameflix/urls.sh
 chmod +x ~/gameflix/retroarch.sh; echo "<p><b>Total: $total</b>" >> ~/gameflix/systems.html; echo "<p><b>Platforms: $platforms</b>" >> ~/gameflix/systems.html
 echo '<script src="script.js"></script>' >> ~/gameflix/systems.html
+# A failed fetch leaves the site's copies as they are. The sets each MAME driver of the launcher needs, from the core's MAME listxml (scripts/gen_mame_deps.py); one platform: with the deployed launcher's drivers too
+mame_ver=0289; lt=$(mktemp -d); l=~/gameflix/retroarch.sh
+[[ -n "$ONLY" ]] && { curl -fsSL https://wizzardsk.github.io/retroarch.sh > "$lt/l.sh"; cat "$l" >> "$lt/l.sh"; l="$lt/l.sh"; }
+curl -fsSL -o "$lt/lx.zip" "https://github.com/mamedev/mame/releases/download/mame$mame_ver/mame${mame_ver}lx.zip" && unzip -p "$lt/lx.zip" > "$lt/m.xml" && python3 scripts/gen_mame_deps.py "$lt/m.xml" "$l" > "$lt/d.tsv" && [[ -s "$lt/d.tsv" ]] && mv "$lt/d.tsv" ~/gameflix/mame_deps.tsv
+rm -rf "$lt"
