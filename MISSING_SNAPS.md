@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2026-12-31. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**34,284** of **351,716** games have no snap (90.3 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**34,279** of **351,721** games have no snap (90.3 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -44,7 +44,7 @@ Games on the site without a snap, per platform page, as of 2026-12-31. Regenerat
 | Jupiter Ace | jupace | 161 | 266 | 39 % | Jupiter_Cantab_-_Jupiter_Ace |
 | Nokia Symbian^3 | symbian | 160 | 347 | 54 % | Nokia_-_Symbian |
 | IBM PC 5150 | ibm5150 | 155 | 700 | 78 % | DOS |
-| OpenPandora | pandora | 153 | 348 | 56 % | OpenPandora_-_Pandora |
+| OpenPandora | pandora | 148 | 348 | 57 % | OpenPandora_-_Pandora |
 | Compucolor II | compclr2 | 126 | 220 | 43 % | Compucolor_-_Compucolor_II |
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
 | Commodore PET | pet | 122 | 309 | 61 % | Commodore_-_PET |
