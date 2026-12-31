@@ -17,7 +17,7 @@ echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
 for file in retroarch.sh retroarch.ps1 mame_latest.tsv firmware.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
 mkdir -p ~/gameflix/fonts && cp fonts/* ~/gameflix/fonts/
-mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/ && { [[ ! -f falcon_files.tsv ]] || cp falcon_files.tsv ~/gameflix/; }
+mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/ && : > ~/gameflix/falcon_files.tsv
 echo 'gameflix_lookup_src() { src=""; case "$1" in' > ~/gameflix/urls.sh
 # Windows launcher data: KEY<TAB>core<TAB>ext<TAB>src (parsed by retroarch.ps1)
 : > ~/gameflix/launch.tsv
@@ -612,26 +612,37 @@ IFS=";"; for each in "${roms[@]}"; do
   if [[ -s "$cache/$cachehash.size" ]]; then
     while IFS=$'\t' read -r sn sb; do [[ -n "$sn" && "$sb" =~ ^[0-9]+$ ]] && game_size[$sn]=$sb; done < "$cache/$cachehash.size"
   fi
-  # Atari Falcon Archive / Atari TT: a game is a folder of the zip that falcon_files.tsv can start, its files' sizes summed; src goes down to the folder above
+  # Atari Falcon Archive / Atari TT: a game is a folder of the zip with a program, its files' sizes summed; its program, picked by name, goes into falcon_files.tsv for the launchers; src goes down to the folder above
   if [[ "${rom[1]}" == archive:atari-falcon_202301/* || "${rom[1]}" == archive:atari-tt/* ]]; then
     case "${rom[2]}" in Games) fbase='Atari Falcon/ARCHIVE/' fsec=GAMES/ ;; Demos) fbase='Atari Falcon/ARCHIVE/' fsec=DEMOS/ ;; *) fbase='Atari TT/tos306uk/' fsec='' ;; esac
     printf '%s\n' "$fbase" > "$cache/$cachehash.prefix"; cachefile="$cache/$cachehash.${rom[2]}.falcon"
-    python3 - "$cache/$cachehash.size" "$fbase" "$fsec" falcon_files.tsv > "$cachefile.size" <<'PY'
-import sys
-size, base, sec, files = sys.argv[1:]
+    python3 - "$cache/$cachehash.size" "$fbase" "$fsec" ~/gameflix/falcon_files.tsv > "$cachefile.size" <<'PY'
+import re, sys
+size, base, sec, out = sys.argv[1:]
 top = base.rstrip("/").rsplit("/", 1)[-1] + "/"
-keys = {l.split("\t")[0][len(top):] for l in open(files, encoding="utf-8") if l.startswith(top + sec)}
-tot = {}
+depth = 3 if sec else 1  # Falcon: section/group/folder; TT: folder
+exe = re.compile(r"\.(prg|tos|app|ttp|gtp)$", re.I)
+bad = re.compile(r"install|setup|config|cfg|patch|editor|menu|readme|uninst|rgb", re.I)
+files, tot = {}, {}
+b2 = base.split("/", 1)[1]  # the listing may have cut the zip's own folder ("Atari Falcon/")
 for l in open(size, encoding="utf-8", errors="surrogateescape"):
     n, _, b = l.rstrip("\n").rpartition("\t")
-    b2 = base.split("/", 1)[1]  # the listing may have cut the zip's own folder ("Atari Falcon/")
     if n.startswith(base): r = n[len(base):].split("/")
     elif n.startswith(b2): r = n[len(b2):].split("/")
     else: continue
-    for d in range(1, len(r)):
-        e = "/".join(r[:d])
-        if e in keys: tot[e] = tot.get(e, 0) + int(b or 0); break
-for e in sorted(tot): print(e + "\t" + str(tot[e]))
+    if len(r) <= depth or not r[-1] or (sec and r[0] + "/" != sec): continue
+    e = "/".join(r[:depth])
+    files.setdefault(e, []).append("/".join(r[depth:])); tot[e] = tot.get(e, 0) + int(b or 0)
+with open(out, "a", encoding="utf-8", errors="surrogateescape") as fo:
+    for e in sorted(files):
+        ex = [f for f in files[e] if exe.search(f)]
+        if not ex: continue
+        name = e.rsplit("/", 1)[-1].lower()
+        def score(f):
+            n = f.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()
+            return (bool(bad.search(n)), "vga" not in n, not (n.startswith(name[:4]) or name.startswith(n[:4])), f.count("/"), not f.upper().endswith(".TOS"), f)
+        fo.write(top + e + "\t" + min(ex, key=score) + "\t" + "|".join(sorted(files[e])) + "\n")
+        print(e + "\t" + str(tot[e]))
 PY
     cut -f1 "$cachefile.size" > "$cachefile"; game_size=()
     while IFS=$'\t' read -r sn sb; do game_size[$sn]=$sb; done < "$cachefile.size"
