@@ -309,7 +309,7 @@ maemo_games='^(fremantle1\.2/ovi/(angrybirds_1_4_2|balloonpopperfree_1\.0\.0|bou
 meego_games='^[^/]+\.deb$'
 meego_drop='^(Doodlegod|airattack|dosbox|emumaster|font_manager|ios7theme|meegotouchhome|nokia-drive-enabler|chessclock)'
 # Sharp Zaurus: the games of the collection's Qtopia packages
-zaurus_games='^(Non-IPKs/5500CD/Applications/qpe-(go|mindbreaker|minesweep|qasteroids|snake|wordgame)_[^/]*|(atomic|bing|darkStar|jcards|opie-tetrix|pdamaze|prboom|puzz-le|qpe-eloadrunner|qpe-fifteen|qpe-mightycharms|qpe-quake|raycast|Rubik|same|shufflewords|sokoban|SpaceMission|sprint1x|StrangeMazeN|TopGun|xrick)_[^/]*)\.ipk$'
+zaurus_games='^(Non-IPKs/5500CD/Applications/qpe-(go|mindbreaker|minesweep|qasteroids|snake|wordgame)_[^/]*|(atomic|jcards|opie-tetrix|pdamaze|prboom|puzz-le|qpe-eloadrunner|qpe-fifteen|qpe-mightycharms|qpe-quake|raycast|Rubik|same|shufflewords|sokoban|SpaceMission|StrangeMazeN|TopGun|xrick)_[^/]*)\.ipk$'
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 # Pandora games from the openhandhelds mirror: every .pnd and .zip of its games folder
 pandora_oh_re='^dl\.openhandhelds\.org/pandora/uploads/Home/Pandora - Games/.*\.(pnd|zip)$'
