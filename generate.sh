@@ -17,7 +17,7 @@ echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
 for file in retroarch.sh retroarch.ps1 mame_latest.tsv firmware.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
 mkdir -p ~/gameflix/fonts && cp fonts/* ~/gameflix/fonts/
-mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && cp webos_opts.tsv ~/gameflix/ && : > ~/gameflix/falcon_files.tsv
+mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && awk -F'\t' '$3 != "" {print $1 "\t" $3}' webos.tsv > ~/gameflix/webos_opts.tsv && : > ~/gameflix/falcon_files.tsv
 echo 'gameflix_lookup_src() { src=""; case "$1" in' > ~/gameflix/urls.sh
 # Windows launcher data: KEY<TAB>core<TAB>ext<TAB>src (parsed by retroarch.ps1)
 : > ~/gameflix/launch.tsv
@@ -358,9 +358,9 @@ done
 oric1_games='Oric-1'
 # FunKey S: the games and game engines among the FunKey wiki's .opk (all versions, our archive.org copy), also those that need the original game's data
 funkey_games='^(Bibi|Cannon[Bb]all([-_][^.]*)?|Cannonball_v0\.3_funkey-s|Cave_Story-V1|Commander-[^.]*|Crafti-V1|Dinothawr-V[12]|Divi-Dead|Doom|Ganbare-Natuskian|Heboris_funkey-s|PrBoom[-_][^.]*|Quake_II-V1|Quake_funkey-s|TyrQuake-V[23]|Tyrquake_v0\.61_funkey-s|TriSpace-V[12]|VVVVVV(-V2)?|Wolfenstein_3D|Worship_Vector|XRick-V1)\.opk$'
-# webOS: the app catalog's PDK games that show a picture in the core, with their titles (webos_games.tsv: file, title)
+# webOS: the app catalog's PDK games that show a picture in the core, with their titles and options (webos.tsv: file, title, the options file's lines |-separated)
 declare -A webos_name
-while IFS=$'\t' read -r f t; do [[ -n "$f" ]] && webos_name[$f]="$t"; done < webos_games.tsv
+while IFS=$'\t' read -r f t _; do [[ -n "$f" ]] && webos_name[$f]="$t"; done < webos.tsv
 retrofw_games='^(biniax2|blockrage|cannonfodder|coppergreen|gianasreturn|lastmission|ns-shaft|powder|syobon|vorton|westernbar|worshipvector|zelda_nq)\.opk$'
 mame_fetch_end=$(date +%s)
 echo "=== MAME SOFTLIST NAMES DONE: ${#mame_name[@]} entries in $((mame_fetch_end - mame_fetch_start))s ==="
@@ -666,7 +666,7 @@ PY
   [[ "${rom[0]}" == meego && ! "${rom[1]}" =~ \.zip$ ]] && catcount=$(grep -E "$meego_games" "$cachefile" | grep -cvE "$meego_drop")
   [[ "${rom[0]}" == lexplorer && "${rom[2]}" == "Leapster Explorer" ]] && catcount=$(grep -E "$lexplorer_games" "$cachefile" | grep -cvE "$lexplorer_drop")
   [[ "${rom[0]}" == lexplorer && "${rom[2]}" == "LeapPad Explorer" ]] && catcount=$(grep -cE "$lpad_games" "$cachefile")
-  [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos_games.tsv) "$cachefile")
+  [[ "${rom[0]}" == webos ]] && catcount=$(grep -cxFf <(cut -f1 webos.tsv) "$cachefile")
   # Atari ST family: STE, Falcon and TT software of TOSEC's ST lists ([STE], [Falcon], [TT]; not "[f STE]", a fix for it) in its machine's lists
   st_re="${st_pick[${rom[0]};${rom[2]}]}"
   if [[ -n "$st_re" ]]; then catcount=$(grep -cE "$st_re" "$cachefile"); elif [[ "${rom[0]}" == atarist && -n "${st_drop[${rom[1]}]}" ]]; then catcount=$(grep -cvE "${st_drop[${rom[1]}]}" "$cachefile"); fi
