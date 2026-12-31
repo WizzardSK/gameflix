@@ -306,7 +306,7 @@ gameflix_gph_firmware() {
   local p g
   case "$1" in
     */pandora/*) p=pandora ;; */webos/*) p=webos ;; */wiz/*) p=wiz ;; */caanoo/*) p=caanoo ;; */gcw0/*) p=gcw0 ;;
-    */retrofw/*) p=retrofw ;; */rs90/*) p=rs90 ;; */funkey/*) p=funkey ;; */miyoo/*) p=miyoo ;; */dingoo/*) p=dingoo ;;
+    */retrofw/*) p=retrofw ;; */rs90/*) p=rs90 ;; */funkey/*) p=funkey ;; */miyoomini/*) p=miyoomini ;; */miyoo/*) p=miyoo ;; */dingoo/*) p=dingoo ;;
     */didj/*) p=didj ;; */lexplorer/*) p=lexplorer ;; */lpad2/*) p=lpad2 ;; */lpad/*) p=lpad ;; */maemo/*) p=maemo ;; */meego/*) p=meego ;; *) p=gp2x ;;
   esac
   gameflix_firmware "portux-$p"
