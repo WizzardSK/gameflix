@@ -27,7 +27,7 @@
 
 ## Site-wide search
 
-- The menu's second box ("Search all systems...", `generate.sh` and `menu.sh`) opens `search.html#<text>` in the main frame (script.js). It loads `search.tsv` once (~5 MB, ~1.7 MB gzipped): the header line lists the systems (`page|Name`), then `systemindex<TAB>title`, a title being the name without its `(...)`/`[...]` tags, once per system. Every word must occur in the title (case and accents ignored); up to 100 titles per system, the system's name opens its page filtered by the whole query. A title opens `<page>.html?q=<title>`, which fills the page's filter (script.js).
+- The menu's second box ("Search all systems...", `generate.sh` and `menu.sh`) opens `search.html#<text>` in the main frame (script.js). It loads `search.tsv` once (~5 MB, ~1.7 MB gzipped): the header line lists the systems (`page|Name`), then `systemindex<TAB>title`, a title being the name without its `(...)`/`[...]` tags, once per system. Every word must occur in the title (case and accents ignored); up to 100 titles per system, the system's name opens its page filtered by the whole query. A title opens `<page>.html?q=<title>`, which fills the page's filter (script.js). The results page has no box of its own, the menu's is the only one (1.1.2027, the user's wish); Esc there or in the menu's box goes back to main.html and empties both menu boxes.
 - `scripts/search_index.py <site>` writes it from the deployed pages (the names as the page shows them, per generate*Links type); the site's `update.sh` runs it at every deploy, one-platform and main-only runs too (1.1.2027).
 
 ## How a click on the site starts a game
