@@ -60,6 +60,9 @@ function addFigureList(names, parse, render) {
 
 // The name on one line (all of it on hover) and, under it, the game's size
 // where the list has one (fileSizes, written by generate.sh beside fileNames)
+// Lexaloffle titles are plain text (lexaloffle.py decodes them): <, & and quotes escaped for the markup
+function escHtml(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
 function figureHtml(href, img, alt, caption, attrs, size) {
     return `<a href="${href}" target="main"${attrs || ''}><figure><img loading="lazy" src="${img}" alt="${alt}"><figcaption><span class="gname">${caption}</span>${size ? `<span class="gsize">${size}</span>` : ''}</figcaption></figure></a>`;
 }
@@ -122,7 +125,7 @@ function generatePicoLinks(romPath, imagePath) {
     }, function (g) {
         var screen = /^\d/.test(g.kart) ? "pico" + g.kart.replace(/\.p8\.png$/, '.png') : g.kart.replace(/^(.*)\.p8\.png$/, 'pico8_$1.png');
         var cart = g.kart.replace(/\.p8.png$/, "");
-        return figureHtml(`https://www.lexaloffle.com/bbs/?pid=${cart}#p`, `https://www.lexaloffle.com/bbs/thumbs/${screen}`, g.nazov, g.nazov);
+        return figureHtml(`https://www.lexaloffle.com/bbs/?pid=${cart}#p`, `https://www.lexaloffle.com/bbs/thumbs/${screen}`, escHtml(g.nazov), escHtml(g.nazov));
     });
 }
 
@@ -133,7 +136,7 @@ function generateVoxLinks(romPath, imagePath) {
     }, function (g) {
         var screen = g.kart.replace(/^(.*)\.vx\.png$/, 'vox_$1.png').replace(/^cpost/, "vox");
         var cart = g.kart.replace(/^cpost/, "").replace(/\.png$/, "");
-        return figureHtml(`https://www.lexaloffle.com/bbs/?pid=${cart}#p`, `https://www.lexaloffle.com/bbs/thumbs/${screen}`, g.nazov, g.nazov);
+        return figureHtml(`https://www.lexaloffle.com/bbs/?pid=${cart}#p`, `https://www.lexaloffle.com/bbs/thumbs/${screen}`, escHtml(g.nazov), escHtml(g.nazov));
     });
 }
 
