@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,921** of **351,754** games have no snap (90.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,903** of **351,754** games have no snap (90.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -47,8 +47,8 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Compucolor II | compclr2 | 126 | 220 | 43 % | Compucolor_-_Compucolor_II |
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
 | Commodore PET | pet | 122 | 309 | 61 % | Commodore_-_PET |
-| OpenPandora | pandora | 120 | 348 | 66 % | OpenPandora_-_Pandora |
 | MicroBee | mbee | 116 | 710 | 84 % | Applied_Technology_-_MicroBee |
+| OpenPandora | pandora | 116 | 348 | 67 % | OpenPandora_-_Pandora |
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
@@ -63,7 +63,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Commodore CBM-II | cbm2 | 84 | 139 | 40 % | Commodore_-_CBM-II |
 | Sega Dreamcast | dreamcast | 79 | 2,272 | 97 % | Sega_-_Dreamcast |
 | Sharp MZ-700 | mz700 | 79 | 305 | 74 % | Sharp_-_MZ-700 |
-| Dingoo A320 | dingoo | 75 | 139 | 46 % | Dingoo_Technology_-_Dingoo_A320 |
+| Dingoo A320 | dingoo | 68 | 139 | 51 % | Dingoo_Technology_-_Dingoo_A320 |
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
 | Camputers Lynx | camplynx | 66 | 93 | 29 % | Camputers_-_Lynx |
 | Atari Lynx | lynx | 66 | 591 | 89 % | Atari_-_Lynx |
@@ -93,16 +93,16 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Radio-86RK | radio86 | 48 | 99 | 52 % | Radio-86RK |
 | Samsung SPC-1000 | spc1000 | 47 | 89 | 47 % | Samsung_-_SPC-1000 |
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
-| GamePark Caanoo | caanoo | 43 | 120 | 64 % | GamePark_Holdings_-_Caanoo |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
+| GamePark Caanoo | caanoo | 41 | 120 | 66 % | GamePark_Holdings_-_Caanoo |
 | Apple III | apple3 | 40 | 148 | 73 % | Apple_-_III |
-| GamePark GP2X Wiz | wiz | 40 | 120 | 67 % | GamePark_Holdings_-_GP2X_Wiz |
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
 | Olivetti Prodest PC 128 | pro128 | 37 | 68 | 46 % | Olivetti_-_Prodest_PC_128 |
 | Sega SC-3000 | sc3000 | 35 | 79 | 56 % | Sega_-_SG-1000 |
 | Tiki 100 | tiki100 | 35 | 82 | 57 % | Tiki_-_Tiki_100 |
+| GamePark GP2X Wiz | wiz | 35 | 120 | 71 % | GamePark_Holdings_-_GP2X_Wiz |
 | Nuova Elettronica Z80-NE | z80ne | 35 | 61 | 43 % | Nuova_Elettronica_-_Z80-NE |
 | Namco System 246/256 | namco2x6 | 32 | 57 | 44 % | MAME |
 | Nintendo Virtual Boy | virtualboy | 30 | 256 | 88 % | Nintendo_-_Virtual_Boy |
