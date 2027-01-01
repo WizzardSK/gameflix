@@ -77,6 +77,6 @@ function fromHash() {
 }
 window.addEventListener('hashchange', fromHash);
 // Esc closes the results: the main page, the menu's boxes emptied
-document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; try { var d = parent.frames['menu'].document, f = d.getElementById('filterInput'); d.getElementById('searchAll').value = ''; if (f.value) { f.value = ''; f.dispatchEvent(new Event('input')); } } catch (x) {} location.href = 'main.html'; });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; try { var d = parent.frames['menu'].document, f = d.getElementById('filterInput'); d.getElementById('searchAll').value = ''; if (f.value) { f.value = ''; f.dispatchEvent(new Event('input')); } } catch (x) {} parent.gfFocusSearch = true; location.href = 'main.html'; });
 fromHash();
 </script>

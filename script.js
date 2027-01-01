@@ -93,7 +93,7 @@ if (isSystems) {
         searchAll.addEventListener('input', function() { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 600); });
         searchAll.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') { clearTimeout(searchTimer); runSearch(); }
-            else if (e.key === 'Escape') { clearTimeout(searchTimer); searchAll.value = ''; if (filterInput && filterInput.value) { filterInput.value = ''; filterInput.dispatchEvent(new Event('input')); } try { var m = parent.frames['main']; if (/\/search\.html$/.test(m.location.pathname)) m.location.href = 'main.html'; } catch (x) {} }
+            else if (e.key === 'Escape') { clearTimeout(searchTimer); searchAll.value = ''; if (filterInput && filterInput.value) { filterInput.value = ''; filterInput.dispatchEvent(new Event('input')); } try { var m = parent.frames['main']; if (/\/search\.html$/.test(m.location.pathname)) { parent.gfFocusSearch = true; m.location.href = 'main.html'; } } catch (x) {} }
         });
     }
 } else {
@@ -106,7 +106,7 @@ if (isSystems) {
     var figures = virtual ? [] : document.querySelectorAll(isMain ? 'figure' : '.figureList figure');
     var pocetEl = document.getElementById('pocet');
     if (filterInput) { window.focus(); filterInput.focus(); }
-    else if (isMain) { try { parent.frames['menu'].document.getElementById('filterInput').focus(); } catch(e) {} }
+    else if (isMain) { try { var fs = parent.gfFocusSearch; parent.gfFocusSearch = false; parent.frames['menu'].document.getElementById(fs ? 'searchAll' : 'filterInput').focus(); } catch(e) {} }
 
     var captionTexts = new Array(figures.length);
     for (var i = 0; i < figures.length; i++) {
