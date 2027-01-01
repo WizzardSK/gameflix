@@ -63,13 +63,14 @@ mame_sys_base="https://archive.org/download/mame-roms-non-merged/MAME%20ROMs%20%
 # The item's update folders after its 0.281 base up to the core's MAME, newest first; a set is taken from the newest one holding it, else from the base
 mame_sys_upd=("0.288 to v0.289" "0.287 to v0.288" "0.285 to v0.287" "0.284 to v0.285" "0.283 to v0.284" "0.282 to v0.283" "0.281 to v0.282")
 gameflix_mame_sys_url() {
-  local s="${1%.zip}" d i u
+  local s="${1%.zip}" d i u p pids=()
   d=$(mktemp -d)
   for i in "${!mame_sys_upd[@]}"; do
     u="${mame_sys_upd[$i]}"; u="$mame_sys_base%20%28v${u// /%20}%29%20-%20Update/$s.zip"
-    curl -sIL --max-time 30 -o /dev/null -w '%{http_code}' "$u" > "$d/$i" 2>/dev/null &
+    command curl -sIL --max-time 30 -o /dev/null -w '%{http_code}' "$u" > "$d/$i" 2>/dev/null & pids+=($!)
   done
-  wait
+  # Only these pids: a bare wait inside $(...) loops forever on the launcher's own background jobs in bash 5.3
+  for p in "${pids[@]}"; do wait "$p" 2>/dev/null; done
   for i in "${!mame_sys_upd[@]}"; do
     [[ "$(cat "$d/$i" 2>/dev/null)" == 200 ]] && { u="${mame_sys_upd[$i]}"; rm -rf "$d"; echo "$mame_sys_base%20%28v${u// /%20}%29%20-%20Update/$s.zip"; return 0; }
   done
