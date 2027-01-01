@@ -641,14 +641,17 @@ gameflix_from_mame_set() {
   fi
   [[ -n "$set_name" ]] || return 1
   zip="$cache/mameset-$set_name.zip"
+  # A set MAME does not have (the core's own name, genesis_plus_gx) is asked for once a week, not for every missing file at every start
+  [[ -e "$zip.none" && -z "$(find "$zip.none" -mmin +10080 2>/dev/null)" ]] && return 1
   if [[ ! -s "$zip" ]]; then
     mkdir -p "$cache"
     if ! curl -sfL --retry 3 --max-time 600 -o "$zip" "$(gameflix_mame_sys_url "$set_name")"; then
       gameflix_ia_auth
       curl -sfL --location-trusted --max-time 600 ${ia_auth:+-H "Authorization: $ia_auth"} \
-        -o "$zip" "$mame_rom_url/$set_name.zip" || { rm -f "$zip"; return 1; }
+        -o "$zip" "$mame_rom_url/$set_name.zip" || { rm -f "$zip"; touch "$zip.none"; return 1; }
     fi
   fi
+  rm -f "$zip.none"
   unzip -l "$zip" 2>/dev/null | grep -qF " $member" || return 1
   mkdir -p "$(dirname "$dest")"
   unzip -p "$zip" "$member" > "$dest" 2>/dev/null && [[ -s "$dest" ]] && return 0
