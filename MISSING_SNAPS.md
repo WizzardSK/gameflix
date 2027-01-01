@@ -104,7 +104,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Nuova Elettronica Z80-NE | z80ne | 35 | 61 | 43 % | Nuova_Elettronica_-_Z80-NE |
 | GamePark Caanoo | caanoo | 32 | 120 | 73 % | GamePark_Holdings_-_Caanoo |
 | Namco System 246/256 | namco2x6 | 32 | 57 | 44 % | MAME |
-| GamePark GP2X Wiz | wiz | 32 | 120 | 73 % | GamePark_Holdings_-_GP2X_Wiz |
+| GamePark Wiz | wiz | 32 | 120 | 73 % | GamePark_Holdings_-_GP2X_Wiz |
 | Nintendo Virtual Boy | virtualboy | 30 | 256 | 88 % | Nintendo_-_Virtual_Boy |
 | Apple Lisa | lisa | 29 | 39 | 26 % | Apple_-_Lisa |
 | Atari 2600 | atari2600 | 27 | 4,197 | 99 % | Atari_-_2600 |
