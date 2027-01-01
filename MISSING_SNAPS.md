@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,587** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,582** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -66,7 +66,6 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Elektronika BK | bk | 66 | 186 | 65 % | Elektronika_-_BK |
 | Camputers Lynx | camplynx | 66 | 93 | 29 % | Camputers_-_Lynx |
 | Atari Lynx | lynx | 66 | 591 | 89 % | Atari_-_Lynx |
-| GamePark GP2X | gp2x | 64 | 448 | 86 % | GamePark_Holdings_-_GP2X |
 | Nintendo DS | nds | 64 | 1,518 | 96 % | Nintendo_-_Nintendo_DS |
 | Nintendo Wii U | wiiu | 64 | 238 | 73 % | Nintendo_-_Wii_U |
 | FinalBurn Neo | fbneo | 63 | 7,073 | 99 % | MAME |
@@ -79,6 +78,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Nintendo Entertainment System | nes | 60 | 12,159 | 100 % | Nintendo_-_Nintendo_Entertainment_System |
 | Exidy Sorcerer | sorcerer | 60 | 129 | 53 % | Exidy_-_Sorcerer |
 | Apogee BK-01 | apogee | 59 | 103 | 43 % | Apogee_-_BK-01 |
+| GamePark GP2X | gp2x | 59 | 448 | 87 % | GamePark_Holdings_-_GP2X |
 | Nintendo Satellaview | satellaview | 59 | 292 | 80 % | Nintendo_-_Satellaview |
 | Dingoo A320 | dingoo | 58 | 139 | 58 % | Dingoo_Technology_-_Dingoo_A320 |
 | Atari STE | atariste | 57 | 210 | 73 % | Atari_-_ST |
