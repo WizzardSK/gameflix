@@ -93,7 +93,7 @@ if (isSystems) {
         searchAll.addEventListener('input', function() { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 600); });
         searchAll.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') { clearTimeout(searchTimer); runSearch(); }
-            else if (e.key === 'Escape') searchAll.value = '';
+            else if (e.key === 'Escape') { clearTimeout(searchTimer); searchAll.value = ''; if (filterInput && filterInput.value) { filterInput.value = ''; filterInput.dispatchEvent(new Event('input')); } try { var m = parent.frames['main']; if (/\/search\.html$/.test(m.location.pathname)) m.location.href = 'main.html'; } catch (x) {} }
         });
     }
 } else {
