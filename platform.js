@@ -170,7 +170,8 @@ function generateFileLinks(romPath, imagePath) {
             nameWithoutBrackets = nameWithoutBrackets.slice(slash + 1);
         }
         var fileUrl = `${encodedPath}/${encodeURIComponent(g.subor)}`;
-        var href = wrapInJavatari ? `https://javatari.org/?rom=${encodeURIComponent(fileUrl)}` : fileUrl;
+        // the launchers show the size from the fragment while the game downloads (archive.org sends none for a file inside a zip)
+        var href = wrapInJavatari ? `https://javatari.org/?rom=${encodeURIComponent(fileUrl)}` : fileUrl + (sizes && sizes[i] ? '#' + encodeURIComponent(sizes[i]) : '');
         return figureHtml(href, `https://raw.githubusercontent.com/WizzardSK/${snapRepo.replace(/[^\w.-]/g, "-")}/master/Named${gfThumbType}/${encodeURIComponent(nameWithoutBrackets)}.png`, nameWithoutExt, g.nazov, ' rel="noreferrer"', sizes && sizes[i]);
     });
 }

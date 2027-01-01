@@ -1,6 +1,8 @@
 #!/bin/bash
 arg="$1"
 [[ "$arg" == play://* ]] && arg="${arg#play://}"
+# The page's size of the game after "#" (the download notification shows it when the server sends none)
+gf_page_size=""; [[ "$arg" == *"#"* ]] && { gf_page_size="${arg#*#}"; gf_page_size=$(printf '%b' "${gf_page_size//%/\\x}"); arg="${arg%%#*}"; }
 arg=$(printf '%b' "${arg//%/\\x}")
 [[ -e "$arg" ]] || arg="$HOME/share/roms$arg"
 set -- "$arg" "${@:2}"

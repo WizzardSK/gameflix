@@ -41,6 +41,7 @@ curl() {
     sleep 1; ((t++))
     (( t == 1 )) && [[ -n "$hf" ]] && { command curl -sIL --max-time 20 "${hdr[@]}" "$url" > "$hf" 2>/dev/null & }
     [[ -z "$total" && -s "$hf" ]] && total=$(tr -d '\r' < "$hf" | awk 'tolower($1)=="content-length:" { n = $2 } END { if (n > 0) print n }')
+    [[ -z "$total" && -n "$gf_size_hint" ]] && (( t > 2 )) && total=$(awk -v s="$gf_size_hint" 'BEGIN { split(s, a, " "); e["B"] = 0; e["KB"] = 1; e["MB"] = 2; e["GB"] = 3; e["TB"] = 4; if (a[1] > 0 && (a[2] in e)) printf "%.0f", a[1] * 1024 ^ e[a[2]] }')
     have=$(stat -c %s "$out" 2>/dev/null || echo 0)
     if (( have == 0 )); then line="Connecting ..."
     elif [[ -n "$total" ]] && (( total > 0 )); then line="$(gameflix_mb "$have") of $(gameflix_mb "$total") MB ($(( have * 100 / total )) %)"
@@ -862,7 +863,7 @@ if [[ -n "$src" && ! -e "$1" && $lindbergh_unpacked == 0 ]]; then
       echo "Download failed: ${src}${enc}/" >&2
       exit 1
     fi
-  elif ! gameflix_fetch "${src}${enc}" "$1"; then
+  elif ! gf_size_hint="$gf_page_size" gameflix_fetch "${src}${enc}" "$1"; then
     rm -f "$1"
     # Some TOSEC zips keep UTF-8 names without the UTF-8 flag
     enc437=""

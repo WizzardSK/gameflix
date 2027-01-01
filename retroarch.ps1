@@ -32,7 +32,7 @@ trap {
 # A toast with a progress bar while something downloads (the launcher runs in a hidden window); nothing where WinRT toasts are unavailable
 $ProgressPreference = 'SilentlyContinue'
 $GfToastWatch = {
-  param($Path, $Url, $Auth, $Stop)
+  param($Path, $Url, $Auth, $Stop, $Hint)
   $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
   for ($i = 0; $i -lt 10 -and -not $Stop.Done; $i++) { Start-Sleep -Milliseconds 100 }
   if ($Stop.Done) { return }
@@ -46,6 +46,7 @@ $GfToastWatch = {
       if ($Auth) { $rq.Headers['Authorization'] = $Auth }
       $rs = $rq.GetResponse(); $total = $rs.ContentLength; $rs.Close()
     } catch { }
+    if ($total -le 0 -and $Hint -match '^([\d.]+) (B|KB|MB|GB|TB)$') { $total = [long]([double]::Parse($Matches[1], [cultureinfo]::InvariantCulture) * [math]::Pow(1024, [array]::IndexOf(@('B','KB','MB','GB','TB'), $Matches[2]))) }
     $esc = [System.Security.SecurityElement]::Escape("Downloading $name")
     $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
     $xml.LoadXml("<toast><visual><binding template=`"ToastGeneric`"><text>gameflix</text><text>$esc</text><progress value=`"{value}`" valueStringOverride=`"{size}`" status=`"{status}`"/></binding></visual><audio silent=`"true`"/></toast>")
@@ -70,7 +71,7 @@ $GfToastWatch = {
 function Start-GfProgress([string]$Path, [string]$Url, [string]$Auth) {
   try {
     $stop = [hashtable]::Synchronized(@{ Done = $false })
-    $ps = [PowerShell]::Create().AddScript($GfToastWatch).AddArgument($Path).AddArgument($Url).AddArgument($Auth).AddArgument($stop)
+    $ps = [PowerShell]::Create().AddScript($GfToastWatch).AddArgument($Path).AddArgument($Url).AddArgument($Auth).AddArgument($stop).AddArgument($(if ($script:GfSizeHint) { $script:GfSizeHint } else { '' }))
     return @{ PS = $ps; Stop = $stop; Handle = $ps.BeginInvoke() }
   } catch { return $null }
 }
@@ -211,6 +212,9 @@ function Get-LaunchTable {
 $arg = if ($PlayArgs) { $PlayArgs[0] } else { '' }
 if (-not $arg) { Write-Error 'No play:// URL supplied.'; exit 1 }
 if ($arg -match '^play://') { $arg = $arg -replace '^play://', '' }
+# The page's size of the game after "#" (the download toast shows it when the server sends none)
+$script:GfPageSize = ''
+if ($arg.Contains('#')) { $script:GfPageSize = [uri]::UnescapeDataString($arg.Substring($arg.IndexOf('#') + 1)); $arg = $arg.Substring(0, $arg.IndexOf('#')) }
 $arg = [uri]::UnescapeDataString($arg)          # %XX -> chars
 
 # arg is now like /platform/folder/rom (forward slashes). Build matching key and local path.
@@ -275,14 +279,18 @@ if ($src -and -not (Test-Path -LiteralPath $local) -and -not ($lindberghDir -and
   } elseif ($curl) {
     $cargs = @('-sfL', '--location-trusted', '-o', $local, $url)
     if ($auth) { $cargs = @('-H', "Authorization: $auth") + $cargs }
+    $script:GfSizeHint = $script:GfPageSize
     Invoke-GfCurl $curl.Source $cargs
     $ok = ($LASTEXITCODE -eq 0)
+    $script:GfSizeHint = ''
   } else {
     try {
       $headers = @{}; if ($auth) { $headers['Authorization'] = $auth }
+      $script:GfSizeHint = $script:GfPageSize
       Invoke-WebRequest -UseBasicParsing -Uri $url -Headers $headers -OutFile $local
       $ok = $true
     } catch { $ok = $false }
+    $script:GfSizeHint = ''
   }
   if (-not $ok) {
     if (Test-Path -LiteralPath $local) { Remove-Item -LiteralPath $local -Force }
