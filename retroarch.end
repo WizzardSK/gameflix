@@ -645,6 +645,13 @@ gameflix_from_mame_set() {
   [[ -e "$zip.none" && -z "$(find "$zip.none" -mmin +10080 2>/dev/null)" ]] && return 1
   if [[ ! -s "$zip" ]]; then
     mkdir -p "$cache"
+    # A set named after the core is only a guess: ask quietly whether it exists, so no "Downloading genesis_plus_gx.zip" shows for it
+    if [[ -z "$map" ]]; then
+      gameflix_ia_auth
+      command curl -sfIL --max-time 30 -o /dev/null "$(gameflix_mame_sys_url "$set_name")" ||
+        command curl -sfIL --location-trusted --max-time 30 -o /dev/null ${ia_auth:+-H "Authorization: $ia_auth"} "$mame_rom_url/$set_name.zip" ||
+        { touch "$zip.none"; return 1; }
+    fi
     if ! curl -sfL --retry 3 --max-time 600 -o "$zip" "$(gameflix_mame_sys_url "$set_name")"; then
       gameflix_ia_auth
       curl -sfL --location-trusted --max-time 600 ${ia_auth:+-H "Authorization: $ia_auth"} \
