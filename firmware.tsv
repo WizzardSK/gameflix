@@ -67,6 +67,9 @@ portux-n800	portux/firmware/maemo/tworld-data_1.3.0-5maemo2_all.deb	https://arch
 portux-meego	portux/rootfs-eabi/meego/libX11.so.6	https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip	zip:.=>portux	zip	the EABI runtime for Nokia MeeGo (N9) games
 portux-meego	portux/firmware/fw/meego/.firmware|portux/firmware/DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin	https://archive.org/download/dfl-61-harmattan-40.2012.21-3-pr-legacy-003-oem-1-958-arm/DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin	=>portux/firmware/DFL61_HARMATTAN_40.2012.21-3_PR_LEGACY_001-OEM1-958_ARM.bin	size=1248135798	the Nokia N9 firmware PR1.3 (1.2 GB, MeeGo Harmattan's libraries)
 portux-zaurus	portux/firmware/fw/zaurus/home/QtPalmtop/lib/libqte.so.2|portux/firmware/cacko123.zip	https://archive.org/download/sharp-zaurus-sl-c-860-cacko-1.23/SHARP%20Zaurus%20SL-C860%20-%20Cacko%201.23.zip	=>portux/firmware/cacko123.zip	zip	the Sharp Zaurus SL-C860 Cacko 1.23 firmware
+portux-zaurus	portux/firmware/zaurus/jeode_1.10.7_arm.ipk	https://archive.org/download/sharp-zaurus-collection/SharpZaurus.zip/ZaurusFeed%2Fjeode_1.10.7_arm.ipk	=>portux/firmware/zaurus/jeode_1.10.7_arm.ipk	size=3081895	Jeode, the Zaurus Java VM (the Java games)
+portux-zaurus	portux/firmware/zaurus/libstdc++2.10-glibc2.2_1-2.95.4-16_arm.ipk	https://archive.org/download/sharp-zaurus-collection/SharpZaurus.zip/ZaurusFeed%2Flibstdc%2B%2B2.10-glibc2.2_1-2.95.4-16_arm.ipk	=>portux/firmware/zaurus/libstdc++2.10-glibc2.2_1-2.95.4-16_arm.ipk	size=200693	libstdc++ 2.95 (Sokoban)
+portux-zaurus	portux/firmware/zaurus/libSDL_1.2.5cvs-2_arm.ipk	https://archive.org/download/sharp-zaurus-collection/SharpZaurus.zip/ZaurusFeed%2FlibSDL_1.2.5cvs-2_arm.ipk	=>portux/firmware/zaurus/libSDL_1.2.5cvs-2_arm.ipk	size=98062	libSDL 1.2 (xrick)
 mame	panafz10.bin	*	3do	panafz10.bin
 mame	panafz1.bin	*	3do	panafz1.bin
 mame	colecovision.rom	*	coleco	313_10031-4005_73108a.u2
