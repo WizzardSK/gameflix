@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<link rel="stylesheet" type="text/css" href="style.css" />
+<title>gameflix search</title>
+<style>
+#searchTop { position: sticky; top: 0; background-color: #333333; padding: 8px 0; z-index: 2 }
+#searchTop input { width: 400px; max-width: 90%; font-size: 12pt }
+#status { margin-left: 10px }
+.sys { margin: 14px 0 4px 0 }
+.sys small, .more { color: #aaa }
+.hits { columns: 320px; column-gap: 20px }
+.hits a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 0 }
+</style>
+<div id="searchTop"><input type="text" id="q" placeholder="Search all systems..."><span id="status"></span></div>
+<div id="results"></div>
+<script>
+// The site-wide search: every game title of every platform page, from
+// search.tsv (scripts/search_index.py, written at every deploy). A result
+// opens the platform page with its filter set to the title (script.js, ?q=).
+var input = document.getElementById('q'), statusEl = document.getElementById('status'), results = document.getElementById('results');
+var systems = null, titles = null, folded = null, sysOf = null, loading = null;
+var PER_SYSTEM = 100;
+
+function fold(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function load() {
+  if (!loading) {
+    statusEl.textContent = 'Loading the index...';
+    loading = fetch('search.tsv').then(function (r) { return r.text(); }).then(function (txt) {
+      var lines = txt.split('\n');
+      systems = lines[0].split('\t').map(function (s) { var i = s.indexOf('|'); return { page: s.slice(0, i), name: s.slice(i + 1) }; });
+      titles = []; sysOf = [];
+      for (var i = 1; i < lines.length; i++) {
+        var t = lines[i].indexOf('\t');
+        if (t < 0) continue;
+        sysOf.push(+lines[i].slice(0, t)); titles.push(lines[i].slice(t + 1));
+      }
+      folded = titles.map(fold);
+    });
+  }
+  return loading;
+}
+
+function search(q) {
+  var words = fold(q).split(/\s+/).filter(Boolean);
+  if (!words.length || words.join('').length < 2) { results.innerHTML = ''; statusEl.textContent = ''; return; }
+  load().then(function () {
+    var bySys = {}, order = [], total = 0;
+    for (var i = 0; i < folded.length; i++) {
+      var f = folded[i], ok = true;
+      for (var w = 0; w < words.length; w++) if (f.indexOf(words[w]) < 0) { ok = false; break; }
+      if (!ok) continue;
+      var s = sysOf[i];
+      if (!bySys[s]) { bySys[s] = []; order.push(s); }
+      bySys[s].push(i); total++;
+    }
+    var html = [];
+    order.forEach(function (s) {
+      var sys = systems[s], hits = bySys[s];
+      hits.sort(function (a, b) { return titles[a].localeCompare(titles[b]); });
+      html.push('<h3 class="sys"><a href="' + esc(sys.page) + '.html?q=' + encodeURIComponent(q.trim()) + '">' + esc(sys.name) + '</a> <small>' + hits.length + '</small></h3><div class="hits">');
+      hits.slice(0, PER_SYSTEM).forEach(function (i) {
+        html.push('<a href="' + esc(sys.page) + '.html?q=' + encodeURIComponent(titles[i]) + '">' + esc(titles[i]) + '</a>');
+      });
+      html.push('</div>');
+      if (hits.length > PER_SYSTEM) html.push('<a class="more" href="' + esc(sys.page) + '.html?q=' + encodeURIComponent(q.trim()) + '">... ' + (hits.length - PER_SYSTEM) + ' more in ' + esc(sys.name) + '</a>');
+    });
+    results.innerHTML = html.join('');
+    statusEl.textContent = total ? total + ' games in ' + order.length + ' systems' : 'Nothing found';
+  }, function () { statusEl.textContent = 'The index could not be loaded'; });
+}
+
+function fromHash() {
+  var q = decodeURIComponent(location.hash.slice(1));
+  if (q !== input.value) input.value = q;
+  search(q);
+}
+var timer;
+input.addEventListener('input', function () {
+  clearTimeout(timer);
+  timer = setTimeout(function () { history.replaceState(null, '', '#' + encodeURIComponent(input.value)); search(input.value); }, 400);
+});
+window.addEventListener('hashchange', fromHash);
+fromHash();
+input.focus();
+</script>

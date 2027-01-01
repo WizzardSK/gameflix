@@ -12,10 +12,10 @@ declare -A sys thumb separator; sysorder=(); needsep=0; while IFS=',' read -r k 
 declare -A sysroms; while IFS=';' read -r k rest; do [[ -z "$k" ]] && continue; sysroms[$k]+="$k;$rest;${thumb[$k]};${sys[$k]}"$'\n'; done < <(awk '{o="";i=1;n=length($0);while(i<=n){c=substr($0,i,1);if(c==","){o=o";";i++}else if(c=="\""){i++;while(i<=n){c=substr($0,i,1);if(c=="\""){if(substr($0,i+1,1)=="\""){o=o"\"";i+=2}else{i++;break}}else{o=o c;i++}}}else{o=o c;i++}};print o}' <(tail -n +2 platforms.csv ))
 roms=(); for k in "${sysorder[@]}"; do [[ -n "$ONLY" && "$k" != "$ONLY" ]] && continue; while IFS= read -r line; do [[ -n "$line" ]] && roms+=("$line"); done <<< "${sysroms[$k]}"; done
 mkdir -p ~/{gameflix,rom,gamelists,zip,zips,mount} ~/gamelists/{tic80,wasm4,lowresnx,pico8,voxatron,lutro,chailove,vaporspec,switch}
-echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="filterBar"><input type="text" id="filterInput" placeholder="Filter..." style="width:100%;box-sizing:border-box"></div>' > ~/gameflix/systems.html
+echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="filterBar"><input type="text" id="filterInput" placeholder="Filter..." style="width:100%;box-sizing:border-box"><input type="text" id="searchAll" placeholder="Search all systems..." style="width:100%;box-sizing:border-box;margin-top:4px"></div>' > ~/gameflix/systems.html
 echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"><div id="navlinks"></div></div>' > ~/gameflix/main.html
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
-for file in retroarch.sh retroarch.ps1 firmware.tsv webflix.ps1 style.css script.js platform.js launcher-help.js; do cp $file ~/gameflix/$file; done
+for file in retroarch.sh retroarch.ps1 firmware.tsv webflix.ps1 style.css script.js platform.js launcher-help.js search.html; do cp $file ~/gameflix/$file; done
 mkdir -p ~/gameflix/fonts && cp fonts/* ~/gameflix/fonts/
 mkdir -p ~/gameflix/lua && cp lua/*.lua ~/gameflix/lua/ && awk -F'\t' '$3 != "" {print $1 "\t" $3}' webos.tsv > ~/gameflix/webos_opts.tsv && : > ~/gameflix/falcon_files.tsv
 echo 'gameflix_lookup_src() { src=""; case "$1" in' > ~/gameflix/urls.sh

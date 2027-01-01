@@ -76,6 +76,26 @@ if (isSystems) {
     filterInput.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') { filterInput.value = ''; filterInput.dispatchEvent(new Event('input')); }
     });
+    // Search in all systems: the results (search.html) in the main frame
+    var searchAll = document.getElementById('searchAll');
+    if (searchAll) {
+        var searchTimer;
+        var runSearch = function() {
+            var q = searchAll.value.trim();
+            if (q.length < 2) return;
+            var main = parent.frames['main'];
+            var target = 'search.html#' + encodeURIComponent(q);
+            try {
+                if (/\/search\.html$/.test(main.location.pathname)) { main.location.replace(target); return; }
+            } catch (e) {}
+            main.location.href = target;
+        };
+        searchAll.addEventListener('input', function() { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 600); });
+        searchAll.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { clearTimeout(searchTimer); runSearch(); }
+            else if (e.key === 'Escape') searchAll.value = '';
+        });
+    }
 } else {
     // Main page or platform page
     var isMain = !document.querySelector('.figureList');
@@ -303,6 +323,12 @@ if (isSystems) {
 
     for (var c = 0; c < checkboxes.length; c++) {
         checkboxes[c][0].addEventListener('change', applyFilters);
+    }
+
+    // nes.html?q=<title> (a result of the site-wide search, search.html): the filter starts with it
+    if (filterInput) {
+        var startFilter = new URLSearchParams(location.search).get('q');
+        if (startFilter) filterInput.value = startFilter;
     }
 
     // Size change: one stylesheet rule instead of inline styles on every figure,

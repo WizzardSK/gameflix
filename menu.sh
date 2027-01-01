@@ -17,7 +17,7 @@ while IFS=',' read -r k rest; do [[ -n "$k" ]] && haspage[$k]=1; done < <(tail -
 
 mkdir -p ~/gameflix
 main=~/gameflix/main.html; menu=~/gameflix/systems.html
-echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="filterBar"><input type="text" id="filterInput" placeholder="Filter..." style="width:100%;box-sizing:border-box"></div>' > $menu
+echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="filterBar"><input type="text" id="filterInput" placeholder="Filter..." style="width:100%;box-sizing:border-box"><input type="text" id="searchAll" placeholder="Search all systems..." style="width:100%;box-sizing:border-box;margin-top:4px"></div>' > $menu
 echo '<link rel="stylesheet" type="text/css" href="style.css" /><div id="topbar"><div id="navlinks"></div></div>' > $main
 echo "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\"><title>gameflix</title><frameset border=0 cols='260, 100%'><frame name='menu' src='systems.html'><frame name='main' src='main.html'></frameset>" > ~/gameflix/index.html
 
