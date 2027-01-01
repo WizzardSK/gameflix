@@ -154,6 +154,8 @@ gameflix_fw_verify() {
 gameflix_firmware() {
   local lst id check url map verify label tmp kind m ms src dst root fa mnt rc
   lst=$(gameflix_list firmware.tsv) || { echo "Could not fetch the firmware list" >&2; return 1; }
+  # an id the cached list lacks is a system added since: the list is fetched again
+  grep -q "^$1"$'\t' "$lst" || { tmp="$lst"; mv -f "$tmp" "$tmp.old"; lst=$(gameflix_list firmware.tsv) || { mv -f "$tmp.old" "$tmp"; lst="$tmp"; }; rm -f "$tmp.old"; }
   while IFS=$'\t' read -r id check url map verify label; do
     [[ "$id" == "$1" ]] || continue
     gameflix_fw_have "$check" && continue

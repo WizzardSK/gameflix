@@ -1021,6 +1021,8 @@ function Test-FwFile([string]$f, [string]$kind) {
 # Fetches the rows of firmware.tsv with this id that are not there yet (as gameflix_firmware in retroarch.end)
 function Install-Firmware([string]$want) {
   $lst = Get-GfList 'firmware.tsv'
+  # an id the cached list lacks is a system added since: the list is fetched again
+  if ($lst -and -not (Select-String -LiteralPath $lst -Pattern ("^" + [regex]::Escape($want) + "`t") -Quiet)) { (Get-Item -LiteralPath $lst).LastWriteTime = (Get-Date).AddDays(-8); $lst = Get-GfList 'firmware.tsv' }
   if (-not $lst) { Write-Host 'Could not fetch the firmware list'; return }
   $sys = Get-RetroArchSystemDir
   foreach ($line in Get-Content -LiteralPath $lst) {
