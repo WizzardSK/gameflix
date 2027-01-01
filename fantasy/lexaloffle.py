@@ -13,6 +13,7 @@ Voxatron ones) is left out. Output, per category: a "---<TAB>category" line,
 then "<thread ID><TAB><title><TAB><cart file>" lines, newest thread first.
 """
 import concurrent.futures
+import html as htmllib
 import re
 import sys
 import time
@@ -31,11 +32,22 @@ def fetch(url):
     for attempt in range(5):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "gameflix"})
-            return urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+            return urllib.request.urlopen(req, timeout=60).read().decode("latin-1")
         except OSError as e:
             print(f"{url}: {e}, retrying", file=sys.stderr)
             time.sleep(5 * (attempt + 1))
     sys.exit(f"{url}: giving up")
+
+
+def clean_title(raw):
+    # Pages are read as Latin-1 (lossless); a title is UTF-8, or cp1252 in old posts, with HTML entities
+    b = raw.encode("latin-1")
+    try:
+        t = b.decode("utf-8")
+    except UnicodeDecodeError:
+        t = b.decode("cp1252", "replace")
+    # U+FFFD: the BBS itself lost those characters (its own pages show them so), dropped
+    return " ".join(htmllib.unescape(t).replace("\ufffd", "").replace("\t", " ").split())
 
 
 def cart_file(thumb, rules):
@@ -62,7 +74,7 @@ def main():
                     for tid, title, thumb in entries:
                         cart = cart_file(thumb, rules)
                         if cart:
-                            carts[int(tid)] = (title.replace("\t", " "), cart)
+                            carts[int(tid)] = (clean_title(title), cart)
                     page += 1
         print(f"{sys.argv[1]} {catname}: {page - 1} pages, {len(carts)} carts", file=sys.stderr)
         print(f"---\t{catname}")
