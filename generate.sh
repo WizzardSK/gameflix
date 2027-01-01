@@ -310,6 +310,8 @@ meego_games='^[^/]+\.deb$'
 meego_drop='^(Doodlegod|airattack|dosbox|emumaster|font_manager|ios7theme|meegotouchhome|nokia-drive-enabler|chessclock)'
 # Sharp Zaurus: the games of the collection's Qtopia packages
 zaurus_games='^(Non-IPKs/5500CD/Applications/qpe-(go|mindbreaker|minesweep|qasteroids|snake|wordgame)_[^/]*|(atomic|jcards|opie-tetrix|pdamaze|prboom|puzz-le|qpe-eloadrunner|qpe-fifteen|qpe-mightycharms|qpe-quake|raycast|Rubik|same|shufflewords|sokoban|SpaceMission|StrangeMazeN|TopGun|xrick)_[^/]*)\.ipk$'
+# Samsung Orsay: the TV apps with a native game.so (the rest are web apps); the zip's top folder Games/ is stripped
+orsay_games='^(14110309018|14110310018|14110310019|14110310020|14110310022|14110310023|141299000057|141399000040|141399000051|141399000052|141399000057|141399000058|141399000097|141399000100|141399000129|141399000147|141399000148|141399000149|3201410000236|3201410000326|3201501001081|3201503001512|3201606009855)_[^/]+/[0-9]+\.zip$'
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 # Pandora games from the openhandhelds mirror: every .pnd and .zip of its games folder
 pandora_oh_re='^dl\.openhandhelds\.org/pandora/uploads/Home/Pandora - Games/.*\.(pnd|zip)$'
@@ -658,6 +660,7 @@ PY
   fi
   [[ "${rom[0]}" == pandora && "${rom[1]}" == *openhandhelds* ]] && catcount=$(grep -cE "$pandora_oh_re" "$cachefile")
   [[ "${rom[0]}" == gcw0 ]] && catcount=$(grep -cE "$gcw0_games" "$cachefile")
+  [[ "${rom[0]}" == orsay ]] && catcount=$(grep -cE "$orsay_games" "$cachefile")
   [[ "${rom[0]}" == n800 ]] && catcount=$(grep -c "_armel\.deb$" "$cachefile")
   [[ "${rom[0]}" == retrofw ]] && catcount=$(grep -cE "$retrofw_games" "$cachefile")
   [[ "${rom[0]}" == funkey ]] && catcount=$(grep -cE "$funkey_games" "$cachefile")
@@ -721,6 +724,7 @@ PY
     # the PCSX2x6 collection keeps each game's folder (media, dongle, bootloader) beside its .acgame; the .acgame is the game, shown without its game ID
     [[ "${rom[0]}" == namco2x6 && "$line" != *.acgame ]] && continue
     [[ "${rom[0]}" == gcw0 && ! "$line" =~ $gcw0_games ]] && continue
+    [[ "${rom[0]}" == orsay && ! "$line" =~ $orsay_games ]] && continue
     [[ "${rom[0]}" == n800 && "$line" != *_armel.deb ]] && continue
     [[ "${rom[0]}" == retrofw && ! "$line" =~ $retrofw_games ]] && continue
     [[ "${rom[0]}" == funkey && ! "$line" =~ $funkey_games ]] && continue
@@ -746,6 +750,8 @@ PY
     if [[ "${rom[1]}" == archive:atari-falcon_202301/* || "${rom[1]}" == archive:atari-tt/* ]]; then
       line2="$line"; IFS=/ read -ra fp <<< "$line"; display_name="${fp[-1]}"; [[ "${rom[2]}" == Demos ]] && display_name+=" (${fp[1]})"
     fi
+    # a Samsung Orsay app is shown by its folder's name without the app ID
+    if [[ "${rom[0]}" == orsay ]]; then IFS=/ read -ra fp <<< "$line"; display_name="${fp[0]#*_}"; fi
     # An Atari VCS entry is a folder named after the game
     if [[ "${rom[0]}" == atarivcs ]]; then line2="$line"; display_name="${line//_ /: }"; fi
     # an Onion port is named with dots for spaces ("Hydra.Castle.Labyrinth.7z")

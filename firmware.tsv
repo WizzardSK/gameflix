@@ -70,6 +70,7 @@ portux-zaurus	portux/firmware/fw/zaurus/home/QtPalmtop/lib/libqte.so.2|portux/fi
 portux-zaurus	portux/firmware/zaurus/jeode_1.10.7_arm.ipk	https://archive.org/download/sharp-zaurus-collection/SharpZaurus.zip/ZaurusFeed%2Fjeode_1.10.7_arm.ipk	=>portux/firmware/zaurus/jeode_1.10.7_arm.ipk	size=3081895	Jeode, the Zaurus Java VM (the Java games)
 portux-zaurus	portux/firmware/zaurus/libstdc++2.10-glibc2.2_1-2.95.4-16_arm.ipk	https://archive.org/download/sharp-zaurus-collection/SharpZaurus.zip/ZaurusFeed%2Flibstdc%2B%2B2.10-glibc2.2_1-2.95.4-16_arm.ipk	=>portux/firmware/zaurus/libstdc++2.10-glibc2.2_1-2.95.4-16_arm.ipk	size=200693	libstdc++ 2.95 (Sokoban)
 portux-zaurus	portux/firmware/zaurus/libSDL_1.2.5cvs-2_arm.ipk	https://archive.org/download/sharp-zaurus-collection/SharpZaurus.zip/ZaurusFeed%2FlibSDL_1.2.5cvs-2_arm.ipk	=>portux/firmware/zaurus/libSDL_1.2.5cvs-2_arm.ipk	size=98062	libSDL 1.2 (xrick)
+portux-orsay	portux/rootfs-eabi/pandora/orsayrun	https://github.com/WizzardSK/portux-libretro/releases/download/libretro-latest/portux_rootfs-eabi.zip	zip:.=>portux	zip	the EABI runtime with the Samsung Orsay loader, SDL and GPlayer stand-ins
 mame	panafz10.bin	*	3do	panafz10.bin
 mame	panafz1.bin	*	3do	panafz1.bin
 mame	colecovision.rom	*	coleco	313_10031-4005_73108a.u2
