@@ -25,6 +25,10 @@ CONSOLES = {
     "voxatron": (6, [(2, "Releases"), (3, "WIP")],
                  [(r"/vox_(.+)\.png$", "{}.vx.png"), (r"/vox(\d+)\.png$", "cpost{}.png")]),
 }
+LOST = [("(\ufffd`\ufffd._.\ufffd(\ufffd`\ufffd._.\ufffd Dtalleyworld1.2\ufffd._.\ufffd\ufffd\ufffd)\ufffd._.\ufffd\ufffd\ufffd)",
+         "(\u00af`\u00b7._.\u00b7(\u00af`\u00b7._.\u00b7 Dtalleyworld1.2 \u00b7._.\u00b7\u00b4\u00af)\u00b7._.\u00b7\u00b4\u00af)"),
+        ("\ufffdlindDevil", "\u00dflindDevil"), ("\ufffdber", "\u00fcber"), ("Floyd\ufffdSteinberg", "Floyd\u2013Steinberg"),
+        (" \ufffd ", " \u2013 ")]
 ENTRY = re.compile(r"\[\s*'\d+',\s*(\d+),\s*`([^`]*)`,\s*\"([^\"]*)\"")
 
 
@@ -46,8 +50,11 @@ def clean_title(raw):
         t = b.decode("utf-8")
     except UnicodeDecodeError:
         t = b.decode("cp1252", "replace")
-    # U+FFFD: the BBS itself lost those characters (its own pages show them so), dropped
-    return " ".join(htmllib.unescape(t).replace("\ufffd", "").replace("\t", " ").split())
+    t = htmllib.unescape(t)
+    # U+FFFD: the BBS itself lost those characters (its own pages show them so); the known ones put back, the rest dropped
+    for broken, fixed in LOST:
+        t = t.replace(broken, fixed)
+    return " ".join(t.replace("\ufffd", "").replace("\t", " ").split())
 
 
 def cart_file(thumb, rules):
