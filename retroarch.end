@@ -197,6 +197,9 @@ gameflix_fetch_firmware() {
   local corebin="$1" infofile="" line path key href missing=0
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}/gameflix"
 
+  # portux lists every device's firmware (all optional); gameflix_gph_firmware fetches the one the game needs, and the rest are no BIOS pack files or MAME sets
+  [[ "$corebin" == portux_libretro ]] && return 0
+
   # The .info usually sits next to the core; RetroArch also keeps a copy in its info directory.
   for d in "${coredirs[@]}" "$HOME/.config/retroarch/info" "$HOME/.var/app/org.libretro.RetroArch/config/retroarch/info" "$cache/info"; do
     [[ -f "$d/$corebin.info" ]] && { infofile="$d/$corebin.info"; break; }
