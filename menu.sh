@@ -44,6 +44,6 @@ for k in "${sysorder[@]}"; do
 done
 
 echo '<script src="script.js"></script>' >> $main
-echo "<p><b>Total: $total</b>" >> $menu; echo "<p><b>Platforms: $platforms</b>" >> $menu
+echo "<p>$total games in $platforms systems" >> $menu
 echo '<script src="script.js"></script>' >> $menu
 echo "menu.sh: $platforms platforms, $total games"

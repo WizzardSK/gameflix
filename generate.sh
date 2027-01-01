@@ -866,7 +866,7 @@ done
 echo '<script src="script.js"></script>' >> ~/gameflix/main.html
 cat retroarch.end >> ~/gameflix/retroarch.sh; cp favicon.png ~/gameflix/
 echo '  esac; }' >> ~/gameflix/urls.sh
-chmod +x ~/gameflix/retroarch.sh; echo "<p><b>Total: $total</b>" >> ~/gameflix/systems.html; echo "<p><b>Platforms: $platforms</b>" >> ~/gameflix/systems.html
+chmod +x ~/gameflix/retroarch.sh; echo "<p>$total games in $platforms systems" >> ~/gameflix/systems.html
 echo '<script src="script.js"></script>' >> ~/gameflix/systems.html
 # A failed fetch leaves the site's copies as they are. The sets each MAME driver of the launcher needs, from the core's MAME listxml (scripts/gen_mame_deps.py); one platform: with the deployed launcher's drivers too
 mame_ver=0289; lt=$(mktemp -d); l=~/gameflix/retroarch.sh
