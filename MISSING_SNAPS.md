@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,893** of **351,754** games have no snap (90.6 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,881** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -95,16 +95,16 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Commodore Amiga CD | amiga1200 | 43 | 625 | 93 % | Commodore_-_Amiga |
 | Atari Jaguar | jaguar | 42 | 480 | 91 % | Atari_-_Jaguar |
 | Nascom | nascom | 42 | 82 | 49 % | Nascom_-_Nascom |
-| GamePark Caanoo | caanoo | 41 | 120 | 66 % | GamePark_Holdings_-_Caanoo |
 | Apple III | apple3 | 40 | 148 | 73 % | Apple_-_III |
 | Tandy TRS-80 Color Computer | coco | 39 | 227 | 83 % | Tandy_-_TRS-80_Color_Computer |
 | Commodore VIC-20 | c20 | 37 | 620 | 94 % | Commodore_-_VIC-20 |
 | Olivetti Prodest PC 128 | pro128 | 37 | 68 | 46 % | Olivetti_-_Prodest_PC_128 |
 | Sega SC-3000 | sc3000 | 35 | 79 | 56 % | Sega_-_SG-1000 |
 | Tiki 100 | tiki100 | 35 | 82 | 57 % | Tiki_-_Tiki_100 |
-| GamePark GP2X Wiz | wiz | 35 | 120 | 71 % | GamePark_Holdings_-_GP2X_Wiz |
 | Nuova Elettronica Z80-NE | z80ne | 35 | 61 | 43 % | Nuova_Elettronica_-_Z80-NE |
+| GamePark Caanoo | caanoo | 32 | 120 | 73 % | GamePark_Holdings_-_Caanoo |
 | Namco System 246/256 | namco2x6 | 32 | 57 | 44 % | MAME |
+| GamePark GP2X Wiz | wiz | 32 | 120 | 73 % | GamePark_Holdings_-_GP2X_Wiz |
 | Nintendo Virtual Boy | virtualboy | 30 | 256 | 88 % | Nintendo_-_Virtual_Boy |
 | Apple Lisa | lisa | 29 | 39 | 26 % | Apple_-_Lisa |
 | Atari 2600 | atari2600 | 27 | 4,197 | 99 % | Atari_-_2600 |
