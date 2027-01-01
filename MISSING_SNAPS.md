@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,565** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,564** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -48,7 +48,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Nintendo 64 | n64 | 124 | 2,266 | 95 % | Nintendo_-_Nintendo_64 |
 | Commodore PET | pet | 122 | 309 | 61 % | Commodore_-_PET |
 | MicroBee | mbee | 116 | 710 | 84 % | Applied_Technology_-_MicroBee |
-| OpenPandora | pandora | 116 | 348 | 67 % | OpenPandora_-_Pandora |
+| OpenPandora | pandora | 115 | 348 | 67 % | OpenPandora_-_Pandora |
 | Sinclair ZX81 | zx81 | 115 | 532 | 78 % | Sinclair_-_ZX_81 |
 | Enterprise 64/128 | enterprise | 114 | 217 | 47 % | Enterprise_-_Enterprise |
 | NEC PC-8000 | pc80 | 110 | 176 | 38 % | NEC_-_PC-8001_-_PC-8801 |
