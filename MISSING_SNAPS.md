@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,569** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,565** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -135,7 +135,6 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Nintendo Super Game Boy | sgb | 15 | 4,699 | 100 % | Nintendo_-_Game_Boy |
 | Matra Alice | alice | 14 | 59 | 76 % | Matra_-_Alice |
 | Commodore Amiga CDTV | amigacdtv | 14 | 180 | 92 % | Commodore_-_CDTV |
-| FunKey S | funkey | 14 | 35 | 60 % | FunKey_Project_-_FunKey_S |
 | Microsoft MSX2+ | msx2+ | 14 | 59 | 76 % | Microsoft_-_MSX2 |
 | Fisher-Price I Can Play Piano | icanpian | 13 | 13 | 0 % | Fisher-Price_-_I_Can_Play_Piano |
 | Sanyo MBC-55x | mbc55x | 13 | 15 | 13 % | Sanyo_-_MBC-55x |
@@ -153,6 +152,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
 | Bandai RX-78 | rx78 | 11 | 51 | 78 % | Bandai_-_Gundam_RX-78 |
+| FunKey S | funkey | 10 | 35 | 71 % | FunKey_Project_-_FunKey_S |
 | Sharp MZ-2000 | mz2000 | 10 | 19 | 47 % | Sharp_-_MZ-2000 |
 | Sega SG-1000 | sg1000 | 10 | 458 | 98 % | Sega_-_SG-1000 |
 | GCE Vectrex | vectrex | 10 | 325 | 97 % | GCE_-_Vectrex |
