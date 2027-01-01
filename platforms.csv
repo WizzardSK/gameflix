@@ -1168,6 +1168,7 @@ meego,archive:nokia-n-9-apps-package-meego/Nokia_N9_apps_package_meego.zip,Harma
 meego,archive:maemomeegorepo/MeeGo 1.2 Harmattan/Games,MeeGo Repo,portux_libretro,
 zaurus,archive:sharp-zaurus-collection/SharpZaurus.zip,Qtopia,portux_libretro,
 orsay,archive:orsay-app-archive/Games.zip,Games,portux_libretro,
+orsay,archive:orsay-app-archive/Sports.zip,Sports,portux_libretro,
 studio2,archive:mame-sl/mame-sl/studio2.zip,MAME,mame_libretro studio2 -gameflix_lua studio2 -cart,
 juicebox,archive:mame-sl/mame-sl/juicebox.zip,MAME,mame_libretro juicebox,
 hyperscan,archive:mame-software-list-chds-2/hyperscan,MAME,mame_libretro hyprscan -cdrom,
