@@ -22,7 +22,7 @@ def names(page):
         for line in block.group(1).split('\n'):
             line = line.rstrip(',')
             try:
-                s = json.loads(line)
+                s = json.loads(line, strict=False)   # the fields are separated by real tabs
             except ValueError:
                 continue
             f = s.split('\t')
