@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,582** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,581** of **351,754** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -108,7 +108,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Nintendo Virtual Boy | virtualboy | 30 | 256 | 88 % | Nintendo_-_Virtual_Boy |
 | Apple Lisa | lisa | 29 | 39 | 26 % | Apple_-_Lisa |
 | Atari 2600 | atari2600 | 27 | 4,197 | 99 % | Atari_-_2600 |
-| FunKey S | funkey | 27 | 35 | 23 % | FunKey_Project_-_FunKey_S |
+| FunKey S | funkey | 26 | 35 | 26 % | FunKey_Project_-_FunKey_S |
 | Robotron KC 85 | kc85 | 26 | 182 | 86 % | Robotron_-_KC_85 |
 | Spectravideo SV-318/SV-328 | spectravideo | 26 | 214 | 88 % | Spectravideo_-_SVI-318_-_SVI-328 |
 | Commodore Plus-4 | cplus4 | 25 | 1,162 | 98 % | Commodore_-_Plus-4 |
