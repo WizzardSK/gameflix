@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-02. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,566** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,564** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -203,7 +203,6 @@ Games on the site without a snap, per platform page, as of 2027-01-02. Regenerat
 | Nintendo Family Disk System | fds | 3 | 816 | 100 % | Nintendo_-_Family_Computer_Disk_System |
 | Hartung Game Master | gmaster | 3 | 55 | 95 % | Hartung_-_Game_Master |
 | Mitsubishi Multi 8 | multi8 | 3 | 4 | 25 % | Mitsubishi_-_Multi_8 |
-| Samsung Orsay | orsay | 3 | 26 | 88 % | Samsung_-_Orsay |
 | Sanyo PHC-25 | phc25 | 3 | 27 | 89 % | Sanyo_-_PHC-25 |
 | Epoch Super Casette Vision | scv | 3 | 94 | 97 % | Epoch_-_Super_Cassette_Vision |
 | Sony SMC-777 | smc777 | 3 | 15 | 80 % | Sony_-_SMC-777 |
@@ -224,6 +223,7 @@ Games on the site without a snap, per platform page, as of 2027-01-02. Regenerat
 | Hi-kara | hikara | 1 | 13 | 92 % | Takara_-_Hi-kara |
 | Welback Mega Duck | megaduck | 1 | 50 | 98 % | Welback_-_Mega_Duck |
 | SNK Neo Geo AES | neogeo | 1 | 167 | 99 % | SNK_-_Neo_Geo |
+| Samsung Orsay | orsay | 1 | 26 | 96 % | Samsung_-_Orsay |
 | Toshiba Pasopia 7 | pasopia7 | 1 | 3 | 67 % | Toshiba_-_Pasopia_7 |
 | NEC PC-FX | pcfx | 1 | 123 | 99 % | NEC_-_PC-FX |
 | Sega PICO | pico | 1 | 725 | 100 % | Sega_-_PICO |
