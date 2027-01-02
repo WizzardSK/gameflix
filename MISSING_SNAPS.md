@@ -1,8 +1,8 @@
 # Missing snaps
 
-Games on the site without a snap, per platform page, as of 2027-01-01. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
+Games on the site without a snap, per platform page, as of 2027-01-02. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,580** of **351,777** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,580** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -124,7 +124,7 @@ Games on the site without a snap, per platform page, as of 2027-01-01. Regenerat
 | Sega Master System | mastersystem | 19 | 1,885 | 99 % | Sega_-_Master_System_-_Mark_III |
 | Magnavox Odyssey³ | videopacplus | 19 | 83 | 77 % | Philips_-_Videopac |
 | Memotech MTX | mtx | 17 | 61 | 72 % | Memotech_-_MTX512 |
-| Samsung Orsay | orsay | 17 | 23 | 26 % | Samsung_-_Orsay |
+| Samsung Orsay | orsay | 17 | 26 | 35 % | Samsung_-_Orsay |
 | Apple Pippin | pippin | 17 | 187 | 91 % | Bandai_-_Pippin |
 | Sony PlayStation Portable | psp | 17 | 2,833 | 99 % | Sony_-_PlayStation_Portable |
 | Canon X-07 | x07 | 17 | 88 | 81 % | Canon_-_X-07 |
