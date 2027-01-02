@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-02. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,568** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,566** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -189,7 +189,6 @@ Games on the site without a snap, per platform page, as of 2027-01-02. Regenerat
 | Nintendo Gamecube | gamecube | 5 | 590 | 99 % | Nintendo_-_GameCube |
 | Korvet | korvet | 5 | 16 | 69 % | Korvet |
 | Texas Instruments Language Translator | lantrans | 5 | 5 | 0 % | Texas_Instruments_-_Language_Translator |
-| Samsung Orsay | orsay | 5 | 26 | 81 % | Samsung_-_Orsay |
 | NEC PC Engine CD | pcenginecd | 5 | 1,297 | 100 % | NEC_-_PC_Engine_CD_-_TurboGrafx-CD |
 | Sinclair QL | ql | 5 | 27 | 81 % | Sinclair_-_QL |
 | Sega Visual Memory Unit | svmu | 5 | 131 | 96 % | Sega_-_Visual_Memory_Unit |
@@ -204,6 +203,7 @@ Games on the site without a snap, per platform page, as of 2027-01-02. Regenerat
 | Nintendo Family Disk System | fds | 3 | 816 | 100 % | Nintendo_-_Family_Computer_Disk_System |
 | Hartung Game Master | gmaster | 3 | 55 | 95 % | Hartung_-_Game_Master |
 | Mitsubishi Multi 8 | multi8 | 3 | 4 | 25 % | Mitsubishi_-_Multi_8 |
+| Samsung Orsay | orsay | 3 | 26 | 88 % | Samsung_-_Orsay |
 | Sanyo PHC-25 | phc25 | 3 | 27 | 89 % | Sanyo_-_PHC-25 |
 | Epoch Super Casette Vision | scv | 3 | 94 | 97 % | Epoch_-_Super_Cassette_Vision |
 | Sony SMC-777 | smc777 | 3 | 15 | 80 % | Sony_-_SMC-777 |
