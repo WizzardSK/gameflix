@@ -2,7 +2,7 @@
 
 Games on the site without a snap, per platform page, as of 2027-01-02. Regenerate with `python3 scripts/missing_snaps.py <clone of wizzardsk.github.io>`.
 
-**32,574** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
+**32,568** of **351,780** games have no snap (90.7 % covered). The same table, sortable by any column: [wizzardsk.github.io/missing.html](https://wizzardsk.github.io/missing.html).
 
 | Platform | Page | Missing | Games | Covered | Snap repos |
 |---|---|---:|---:|---:|---|
@@ -150,7 +150,6 @@ Games on the site without a snap, per platform page, as of 2027-01-02. Regenerat
 | Nokia MeeGo | meego | 11 | 45 | 76 % | Nokia_-_MeeGo |
 | Sharp MZ-800 | mz800 | 11 | 16 | 31 % | Sharp_-_MZ-800 |
 | Nokia N-Gage | ngage | 11 | 58 | 81 % | Nokia_-_N-Gage |
-| Samsung Orsay | orsay | 11 | 26 | 58 % | Samsung_-_Orsay |
 | Casio PV-2000 | pv2000 | 11 | 24 | 54 % | Casio_-_PV-2000 |
 | Bandai RX-78 | rx78 | 11 | 51 | 78 % | Bandai_-_Gundam_RX-78 |
 | FunKey S | funkey | 10 | 35 | 71 % | FunKey_Project_-_FunKey_S |
@@ -190,6 +189,7 @@ Games on the site without a snap, per platform page, as of 2027-01-02. Regenerat
 | Nintendo Gamecube | gamecube | 5 | 590 | 99 % | Nintendo_-_GameCube |
 | Korvet | korvet | 5 | 16 | 69 % | Korvet |
 | Texas Instruments Language Translator | lantrans | 5 | 5 | 0 % | Texas_Instruments_-_Language_Translator |
+| Samsung Orsay | orsay | 5 | 26 | 81 % | Samsung_-_Orsay |
 | NEC PC Engine CD | pcenginecd | 5 | 1,297 | 100 % | NEC_-_PC_Engine_CD_-_TurboGrafx-CD |
 | Sinclair QL | ql | 5 | 27 | 81 % | Sinclair_-_QL |
 | Sega Visual Memory Unit | svmu | 5 | 131 | 96 % | Sega_-_Visual_Memory_Unit |
