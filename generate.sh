@@ -310,7 +310,7 @@ meego_games='^[^/]+\.deb$'
 meego_drop='^(Doodlegod|airattack|dosbox|emumaster|font_manager|ios7theme|meegotouchhome|nokia-drive-enabler|chessclock)'
 # Sharp Zaurus: the games of the collection's Qtopia packages
 zaurus_games='^(Non-IPKs/5500CD/Applications/qpe-(go|mindbreaker|minesweep|qasteroids|snake|wordgame)_[^/]*|(atomic|jcards|opie-tetrix|pdamaze|prboom|puzz-le|qpe-eloadrunner|qpe-fifteen|qpe-mightycharms|qpe-quake|raycast|Rubik|same|shufflewords|sokoban|SpaceMission|StrangeMazeN|TopGun|xrick)_[^/]*)\.ipk$'
-# Samsung Orsay: every TV app, the one zip in its folder (native game.so apps, and web apps run in the system's WebKitGTK on Linux); the zip's top folder Games/ is stripped
+# Samsung Orsay: every TV app, the one zip in its folder (native game.so apps, and web apps run in the system's WebKitGTK on Linux); the zip's top folder (Games/, Sports/...) is stripped
 orsay_games='^[0-9]+_[^/]+/[0-9]+\.zip$'
 miyoo_games='^(Emulators/(asciiportal_20190303|digger_20190303|liero_20190320|mrdrillux_20190303|pang_20190327|rott_20190321|tombstone_20190313|wolf3d_20190222)|Other Ports/(cavestory_nomusic|evilaustralians|hocoslamfy|opentyrian_gameblabla))\.zip$'
 # Pandora games from the openhandhelds mirror: every .pnd and .zip of its games folder
